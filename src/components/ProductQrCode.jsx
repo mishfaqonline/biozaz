@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Card from "./ui/Card";
 
 const ProductQrCode = ({ url }) => {
   if (!url) return null;
@@ -9,13 +10,13 @@ const ProductQrCode = ({ url }) => {
   )}`;
 
   return (
-    <div className="mt-6 flex items-center gap-4 bg-white/70 backdrop-blur-lg border border-white/60 rounded-xl p-4">
+    <Card className="mt-6 flex items-center gap-4 p-4">
       <img src={qrUrl} alt="Product QR code" className="w-20 h-20" />
       <div>
         <p className="text-sm text-slate-600">Scan for product page</p>
         <p className="text-xs text-slate-500 break-all">{url}</p>
       </div>
-    </div>
+    </Card>
   );
 };
 

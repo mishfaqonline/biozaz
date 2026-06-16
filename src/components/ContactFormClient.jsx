@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import Card from "./ui/Card";
+import Button from "./ui/Button";
 
 const ContactFormClient = () => {
   const [sent, setSent] = useState(false);
@@ -23,7 +25,7 @@ const ContactFormClient = () => {
   };
 
   return (
-    <div className="bg-white/70 p-6 rounded-lg border border-white/60 shadow-sm backdrop-blur-lg">
+    <Card className="p-6">
       <h3 className="text-xl font-bold mb-3 text-slate-900">Send Us Your Requirements</h3>
       {sent && (
         <div className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800">
@@ -36,38 +38,35 @@ const ContactFormClient = () => {
             type="text"
             name="name"
             placeholder="Full Name"
-            className="w-full border rounded-lg px-3 py-2"
+            className="input"
             required
           />
           <input
             type="email"
             name="email"
             placeholder="Email"
-            className="w-full border rounded-lg px-3 py-2"
+            className="input"
             required
           />
           <input
             type="text"
             name="phone"
             placeholder="Phone / WhatsApp"
-            className="w-full border rounded-lg px-3 py-2"
+            className="input"
           />
           <textarea
             name="message"
             placeholder="Tell us your requirements..."
-            className="w-full border rounded-lg px-3 py-2"
+            className="input"
             rows={4}
             required
           />
-          <button
-            type="submit"
-            className="w-full bg-gradient-to-r from-teal-600 to-sky-600 text-white py-2 rounded-lg font-semibold hover:from-teal-700 hover:to-sky-700 transition"
-          >
+          <Button type="submit" className="w-full">
             Send Request (WhatsApp)
-          </button>
+          </Button>
         </div>
       </form>
-    </div>
+    </Card>
   );
 };
 

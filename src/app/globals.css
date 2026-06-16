@@ -1,15 +1,51 @@
-@import url("https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+@layer base {
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #0f172a;
+    --accent-2: #0ea5e9;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
+    --font-display: var(--font-cormorant), "Times New Roman", serif;
+  }
 
-html, body {
-  scroll-behavior: smooth;
-  font-family: "Source Sans 3", sans-serif;
-  background-color: #f4f7fb;
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  [id] {
+    scroll-margin-top: 96px;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    line-height: 1.6;
+  }
 }
 
 body.no-scroll {
@@ -165,4 +201,25 @@ footer a:hover {
 
 .animate-fade {
   animation: fadeIn 0.4s ease;
+}
+
+@layer components {
+  .card {
+    @apply bg-white shadow-sm ring-1 ring-slate-200/70 rounded-2xl;
+  }
+  .section-heading {
+    @apply text-3xl md:text-4xl font-bold text-slate-900;
+  }
+  .section-subtitle {
+    @apply text-slate-600 mt-2;
+  }
+  .btn-primary {
+    @apply rounded-xl bg-gradient-to-r from-sky-600 to-teal-600 text-white py-2 text-sm font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition;
+  }
+  .btn-secondary {
+    @apply rounded-xl border border-sky-200 bg-white py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50 hover:-translate-y-0.5 transition;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-200;
+  }
 }

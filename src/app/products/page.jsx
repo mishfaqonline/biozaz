@@ -1,7 +1,7 @@
 import ProductsSection from "../../components/ProductsSection";
 import { getProductSlug } from "../../utils/slug";
 import { fromDbProduct } from "../../utils/productMap";
-import { createSupabaseServerClient } from "../../utils/supabaseServer";
+import { createSupabaseServerClient } from "../../lib/supabase/server";
 
 export const metadata = {
   title: "Products",
@@ -9,6 +9,8 @@ export const metadata = {
     "Explore Biozaz products: ultrasound systems, skincare devices, PACS & DICOM viewer solutions, and healthcare IT.",
   alternates: { canonical: "https://biozaz.com/products" }
 };
+
+export const revalidate = 60;
 
 const normalizeUrl = (url) => {
   if (!url) return undefined;
@@ -48,7 +50,7 @@ export default async function Page() {
   const normalized = products.map(fromDbProduct);
 
   return (
-    <div className="pt-[40px]">
+    <div className="pt-24">
       <ProductsSection products={normalized} />
       <script
         type="application/ld+json"

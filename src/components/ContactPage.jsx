@@ -2,33 +2,40 @@ import React, { Suspense } from "react";
 import ContactNotice from "./ContactNotice";
 import ContactFormClient from "./ContactFormClient";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import HomeSupportAndRatings from "./HomeSupportAndRatings";
+import SectionHeader from "./ui/SectionHeader";
 
 const ContactPage = () => {
   return (
-    <section id="contact" className="py-16 px-4 max-w-6xl mx-auto">
-      <h2 className="text-3xl md:text-4xl font-bold mb-10 text-center text-slate-900">
-        Get in Touch
-      </h2>
+    <section id="contact" className="py-20 px-4 max-w-6xl mx-auto">
+      <SectionHeader
+        title="Get in Touch"
+        subtitle="Send your requirements and track support in one place."
+      />
       <Suspense fallback={null}>
         <ContactNotice />
       </Suspense>
 
-      <div className="grid md:grid-cols-2 gap-6 mt-6 items-start">
-        <div className="order-1 md:order-1 flex justify-center">
-          <iframe
-            title="Biozaz Location"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d268.7493940846305!2d67.04195168893736!3d25.005333594470034!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33f7034cbd2d9%3A0x3f591062b06cf2dd!2sBiozaz!5e0!3m2!1sen!2s!4v1761658722214!5m2!1sen!2s"
-            className="w-full h-80 max-w-xl rounded-lg shadow-lg border-0"
-            style={{ minHeight: 280 }}
-            allowFullScreen=""
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
+      <div className="grid md:grid-cols-2 gap-8 mt-6 items-start">
+        <div className="order-1 md:order-1 space-y-6">
+          <div className="w-full">
+            <div className="card overflow-hidden">
+              <iframe
+                title="Biozaz Location"
+                src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d319.96816387382256!2d67.05260866937785!3d24.862943296450688!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33f7034cbd2d9%3A0x3f591062b06cf2dd!2sBiozaz!5e0!3m2!1sen!2sus!4v1770557844371!5m2!1sen!2sus"
+                className="w-full h-80 border-0"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+          <HomeSupportAndRatings />
         </div>
 
         <div className="order-2 md:order-2 space-y-6">
-          <div className="bg-white/70 text-slate-700 p-8 rounded-lg border border-white/60 shadow-sm backdrop-blur-lg">
-            <h2 className="text-2xl font-bold mb-6 text-slate-900">Get in Touch</h2>
+          <div className="card text-slate-700 p-8">
+            <h3 className="text-2xl font-bold mb-6 text-slate-900">Contact Details</h3>
 
             <div className="flex items-start mb-4">
               <MapPin className="w-6 h-6 mr-4 mt-1 flex-shrink-0" />
@@ -66,7 +73,7 @@ const ContactPage = () => {
 
           <ContactFormClient />
 
-          <div className="bg-white/70 p-6 rounded-lg border border-white/60 shadow-sm backdrop-blur-lg">
+          <div className="card p-6">
             <h3 className="text-xl font-bold mb-3 text-slate-900">Emergency?</h3>
             <p className="text-slate-700 mb-4">
               Our support team is on standby 24/7 to deliver reliable assistance whenever you need it.

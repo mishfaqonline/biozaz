@@ -21,7 +21,7 @@ export const generateKeywords = (product) => {
     product.category
   ];
   const uniqueKeywords = [...new Set(rawKeywords.map((k) => k.toString().trim()))];
-  return uniqueKeywords.slice(0, 15).join(", ");
+  return uniqueKeywords.slice(0, 15);
 };
 
 export const generateSlug = (name) => {

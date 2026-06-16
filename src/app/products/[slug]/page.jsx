@@ -5,19 +5,29 @@ import { getProductSlug, normalizeSlug } from "../../../utils/slug";
 import { normalizeImageSrc } from "../../../utils/image";
 import ProductPdfButton from "../../../components/ProductPdfButton";
 import ProductQrCode from "../../../components/ProductQrCode";
-import { createSupabaseServerClient } from "../../../utils/supabaseServer";
+import ClientPrice from "../../../components/ClientPrice";
+import Badge from "../../../components/ui/Badge";
+import Button from "../../../components/ui/Button";
+import { createSupabaseServerClient } from "../../../lib/supabase/server";
 import { fromDbProduct } from "../../../utils/productMap";
+import { allProducts } from "../../../assets/products";
+
+export const revalidate = 60;
 
 const findProduct = async (slug) => {
   const supabase = createSupabaseServerClient();
   const target = normalizeSlug(slug);
-  if (!supabase) return null;
-  const { data } = await supabase
-    .from("products")
-    .select("*")
-    .order("id", { ascending: true });
-  const found = (data || []).find((p) => normalizeSlug(getProductSlug(p)) === target);
-  return fromDbProduct(found);
+  if (supabase) {
+    const { data } = await supabase
+      .from("products")
+      .select("*")
+      .order("id", { ascending: true });
+    const found = (data || []).find((p) => normalizeSlug(getProductSlug(p)) === target);
+    if (found) return fromDbProduct(found);
+  }
+
+  const fallback = allProducts.find((p) => normalizeSlug(getProductSlug(p)) === target);
+  return fallback || null;
 };
 
 const normalizeUrl = (url) => {
@@ -78,6 +88,18 @@ export default async function ProductPage({ params }) {
     url: productUrl
   };
 
+  const clientPrice = product.clientPrice ?? product.client_price;
+  const priceValue = Number(clientPrice);
+  if (clientPrice !== null && clientPrice !== undefined && clientPrice !== "" && Number.isFinite(priceValue)) {
+    productJsonLd.offers = {
+      "@type": "Offer",
+      price: priceValue,
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: productUrl
+    };
+  }
+
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -104,7 +126,7 @@ export default async function ProductPage({ params }) {
   };
 
   return (
-    <section className="max-w-6xl mx-auto py-16 px-4">
+    <section className="max-w-6xl mx-auto pt-24 pb-20 px-4">
       <nav className="text-sm text-slate-500 mb-6">
         <Link href="/" className="hover:text-sky-700">Home</Link>
         <span className="mx-2">/</span>
@@ -114,7 +136,7 @@ export default async function ProductPage({ params }) {
       </nav>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <div className="bg-white/70 backdrop-blur-lg border border-white/60 rounded-2xl p-6 shadow-sm">
+        <div className="card p-6">
           {imageSrc && (
             <div className="relative w-full h-80">
               <Image
@@ -123,33 +145,37 @@ export default async function ProductPage({ params }) {
                 className="object-contain rounded-xl"
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
+                priority
               />
             </div>
           )}
           <div className="mt-6">
-            <span className="text-xs font-semibold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
-              {product.category}
-            </span>
+            <Badge variant="sky">{product.category}</Badge>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mt-4">
               {product.name}
             </h1>
+            <ClientPrice
+              price={product.clientPrice ?? product.client_price}
+              className="mt-4"
+            />
             <p className="text-slate-600 mt-4">{product.metaDescription || product.fullDetails}</p>
-            <a
+            <Button
+              as="a"
               href={`https://wa.me/923364446339?text=Hello, I'm interested in ${encodeURIComponent(
                 product.name
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center justify-center bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white px-6 py-3 rounded-xl font-semibold shadow-sm transition"
+              className="mt-6 inline-flex items-center justify-center px-6 py-3"
             >
               Get Quote
-            </a>
+            </Button>
             <ProductPdfButton product={product} />
             <ProductQrCode url={productUrl} />
           </div>
         </div>
 
-        <div className="bg-white/70 backdrop-blur-lg border border-white/60 rounded-2xl p-6 shadow-sm">
+        <div className="card p-6">
           <h2 className="text-xl font-bold text-slate-900 mb-3">Features & Functions</h2>
           <ul className="text-slate-700 space-y-2 mb-6">
             {product.features?.map((f, i) => (
