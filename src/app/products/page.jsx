@@ -2,13 +2,17 @@ import ProductsSection from "../../components/ProductsSection";
 import { getProductSlug } from "../../utils/slug";
 import { fromDbProduct } from "../../utils/productMap";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
+import { allProducts } from "../../assets/products";
+import { buildMetadata, breadcrumbJsonLd } from "../../lib/site";
+import JsonLd from "../../components/JsonLd";
+import Breadcrumbs from "../../components/Breadcrumbs";
 
-export const metadata = {
-  title: "Products",
+export const metadata = buildMetadata({
+  title: "Medical Equipment Products, Ultrasound and Healthcare IT",
   description:
-    "Explore Biozaz products: ultrasound systems, skincare devices, PACS & DICOM viewer solutions, and healthcare IT.",
-  alternates: { canonical: "https://biozaz.com/products" }
-};
+    "Explore Biozaz medical equipment products including ultrasound systems, healthcare IT, PACS, DICOM viewers, skincare devices, and diagnostic technologies.",
+  path: "/products"
+});
 
 export const revalidate = 60;
 
@@ -47,15 +51,31 @@ export default async function Page() {
     ? (await supabase.from("products").select("*").order("id", { ascending: true })).data || []
     : [];
 
-  const normalized = products.map(fromDbProduct);
+  const normalized = products.length > 0 ? products.map(fromDbProduct) : allProducts;
+  const breadcrumbs = [
+    { name: "Home", path: "/" },
+    { name: "Products", path: "/products" }
+  ];
 
   return (
-    <div className="pt-24">
+    <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+      <Breadcrumbs items={breadcrumbs} />
+      <section className="card p-8 md:p-12">
+        <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">
+          Medical Equipment Catalog
+        </p>
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mt-3">
+          Biozaz Medical Equipment Products
+        </h1>
+        <p className="text-slate-700 mt-5 max-w-3xl leading-relaxed">
+          Compare ultrasound systems, healthcare IT platforms, PACS and DICOM viewer solutions,
+          skincare devices, and diagnostic technologies selected for practical clinical deployment,
+          serviceability, and long-term value.
+        </p>
+      </section>
       <ProductsSection products={normalized} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productsItemList(normalized)) }}
-      />
-    </div>
+      <JsonLd data={productsItemList(normalized)} />
+      <JsonLd data={breadcrumbJsonLd(breadcrumbs)} />
+    </main>
   );
 }

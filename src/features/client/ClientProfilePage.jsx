@@ -176,7 +176,7 @@ export default function ClientProfilePage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Profile</p>
-              <h1 className="text-2xl font-bold text-slate-900 mt-2">Client Details</h1>
+              <h1 className="text-2xl font-bold text-slate-900 mt-2">Client Profile</h1>
             </div>
             <span className="text-xs text-slate-500">{session.user?.email}</span>
           </div>

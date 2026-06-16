@@ -3,15 +3,16 @@ import ContactNotice from "./ContactNotice";
 import ContactFormClient from "./ContactFormClient";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import HomeSupportAndRatings from "./HomeSupportAndRatings";
-import SectionHeader from "./ui/SectionHeader";
 
 const ContactPage = () => {
   return (
     <section id="contact" className="py-20 px-4 max-w-6xl mx-auto">
-      <SectionHeader
-        title="Get in Touch"
-        subtitle="Send your requirements and track support in one place."
-      />
+      <div className="text-center mb-12">
+        <h1 className="section-heading">Contact Biozaz</h1>
+        <p className="section-subtitle">
+          Send your medical equipment requirements and track support in one place.
+        </p>
+      </div>
       <Suspense fallback={null}>
         <ContactNotice />
       </Suspense>

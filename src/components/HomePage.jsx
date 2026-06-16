@@ -7,32 +7,38 @@ import ContactPage from "./ContactPage";
 import { allimages } from "../assets/img";
 import { Users, Award, Sparkles, Monitor, Server, BrainCircuit, Waves } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
+import Link from "next/link";
 
 const HomePage = () => {
   const services = [
     {
       title: "Skincare",
       desc: "Advanced aesthetic and dermatology devices for skin rejuvenation, laser hair removal, and overall skin health.",
+      href: "/skincare",
       icon: <Sparkles className="w-12 h-12 text-sky-600 mx-auto mb-4" />
     },
     {
       title: "Ultrasound",
       desc: "Sharper, faster, clearer — Portable Ultrasound that sets new standards.",
+      href: "/ultrasound",
       icon: <Waves className="w-12 h-12 text-sky-600 mx-auto mb-4" />
     },
     {
       title: "PACS",
       desc: "Simplify diagnostics with next-generation PACS technology.",
+      href: "/healthcare-it",
       icon: <Monitor className="w-12 h-12 text-sky-600 mx-auto mb-4" />
     },
     {
       title: "Healthcare IT Services",
       desc: "Empowering healthcare with innovative digital solutions.",
+      href: "/healthcare-it",
       icon: <Server className="w-12 h-12 text-sky-600 mx-auto mb-4" />
     },
     {
       title: "Vitrea",
       desc: "Vitrea by Biozaz — visualizing the future of healthcare.",
+      href: "/diagnostic-equipment",
       icon: <BrainCircuit className="w-12 h-12 text-sky-600 mx-auto mb-4" />
     }
   ];
@@ -42,21 +48,26 @@ const HomePage = () => {
       <div className="flex flex-col md:flex-row items-center gap-12 mb-20">
         <div className="md:w-1/2 space-y-6 order-2 md:order-1 max-w-xl">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight text-center md:text-left">
-            Welcome to <span className="text-sky-700">Biozaz</span>
+            Advanced Medical Equipment & Healthcare Technology Solutions
           </h1>
           <h2 className="text-lg md:text-xl text-slate-700 font-semibold text-center md:text-left">
-            Medical Devices & Healthcare Technology
+            Ultrasound, healthcare IT, skincare, and diagnostic technology for clinical teams.
           </h2>
           <p className="text-slate-600 text-base md:text-lg leading-relaxed">
-            Here we offer a complete range of high-quality medical, biomedical, and aesthetic equipment.
-            From portable ultrasound systems to advanced imaging solutions, our products are sourced from
-            trusted brands to ensure precision, reliability, and value for every healthcare facility.
-            We also provide cutting-edge skincare designed for skin rejuvenation, laser hair removal,
-            dermatology treatments, and aesthetic innovations — bringing science and beauty together
-            for healthier, glowing skin. Additionally, our PACS solutions, Vitrea software, and
-            healthcare IT services empower hospitals and clinics with smarter workflow management,
-            seamless image sharing, and advanced diagnostic visualization.
+            Biozaz supplies advanced medical equipment and healthcare technology for hospitals,
+            diagnostic centers, clinics, and aesthetic practices. Our portfolio covers ultrasound
+            systems, healthcare IT platforms, PACS and DICOM viewer workflows, skincare devices,
+            and diagnostic visualization solutions. We help clinical teams select reliable systems,
+            integrate imaging workflows, and keep equipment useful through practical service support.
           </p>
+          <div className="flex flex-wrap gap-3 justify-center md:justify-start">
+            <Link href="/products" className="btn-primary px-5 py-3">
+              Browse Medical Equipment
+            </Link>
+            <Link href="/contact" className="btn-secondary px-5 py-3">
+              Request a Quote
+            </Link>
+          </div>
         </div>
 
         <div className="md:w-1/2 w-full order-1 md:order-2 p-4 rounded-2xl shadow-lg bg-white/90 border border-slate-200">
@@ -72,14 +83,15 @@ const HomePage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {services.map((service, i) => (
-            <div
+            <Link
               key={i}
+              href={service.href}
               className="card p-6 text-center transition transform hover:-translate-y-1 hover:shadow-md"
             >
               {service.icon}
               <h3 className="text-xl font-bold mb-2 text-slate-900">{service.title}</h3>
               <p className="text-slate-600 text-sm md:text-base">{service.desc}</p>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

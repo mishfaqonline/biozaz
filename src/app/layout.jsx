@@ -4,6 +4,8 @@ import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
+import JsonLd from "../components/JsonLd";
+import { buildMetadata, organizationJsonLd, websiteJsonLd, siteUrl } from "../lib/site";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -19,60 +21,28 @@ const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant"
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://biozaz.com";
-
 export const metadata = {
   metadataBase: new URL(siteUrl),
+  ...buildMetadata({
+    title: "Biozaz | Medical Equipment, Ultrasound Systems & Healthcare Technology",
+    description:
+      "Biozaz supplies advanced medical equipment including ultrasound systems, healthcare IT solutions, skincare devices, and diagnostic technologies for hospitals and clinics.",
+    path: "/"
+  }),
   title: {
-    default: "Biozaz | Medical Imaging, PACS, Ultrasound & Skincare Equipment",
+    default: "Biozaz | Medical Equipment, Ultrasound Systems & Healthcare Technology",
     template: "%s | Biozaz"
   },
-  description:
-    "Biozaz provides medical imaging solutions including web-based PACS & DICOM viewers, ultrasound systems, and professional skincare equipment.",
   keywords: [
     "Biozaz",
+    "medical equipment",
     "PACS",
     "DICOM viewer",
     "ultrasound systems",
     "medical imaging",
     "radiology workflow",
     "skincare equipment"
-  ],
-  openGraph: {
-    title: "Biozaz | Medical Imaging, PACS & Ultrasound",
-    description:
-      "Web-based PACS & DICOM viewer, ultrasound systems, and professional skincare devices for clinics and hospitals.",
-    url: `${siteUrl}/`,
-    siteName: "Biozaz",
-    images: [{ url: "https://biozaz.com/logotm2.svg" }],
-    type: "website"
-  },
-  twitter: {
-    card: "summary",
-    title: "Biozaz | Medical Imaging, PACS & Ultrasound",
-    description:
-      "Web-based PACS & DICOM viewer, ultrasound systems, and professional skincare devices for clinics and hospitals.",
-    images: ["https://biozaz.com/logotm2.svg"]
-  }
-};
-
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Biozaz",
-  url: "https://biozaz.com",
-  logo: `${siteUrl}/logotm2.svg`,
-  email: "info@biozaz.com",
-  telephone: "+92 336 4446339",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress:
-      "G2, 13A, Sindhi Muslim Cooperative Housing Society Cooperative Housing Society Block A Sindhi Muslim CHS (SMCHS)",
-    addressLocality: "Karachi",
-    postalCode: "75400",
-    addressCountry: "PK"
-  },
-  sameAs: ["https://www.instagram.com/biozazofficial/"]
+  ]
 };
 
 export default function RootLayout({ children }) {
@@ -80,10 +50,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
+        <JsonLd data={organizationJsonLd} />
+        <JsonLd data={websiteJsonLd} />
       </head>
       <body className={`${plusJakarta.variable} ${cormorant.variable}`}>
         {!isProduction && missingPublicEnv.length > 0 ? (

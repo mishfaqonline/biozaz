@@ -28,7 +28,7 @@ const currentImage = images[currentIndex];
 return ( <div className="relative rounded-xl overflow-hidden shadow-lg group"> <div className="relative h-72 md:h-96"> 
      <Image
        src={currentImage}
-       alt="Medical Equipment"
+       alt="Biozaz medical equipment and healthcare technology"
        fill
        sizes="(max-width: 768px) 100vw, 50vw"
        className="object-cover transition-all duration-700 ease-in-out"
@@ -39,12 +39,14 @@ return ( <div className="relative rounded-xl overflow-hidden shadow-lg group"> <
   {/* Navigation Buttons */}
   <button
     onClick={goToPrevious}
+    aria-label="Show previous Biozaz equipment image"
     className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-slate-800 p-2 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
   >
     <ChevronLeft className="w-6 h-6" />
   </button>
   <button
     onClick={goToNext}
+    aria-label="Show next Biozaz equipment image"
     className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-slate-800 p-2 rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
   >
     <ChevronRight className="w-6 h-6" />
@@ -56,6 +58,7 @@ return ( <div className="relative rounded-xl overflow-hidden shadow-lg group"> <
       <button
         key={idx}
         onClick={() => setCurrentIndex(idx)}
+        aria-label={`Show Biozaz equipment slide ${idx + 1}`}
         className={`w-3 h-3 rounded-full transition-all ${
           idx === currentIndex ? 'bg-sky-600 w-8' : 'bg-white/60 hover:bg-white'
         }`}

@@ -1,13 +1,14 @@
 import React from "react";
 import { Users, Award } from "lucide-react";
-import SectionHeader from "./ui/SectionHeader";
 
 const AboutPage = () => (
   <section id="about" className="max-w-6xl mx-auto pt-24 pb-20 px-4">
-    <SectionHeader
-      title="About Us"
-      subtitle="Learn about Biozaz, our mission, and the people behind our healthcare solutions."
-    />
+    <div className="text-center mb-12">
+      <h1 className="section-heading">About Biozaz</h1>
+      <p className="section-subtitle">
+        Learn about Biozaz, our mission, and the people behind our healthcare solutions.
+      </p>
+    </div>
 
     <div className="card p-8 md:p-12 mb-12 text-center transition-transform transform hover:-translate-y-1">
       <h2 className="text-3xl font-bold mb-4 text-slate-900">Our Mission</h2>

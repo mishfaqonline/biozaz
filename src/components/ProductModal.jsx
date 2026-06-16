@@ -21,21 +21,15 @@ const filteredCategoryProducts = allProducts.filter(
 const currentProduct =
 filteredCategoryProducts[currentProductIndex] || { images: [], name: "", features: [], specs: {}, fullDetails: "" };
 
-// Reset index/image when category changes
-useEffect(() => {
-setCurrentProductIndex(0);
-setCurrentImage(0);
-}, [currentCategory]);
-
 // Lock scroll when modal is open
 useEffect(() => {
 document.body.style.overflow = "hidden";
 return () => (document.body.style.overflow = "auto");
 }, []);
 
-if (!product) return null;
-
 const handleClose = useCallback(() => onClose(), [onClose]);
+
+if (!product) return null;
 
 // Image navigation
 const prevImage = () =>
@@ -79,12 +73,14 @@ return (
             <>
               <button
                 onClick={prevImage}
+                aria-label="Show previous product image"
                 className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 text-slate-700 p-2 rounded-full shadow hover:bg-white transition"
               >
                 <ChevronLeft />
               </button>
               <button
                 onClick={nextImage}
+                aria-label="Show next product image"
                 className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 text-slate-700 p-2 rounded-full shadow hover:bg-white transition"
               >
                 <ChevronRight />
@@ -127,6 +123,7 @@ return (
                 setCurrentProductIndex(idx);
                 setCurrentImage(0);
               }}
+              aria-label={`Show ${p.name}`}
               className={`slider-dot w-3 h-3 rounded-full transition-all duration-300 ${
                 idx === currentProductIndex
                   ? "active"
@@ -142,7 +139,11 @@ return (
         {categories.map((cat) => (
           <button
             key={cat}
-            onClick={() => setCurrentCategory(cat)}
+            onClick={() => {
+              setCurrentCategory(cat);
+              setCurrentProductIndex(0);
+              setCurrentImage(0);
+            }}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
               currentCategory === cat
                 ? "bg-sky-600 text-white shadow-sm"
@@ -191,12 +192,13 @@ return (
     {/* Close Button */}
     <button
       onClick={handleClose}
+      aria-label="Close product details"
       className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow hover:bg-slate-50 transition"
     >
       <X size={20} />
     </button>
+    </Card>
   </div>
-  </Card>
 );
 }
 

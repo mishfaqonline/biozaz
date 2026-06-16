@@ -34,33 +34,48 @@ const ContactFormClient = () => {
       )}
       <form onSubmit={handleSubmit}>
         <div className="space-y-3">
-          <input
-            type="text"
-            name="name"
-            placeholder="Full Name"
-            className="input"
-            required
-          />
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            className="input"
-            required
-          />
-          <input
-            type="text"
-            name="phone"
-            placeholder="Phone / WhatsApp"
-            className="input"
-          />
-          <textarea
-            name="message"
-            placeholder="Tell us your requirements..."
-            className="input"
-            rows={4}
-            required
-          />
+          <label className="block">
+            <span className="sr-only">Full name</span>
+            <input
+              type="text"
+              name="name"
+              placeholder="Full Name"
+              className="input"
+              autoComplete="name"
+              required
+            />
+          </label>
+          <label className="block">
+            <span className="sr-only">Email address</span>
+            <input
+              type="email"
+              name="email"
+              placeholder="Email"
+              className="input"
+              autoComplete="email"
+              required
+            />
+          </label>
+          <label className="block">
+            <span className="sr-only">Phone or WhatsApp number</span>
+            <input
+              type="text"
+              name="phone"
+              placeholder="Phone / WhatsApp"
+              className="input"
+              autoComplete="tel"
+            />
+          </label>
+          <label className="block">
+            <span className="sr-only">Medical equipment requirements</span>
+            <textarea
+              name="message"
+              placeholder="Tell us your requirements..."
+              className="input"
+              rows={4}
+              required
+            />
+          </label>
           <Button type="submit" className="w-full">
             Send Request (WhatsApp)
           </Button>

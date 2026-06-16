@@ -13,8 +13,10 @@ import Button from "./ui/Button";
 const NAV_ITEMS = [
   { name: "Home", href: "/" },
   { name: "Products", href: "/products" },
+  { name: "Ultrasound", href: "/ultrasound" },
+  { name: "Healthcare IT", href: "/healthcare-it" },
+  { name: "Blog", href: "/blog" },
   { name: "About", href: "/about" },
-  { name: "Services", href: "/#services" },
   { name: "Contact", href: "/contact" }
 ];
 

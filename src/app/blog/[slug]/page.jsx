@@ -1,0 +1,111 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Breadcrumbs from "../../../components/Breadcrumbs";
+import JsonLd from "../../../components/JsonLd";
+import ProductsSection from "../../../components/ProductsSection";
+import { allProducts } from "../../../assets/products";
+import { blogPosts, getBlogPost } from "../../../content/blog";
+import { buildMetadata, breadcrumbJsonLd, faqJsonLd, buildAbsoluteUrl } from "../../../lib/site";
+
+export const generateStaticParams = () => blogPosts.map((post) => ({ slug: post.slug }));
+
+export function generateMetadata({ params }) {
+  const post = getBlogPost(params.slug);
+  if (!post) return {};
+  return buildMetadata({
+    title: post.title,
+    description: post.description,
+    path: `/blog/${post.slug}`,
+    type: "article"
+  });
+}
+
+export default function BlogPostPage({ params }) {
+  const post = getBlogPost(params.slug);
+  if (!post) notFound();
+
+  const relatedProducts = allProducts.filter(
+    (product) => product.category === post.relatedProductsCategory
+  );
+  const relatedPosts = blogPosts.filter((item) => item.slug !== post.slug).slice(0, 3);
+  const breadcrumbs = [
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+    { name: post.title, path: `/blog/${post.slug}` }
+  ];
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.date,
+    author: { "@type": "Organization", name: "Biozaz" },
+    publisher: {
+      "@type": "Organization",
+      name: "Biozaz",
+      logo: { "@type": "ImageObject", url: buildAbsoluteUrl("/logotm2.svg") }
+    },
+    mainEntityOfPage: buildAbsoluteUrl(`/blog/${post.slug}`)
+  };
+
+  return (
+    <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+      <Breadcrumbs items={breadcrumbs} />
+      <article className="card p-8 md:p-12">
+        <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">
+          {post.category}
+        </p>
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mt-3">{post.title}</h1>
+        <p className="text-slate-600 mt-4">{post.description}</p>
+        <div className="mt-8 space-y-8">
+          {post.sections.map((section) => (
+            <section key={section.heading}>
+              <h2 className="text-2xl font-bold text-slate-900">{section.heading}</h2>
+              <p className="text-slate-700 mt-3 leading-relaxed">{section.body}</p>
+            </section>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href={post.relatedCategory} className="btn-secondary px-5 py-3">
+            View related category
+          </Link>
+          <Link href="/contact" className="btn-primary px-5 py-3">
+            Discuss requirements
+          </Link>
+        </div>
+      </article>
+
+      <section className="card p-8 md:p-10 mt-10">
+        <h2 className="text-3xl font-bold text-slate-900">Article FAQs</h2>
+        <div className="mt-6 space-y-5">
+          {post.faqs.map((faq) => (
+            <div key={faq.question}>
+              <h3 className="text-lg font-bold text-slate-900">{faq.question}</h3>
+              <p className="text-slate-700 mt-2">{faq.answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <ProductsSection products={relatedProducts} />
+
+      <section className="mt-12">
+        <h2 className="text-3xl font-bold text-slate-900">Related Articles</h2>
+        <div className="grid md:grid-cols-3 gap-6 mt-6">
+          {relatedPosts.map((related) => (
+            <Link key={related.slug} href={`/blog/${related.slug}`} className="card p-6 hover:shadow-md transition">
+              <p className="text-sm font-semibold text-sky-700">{related.category}</p>
+              <h3 className="text-xl font-bold text-slate-900 mt-2">{related.title}</h3>
+              <p className="text-slate-600 mt-3 text-sm">{related.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <JsonLd data={articleJsonLd} />
+      <JsonLd data={breadcrumbJsonLd(breadcrumbs)} />
+      <JsonLd data={faqJsonLd(post.faqs)} />
+    </main>
+  );
+}

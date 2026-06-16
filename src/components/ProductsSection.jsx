@@ -12,7 +12,14 @@ import Badge from "./ui/Badge";
 
 const ProductsSection = ({ products = allProducts }) => {
   const [filter, setFilter] = useState("All");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("search") || "";
+  });
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(products.map((product) => product.category).filter(Boolean)))],
+    [products]
+  );
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
@@ -30,7 +37,7 @@ const ProductsSection = ({ products = allProducts }) => {
       />
 
       <div className="flex flex-wrap gap-3 mb-8 items-center">
-        {["All", "Ultrasound", "Skincare", "Healthcare IT"].map((cat) => (
+        {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setFilter(cat)}
@@ -47,6 +54,7 @@ const ProductsSection = ({ products = allProducts }) => {
         <div className="w-full md:w-auto md:ml-auto">
           <input
             type="text"
+            aria-label="Search Biozaz products"
             placeholder="Search products..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
