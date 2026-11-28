@@ -1,5 +1,4 @@
-import React, { Suspense } from "react";
-import ContactNotice from "./ContactNotice";
+import React from "react";
 import ContactFormClient from "./ContactFormClient";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import HomeSupportAndRatings from "./HomeSupportAndRatings";
@@ -13,10 +12,6 @@ const ContactPage = () => {
           Send your medical equipment requirements and track support in one place.
         </p>
       </div>
-      <Suspense fallback={null}>
-        <ContactNotice />
-      </Suspense>
-
       <div className="grid md:grid-cols-2 gap-8 mt-6 items-start">
         <div className="order-1 md:order-1 space-y-6">
           <div className="w-full">

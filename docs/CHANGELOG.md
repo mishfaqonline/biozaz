@@ -2,6 +2,12 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-28 — P0 #3: Remove false contact success message
+
+- Removed the `?success=1` success notice from `src/components/ContactPage.jsx`.
+- Verified: build passes; `/contact?success=1` no longer displays “Your request was sent successfully”.
+- Real submission feedback is being added in P0 #4 and will only appear after confirmed storage.
+
 ## 2026-11-28 — P0 #2: Fix blog article routes
 
 - Updated `src/app/blog/[slug]/page.jsx` to use Next.js 16 asynchronous `params` handling in both `generateMetadata` and the page component.
