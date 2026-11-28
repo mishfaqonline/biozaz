@@ -17,7 +17,7 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 3. **Remove false contact success message.** [x] Delete the query-parameter-based success notice.
 4. **Implement genuine enquiries.** [x] Add server-side validated contact, quotation and demo request workflows with verified storage and honest delivery status. No fake success messages. Email delivery is used only when credentials are confirmed; otherwise storage is the confirmed outcome and the limitation is documented. Additive migration proposed, pending approval.
 5. **Protect admin/client pages server-side.** [x] Add middleware/session verification while preserving the existing Supabase auth flow and all existing API authorization.
-6. **Review the warranty reminder cron endpoint.** Require `CRON_SECRET` when the endpoint is enabled; fail closed in production; document configuration without values.
+6. **Review the warranty reminder cron endpoint.** [x] Require `CRON_SECRET` when the endpoint is enabled; fail closed in production; document configuration without values.
 
 ## P1 — High priority
 

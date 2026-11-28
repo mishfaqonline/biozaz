@@ -1,5 +1,7 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/server";
+import { checkRateLimit } from "../../../../lib/rateLimit";
 
 const getCronSecret = (request) => {
   const header = request.headers.get("x-cron-secret");
@@ -7,6 +9,17 @@ const getCronSecret = (request) => {
   const auth = request.headers.get("authorization") || "";
   return auth.replace("Bearer ", "");
 };
+
+const secretsMatch = (provided, expected) => {
+  if (!provided || !expected) return false;
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+};
+
+const getClientIp = (request) =>
+  (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim() || "unknown";
 
 const getNotificationSettings = async (supabase, userId) => {
   if (!userId) return { in_app: true, email: false };
@@ -19,20 +32,29 @@ const getNotificationSettings = async (supabase, userId) => {
 };
 
 export async function POST(request) {
+  const ip = getClientIp(request);
+  if (!checkRateLimit({ store: "cron:warranty", key: ip, max: 10, windowMs: 60_000 })) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
+
+  // Fail closed: an unset CRON_SECRET must never leave this endpoint open.
+  const expected = process.env.CRON_SECRET;
+  if (!expected) {
+    return NextResponse.json(
+      { error: "Cron endpoint is not configured. Set CRON_SECRET in the deploy environment." },
+      { status: 503 }
+    );
+  }
+  if (!secretsMatch(getCronSecret(request), expected)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json(
       { error: "Server misconfigured: missing Supabase service role key." },
       { status: 500 }
     );
-  }
-
-  const expected = process.env.CRON_SECRET;
-  if (expected) {
-    const provided = getCronSecret(request);
-    if (provided !== expected) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
   }
 
   const now = new Date();

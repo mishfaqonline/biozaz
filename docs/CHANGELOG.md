@@ -2,6 +2,13 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-28 — P0 #6: Warranty reminder cron hardening
+
+- `POST /api/notifications/warranty-reminders` now requires `CRON_SECRET` and fails closed with HTTP 503 when it is missing. Secret comparison is constant-time and requests are rate limited.
+- Documented the requirement in `.env.example` and added `docs/SECURITY.md`.
+- Verified: build passes; lint unchanged at 106 errors/15 warnings with no diagnostics in changed files; unconfigured cron POST returns 503 without database work.
+- No database changes were made.
+
 ## 2026-11-28 — P0 #5: Server-side portal protection
 
 - Added `src/middleware.js` to verify the Supabase access token on every `/admin/*` and `/client/*` request. Admin routes additionally verify the `clients.role === 'admin'` server-side using the service-role key.
