@@ -2,6 +2,7 @@ import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
+import SessionCookieSync from "../components/SessionCookieSync";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
 import JsonLd from "../components/JsonLd";
@@ -54,6 +55,7 @@ export default function RootLayout({ children }) {
         <JsonLd data={websiteJsonLd} />
       </head>
       <body className={`${plusJakarta.variable} ${cormorant.variable}`}>
+        <SessionCookieSync />
         {!isProduction && missingPublicEnv.length > 0 ? (
           <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm px-4 py-2">
             Missing public env vars: {missingPublicEnv.join(", ")}

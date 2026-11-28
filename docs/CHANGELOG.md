@@ -2,6 +2,14 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-28 — P0 #5: Server-side portal protection
+
+- Added `src/middleware.js` to verify the Supabase access token on every `/admin/*` and `/client/*` request. Admin routes additionally verify the `clients.role === 'admin'` server-side using the service-role key.
+- Added `src/components/SessionCookieSync.jsx` and `src/lib/sessionCookie.js` to mirror the existing Supabase JWT into a server-visible cookie. Existing email/password login is preserved; `/login?next=...` now returns users to the requested page.
+- Kept `/client/reset` reachable for password recovery links.
+- Verified: build passes with middleware; lint improved from 114 to 106 errors with no diagnostics in changed files; unauthenticated `/admin`, `/client` and `/client/dashboard` return 307 to `/login`; invalid cookie returns `error=session_expired`; `/client/reset`, `/login`, `/` and `/products` remain 200.
+- Remaining risk: the mirrored cookie is JavaScript-set and therefore not `httpOnly`. It contains the same JWT already stored by Supabase client-side. A future upgrade to `@supabase/ssr` cookie sessions would remove this exposure.
+
 ## 2026-11-28 — P0 #4: Real enquiry workflows
 
 - Added server-validated `POST /api/enquiries` with honeypot, rate limiting, Supabase storage and optional HTTPS webhook notification. No email delivery is claimed.
