@@ -1,0 +1,44 @@
+# Biozaz Implementation Plan
+
+Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz-transformation`; `main` at `861600c` remains unchanged.
+
+## Stage 3 — Backup and branch
+
+- [x] Verify clean Git state and `main`/`origin/main` at `861600c`.
+- [x] Create development branch `biozaz-transformation`.
+- [x] Confirm `.env.local` and secret files are untracked.
+- [x] Harden `.gitignore` against `.env`, `.env.*`, keys and certificates.
+- [x] Record the audit and plan in documentation.
+
+## P0 — Critical fixes (in approved order)
+
+1. **Protect client pricing.** Remove `client_price`/`clientPrice` from public product reads and server-rendered props. Expose it only through an authenticated API with server-side authorization. Preserve admin pricing management.
+2. **Fix blog routes.** Convert `src/app/blog/[slug]/page.jsx` to Next.js 16 asynchronous params handling in both `generateMetadata` and the page component.
+3. **Remove false contact success message.** Delete the query-parameter-based success notice.
+4. **Implement genuine enquiries.** Add server-side validated contact, quotation and demo request workflows with verified storage and honest delivery status. No fake success messages. Email delivery is used only when credentials are confirmed; otherwise storage is the confirmed outcome and the limitation is documented.
+5. **Protect admin/client pages server-side.** Add middleware/session verification while preserving the existing Supabase auth flow and all existing API authorization.
+6. **Review the warranty reminder cron endpoint.** Require `CRON_SECRET` when the endpoint is enabled; fail closed in production; document configuration without values.
+
+## P1 — High priority
+
+- Fix `ADMIN_EMAILS`/`CRON_SECRET` documentation and `.env.example` names.
+- Correct or remove unsupported ratings and business claims.
+- Correct canonical URLs, sitemap/robots domain handling, structured data and add missing legal/solution pages.
+- Tighten storage permissions and validate uploads.
+- Fix React hook errors and lint issues in portal components.
+
+## P2 — Improvements
+
+- Design system: tokens, shared components, accessible navigation, responsive layout.
+- Homepage and company content transformation.
+- Product catalogue filtering/search and professional product pages.
+- Healthcare IT solution pages (PACS, DICOM, HIS, infrastructure, imaging workflows, networking, support).
+- Performance and SEO optimization, documentation and final testing.
+
+## Database policy
+
+Only additive, non-destructive SQL migrations will be proposed. No migration will be executed without explicit owner approval. Existing tables, records, users, files and admin access are preserved.
+
+## Deployment policy
+
+No production deployment without explicit approval. Preview deployment only after functional, security and build checks pass.
