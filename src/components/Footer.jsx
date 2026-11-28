@@ -47,8 +47,12 @@ const Footer = () => {
           <p className="text-slate-400 text-sm mt-1">+92 336 4446339</p>
           <p className="text-slate-400 text-sm mt-1">info@biozaz.com</p>
           <Link href="/contact" className="inline-flex mt-4 text-sky-300 hover:text-sky-200 text-sm font-semibold">
-            Request a quote
+            Contact us
           </Link>
+          <div className="grid gap-2 mt-2 text-sm">
+            <Link href="/quote" className="text-slate-400 hover:text-sky-200">Request a quote</Link>
+            <Link href="/demo" className="text-slate-400 hover:text-sky-200">Book a demo</Link>
+          </div>
         </div>
 
         <div>

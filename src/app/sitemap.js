@@ -19,6 +19,8 @@ export default async function sitemap() {
     "/about",
     "/products",
     "/contact",
+    "/quote",
+    "/demo",
     "/blog",
     ...categoryList.map((category) => category.path),
     ...blogPosts.map((post) => `/blog/${post.slug}`)

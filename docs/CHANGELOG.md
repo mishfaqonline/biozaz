@@ -2,6 +2,17 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-28 — P0 #4: Real enquiry workflows
+
+- Added server-validated `POST /api/enquiries` with honeypot, rate limiting, Supabase storage and optional HTTPS webhook notification. No email delivery is claimed.
+- Added protected admin read endpoint `GET /api/enquiries` using the existing admin role check.
+- Added reusable `EnquiryFormClient` and wired general contact, `/quote` and `/demo` forms. Success feedback appears only after confirmed storage.
+- Updated product quote CTAs, footer links and sitemap for the new lead routes.
+- Added `src/lib/enquiries.js`, `docs/ENQUIRIES.md` and additive-only proposal `docs/migrations/2026-11-28-add-enquiries.sql`. **The migration has not been executed.**
+- Added optional `ENQUIRY_WEBHOOK_URL` name to `.env.example`; no credentials or values were added.
+- Verified: build passes; lint unchanged at 114 pre-existing errors/16 warnings with no diagnostics in new files; `/contact`, `/quote`, `/demo` return 200; invalid submissions return 400; honeypot returns 400; rate limit returns 429 on the sixth request; unauthenticated GET returns 401; valid submission returns honest 503 `storage_not_configured` because the proposed table does not exist yet.
+- No database changes were made.
+
 ## 2026-11-28 — P0 #3: Remove false contact success message
 
 - Removed the `?success=1` success notice from `src/components/ContactPage.jsx`.

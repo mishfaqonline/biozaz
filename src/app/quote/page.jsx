@@ -1,0 +1,50 @@
+import Link from "next/link";
+import EnquiryFormClient from "../../components/EnquiryFormClient";
+import Breadcrumbs from "../../components/Breadcrumbs";
+import { buildMetadata, breadcrumbJsonLd } from "../../lib/site";
+import JsonLd from "../../components/JsonLd";
+
+export const metadata = buildMetadata({
+  title: "Request a Medical Equipment Quotation",
+  description:
+    "Request a quotation for ultrasound systems, diagnostic equipment, skincare devices or healthcare IT solutions from Biozaz.",
+  path: "/quote"
+});
+
+export default async function QuotePage({ searchParams }) {
+  const { product } = await searchParams;
+  const productId = typeof product === "string" ? product.slice(0, 64) : "";
+  const breadcrumbs = [
+    { name: "Home", path: "/" },
+    { name: "Request Quote", path: "/quote" }
+  ];
+
+  return (
+    <main className="max-w-5xl mx-auto pt-24 pb-20 px-4">
+      <Breadcrumbs items={breadcrumbs} />
+      <div className="grid md:grid-cols-2 gap-10 items-start">
+        <div>
+          <h1 className="section-heading">Request a Quotation</h1>
+          <p className="section-subtitle mt-3">
+            Share your clinical application, configuration and quantities. We will confirm product
+            fit, availability and commercial details before procurement.
+          </p>
+          <div className="card p-6 mt-6 text-slate-700">
+            <h2 className="text-lg font-bold text-slate-900">What to include</h2>
+            <ul className="list-disc list-inside mt-3 space-y-2 text-sm">
+              <li>Intended department and clinical use</li>
+              <li>Preferred configuration, probes or modules</li>
+              <li>Quantity and delivery location</li>
+              <li>Installation and service expectations</li>
+            </ul>
+            <Link href="/products" className="text-sky-700 font-semibold underline mt-4 inline-block">
+              Browse products
+            </Link>
+          </div>
+        </div>
+        <EnquiryFormClient type="quote" productId={productId} />
+      </div>
+      <JsonLd data={breadcrumbJsonLd(breadcrumbs)} />
+    </main>
+  );
+}

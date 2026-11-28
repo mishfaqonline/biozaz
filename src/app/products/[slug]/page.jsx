@@ -213,12 +213,8 @@ export default async function ProductPage({ params }) {
             <ClientPrice productId={product.id} className="mt-4" />
             <p className="text-slate-600 mt-4">{product.metaDescription || product.fullDetails}</p>
             <Button
-              as="a"
-              href={`https://wa.me/923364446339?text=Hello, I'm interested in ${encodeURIComponent(
-                product.name
-              )}`}
-              target="_blank"
-              rel="noreferrer"
+              as={Link}
+              href={`/quote?product=${encodeURIComponent(product.id)}`}
               className="mt-6 inline-flex items-center justify-center px-6 py-3"
             >
               Request Quote
@@ -297,7 +293,10 @@ export default async function ProductPage({ params }) {
           Share your clinical application, site requirements, and preferred configuration. Biozaz
           will help confirm the right product fit before procurement.
         </p>
-        <Link href="/contact" className="btn-primary px-5 py-3 inline-flex mt-5">
+        <Link
+          href={`/quote?product=${encodeURIComponent(product.id)}`}
+          className="btn-primary px-5 py-3 inline-flex mt-5"
+        >
           Request Quote
         </Link>
       </section>
