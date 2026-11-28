@@ -2,6 +2,12 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-28 — P0 #2: Fix blog article routes
+
+- Updated `src/app/blog/[slug]/page.jsx` to use Next.js 16 asynchronous `params` handling in both `generateMetadata` and the page component.
+- Verified: build passes; all five `/blog/[slug]` URLs from `sitemap.xml` now return HTTP 200 with correct page titles (previously all 404).
+- No database changes were made.
+
 ## 2026-11-28 — P0 #1: Protect client pricing
 
 - Added `src/lib/productFields.js` with a public product-column allowlist and a sanitizer that strips private pricing fields.

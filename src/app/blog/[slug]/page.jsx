@@ -9,8 +9,9 @@ import { buildMetadata, breadcrumbJsonLd, faqJsonLd, buildAbsoluteUrl } from "..
 
 export const generateStaticParams = () => blogPosts.map((post) => ({ slug: post.slug }));
 
-export function generateMetadata({ params }) {
-  const post = getBlogPost(params.slug);
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const post = getBlogPost(slug);
   if (!post) return {};
   return buildMetadata({
     title: post.title,
@@ -20,8 +21,9 @@ export function generateMetadata({ params }) {
   });
 }
 
-export default function BlogPostPage({ params }) {
-  const post = getBlogPost(params.slug);
+export default async function BlogPostPage({ params }) {
+  const { slug } = await params;
+  const post = getBlogPost(slug);
   if (!post) notFound();
 
   const relatedProducts = allProducts.filter(

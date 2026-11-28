@@ -13,7 +13,7 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 ## P0 — Critical fixes (in approved order)
 
 1. **Protect client pricing.** [x] Remove `client_price`/`clientPrice` from public product reads and server-rendered props. Expose it only through an authenticated API with server-side authorization. Preserve admin pricing management.
-2. **Fix blog routes.** Convert `src/app/blog/[slug]/page.jsx` to Next.js 16 asynchronous params handling in both `generateMetadata` and the page component.
+2. **Fix blog routes.** [x] Convert `src/app/blog/[slug]/page.jsx` to Next.js 16 asynchronous params handling in both `generateMetadata` and the page component.
 3. **Remove false contact success message.** Delete the query-parameter-based success notice.
 4. **Implement genuine enquiries.** Add server-side validated contact, quotation and demo request workflows with verified storage and honest delivery status. No fake success messages. Email delivery is used only when credentials are confirmed; otherwise storage is the confirmed outcome and the limitation is documented.
 5. **Protect admin/client pages server-side.** Add middleware/session verification while preserving the existing Supabase auth flow and all existing API authorization.
