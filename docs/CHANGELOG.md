@@ -2,6 +2,14 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-28 — P1: Unsupported claims corrected
+
+- Replaced the hard-coded `4.8/5` rating and “trusted by clinics and hospitals” text in `HomeSupportAndRatings` with ratings calculated from public feedback; empty state is now factual.
+- Rewrote unsupported wording on About, Home, Contact, footer, product section and admin login copy. Removed claims of 24/7 service, worldwide reach, “highly qualified”, “superior quality” and unverified trust.
+- Added a note on product pages asking customers to confirm final configuration and warranty terms.
+- Verified: build passes; lint unchanged at 106 errors/15 warnings; rendered `/`, `/about`, `/contact` and a product page contain none of the removed claim strings.
+- No database changes were made.
+
 ## 2026-11-28 — P0 #6: Warranty reminder cron hardening
 
 - `POST /api/notifications/warranty-reminders` now requires `CRON_SECRET` and fails closed with HTTP 503 when it is missing. Secret comparison is constant-time and requests are rate limited.

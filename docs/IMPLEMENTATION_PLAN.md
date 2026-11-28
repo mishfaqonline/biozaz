@@ -21,8 +21,8 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 
 ## P1 — High priority
 
-- Fix `ADMIN_EMAILS`/`CRON_SECRET` documentation and `.env.example` names.
-- Correct or remove unsupported ratings and business claims.
+- [x] Fix `ADMIN_EMAILS`/`CRON_SECRET` documentation and `.env.example` names.
+- [x] Correct or remove unsupported ratings and business claims.
 - Correct canonical URLs, sitemap/robots domain handling, structured data and add missing legal/solution pages.
 - Tighten storage permissions and validate uploads.
 - Fix React hook errors and lint issues in portal components.

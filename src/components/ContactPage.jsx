@@ -61,8 +61,8 @@ const ContactPage = () => {
               <Clock className="w-6 h-6 mr-4 mt-1 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold mb-1">Working Hours</h3>
-                <p>24/7 Services</p>
-                <p>Head Office Mon-Sat, 9AM-5PM</p>
+                <p>Head Office: Mon-Sat, 9AM-5PM</p>
+                <p>On-call support available by phone</p>
               </div>
             </div>
           </div>
@@ -72,13 +72,13 @@ const ContactPage = () => {
           <div className="card p-6">
             <h3 className="text-xl font-bold mb-3 text-slate-900">Emergency?</h3>
             <p className="text-slate-700 mb-4">
-              Our support team is on standby 24/7 to deliver reliable assistance whenever you need it.
+              Contact our team for service requests, spare parts and technical support.
             </p>
             <a
               href="tel:+923364446339"
               className="inline-block bg-gradient-to-r from-teal-600 to-sky-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-teal-700 hover:to-sky-700 transition"
             >
-              For On-Call Service: +92 336 4446339
+              Call Support: +92 336 4446339
             </a>
           </div>
         </div>

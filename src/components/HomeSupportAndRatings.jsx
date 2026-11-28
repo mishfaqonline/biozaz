@@ -15,9 +15,13 @@ export default function HomeSupportAndRatings() {
 
   useEffect(() => {
     const loadRatings = async () => {
-      const res = await fetch("/api/feedback/public", { cache: "no-store" });
-      const json = await res.json();
-      setRatings(json.data || []);
+      try {
+        const res = await fetch("/api/feedback/public", { cache: "no-store" });
+        const json = await res.json();
+        setRatings(json.data || []);
+      } catch {
+        setRatings([]);
+      }
     };
     loadRatings();
   }, []);
@@ -31,19 +35,30 @@ export default function HomeSupportAndRatings() {
     setTicketLoading(true);
     setTicketError("");
     setTicketStatus(null);
-    const res = await fetch(
-      `/api/support/track?ticket=${encodeURIComponent(ticketNumber)}&email=${encodeURIComponent(
-        email
-      )}`
-    );
-    const json = await res.json();
-    if (!res.ok || json.error) {
-      setTicketError(json.error || "Ticket not found.");
-    } else {
-      setTicketStatus(json.data);
+    try {
+      const res = await fetch(
+        `/api/support/track?ticket=${encodeURIComponent(ticketNumber)}&email=${encodeURIComponent(
+          email
+        )}`
+      );
+      const json = await res.json();
+      if (!res.ok || json.error) {
+        setTicketError(json.error || "Ticket not found.");
+      } else {
+        setTicketStatus(json.data);
+      }
+    } catch {
+      setTicketError("Ticket lookup is unavailable. Please try again.");
     }
     setTicketLoading(false);
   };
+
+  const numericRatings = ratings
+    .map((item) => Number(item.rating))
+    .filter((value) => Number.isFinite(value));
+  const averageRating = numericRatings.length
+    ? numericRatings.reduce((sum, value) => sum + value, 0) / numericRatings.length
+    : null;
 
   return (
     <div className="space-y-6">
@@ -85,18 +100,30 @@ export default function HomeSupportAndRatings() {
       <Card className="p-5">
         <h3 className="text-lg font-semibold text-slate-900">Client Ratings</h3>
         <p className="text-slate-600 text-sm mt-1">
-          Trusted by clinics and hospitals across the region.
+          Feedback submitted through the Biozaz client portal.
         </p>
-        <div className="flex items-center gap-2 mt-4">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <Star key={i} className="w-5 h-5 text-amber-500 fill-amber-500" />
-          ))}
-          <span className="text-sm font-semibold text-slate-700">4.8/5</span>
-        </div>
+        {averageRating !== null ? (
+          <div className="flex items-center gap-2 mt-4">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Star
+                key={i}
+                className={`w-5 h-5 ${
+                  i <= Math.round(averageRating)
+                    ? "text-amber-500 fill-amber-500"
+                    : "text-slate-300"
+                }`}
+              />
+            ))}
+            <span className="text-sm font-semibold text-slate-700">
+              {averageRating.toFixed(1)}/5 from {numericRatings.length} submission
+              {numericRatings.length === 1 ? "" : "s"}
+            </span>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-600 mt-4">No client ratings have been submitted yet.</p>
+        )}
         <div className="mt-4 space-y-3">
-          {ratings.length === 0 ? (
-            <p className="text-sm text-slate-600">No feedback yet.</p>
-          ) : (
+          {ratings.length === 0 ? null : (
             ratings.map((r) => (
               <Card key={r.id} className="p-3">
                 <div className="text-sm font-semibold text-slate-900">

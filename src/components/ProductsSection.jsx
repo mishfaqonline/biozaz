@@ -33,7 +33,7 @@ const ProductsSection = ({ products = allProducts }) => {
     <div id="products" className="max-w-6xl mx-auto py-20 px-4">
       <SectionHeader
         title="Our Products"
-        subtitle="Explore trusted imaging, skincare, and healthcare IT solutions."
+        subtitle="Explore imaging, skincare and healthcare IT solutions."
       />
 
       <div className="flex flex-wrap gap-3 mb-8 items-center">

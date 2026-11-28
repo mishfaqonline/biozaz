@@ -21,7 +21,7 @@ const Footer = () => {
             </div>
           </div>
           <p className="text-slate-400 text-sm">
-            Your trusted partner in medical equipment and healthcare solutions.
+            Medical equipment and healthcare technology solutions.
           </p>
         </div>
 

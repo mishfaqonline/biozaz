@@ -715,7 +715,7 @@ export default function AdminPage() {
       <div className="max-w-md mx-auto py-20 px-4">
         <h1 className="text-3xl font-bold mb-2 text-slate-900">Admin Login</h1>
         <p className="text-slate-600 mb-6">
-          Welcome back to Biozaz — trusted by clinics, hospitals, and medical teams.
+          Sign in to manage products, client accounts, warranties and support.
         </p>
         <form onSubmit={login} className="space-y-4">
           <input

@@ -291,7 +291,8 @@ export default async function ProductPage({ params }) {
         <h2 className="text-3xl font-bold text-slate-900">Need a Quote or Configuration Review?</h2>
         <p className="text-slate-700 mt-3">
           Share your clinical application, site requirements, and preferred configuration. Biozaz
-          will help confirm the right product fit before procurement.
+          will help confirm the right product fit before procurement. Specifications shown are for
+          guidance; confirm final configuration and warranty terms with our team.
         </p>
         <Link
           href={`/quote?product=${encodeURIComponent(product.id)}`}
