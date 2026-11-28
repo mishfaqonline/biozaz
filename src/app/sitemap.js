@@ -3,11 +3,12 @@ import { createSupabaseServerClient } from "../lib/supabase/server";
 import { categoryList } from "../content/categories";
 import { blogPosts } from "../content/blog";
 import { allProducts } from "../assets/products";
+import { siteUrl } from "../lib/site";
 
 export const revalidate = 3600;
 
 export default async function sitemap() {
-  const baseUrl = "https://biozaz.com";
+  const baseUrl = siteUrl.replace(/\/$/, "");
   const supabase = createSupabaseServerClient();
   const products = supabase
     ? (await supabase.from("products").select("id,slug").order("id", { ascending: true })).data || []
@@ -21,6 +22,8 @@ export default async function sitemap() {
     "/contact",
     "/quote",
     "/demo",
+    "/privacy",
+    "/terms",
     "/blog",
     ...categoryList.map((category) => category.path),
     ...blogPosts.map((post) => `/blog/${post.slug}`)

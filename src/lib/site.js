@@ -1,4 +1,5 @@
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://biozaz.com";
+// Canonical public domain. Deployments can override with NEXT_PUBLIC_SITE_URL.
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.biozaz.com";
 
 export const organization = {
   name: "Biozaz",

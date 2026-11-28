@@ -67,6 +67,10 @@ const Footer = () => {
           >
             Instagram: @biozazofficial
           </a>
+          <div className="grid gap-2 mt-4 text-sm">
+            <Link href="/privacy" className="text-slate-400 hover:text-sky-200">Privacy Policy</Link>
+            <Link href="/terms" className="text-slate-400 hover:text-sky-200">Terms of Use</Link>
+          </div>
           <p className="text-slate-500 text-sm mt-4">© 2026 Biozaz.com All rights reserved.</p>
           <p className="text-sky-300 text-sm font-semibold mt-2">
             Developed by <span className="text-slate-100">MI-Online</span>

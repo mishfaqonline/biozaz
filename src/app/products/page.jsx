@@ -3,7 +3,7 @@ import { getProductSlug } from "../../utils/slug";
 import { fromDbProduct } from "../../utils/productMap";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 import { allProducts } from "../../assets/products";
-import { buildMetadata, breadcrumbJsonLd } from "../../lib/site";
+import { buildMetadata, breadcrumbJsonLd, buildAbsoluteUrl, organization } from "../../lib/site";
 import {
   PUBLIC_PRODUCT_COLUMNS,
   withPublicProductFieldsList
@@ -23,8 +23,8 @@ export const revalidate = 60;
 const normalizeUrl = (url) => {
   if (!url) return undefined;
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  if (url.startsWith("/")) return `https://biozaz.com${url}`;
-  return `https://biozaz.com/${url}`;
+  if (url.startsWith("/")) return buildAbsoluteUrl(url);
+  return buildAbsoluteUrl(`/${url}`);
 };
 
 const productsItemList = (products) => ({
@@ -34,15 +34,16 @@ const productsItemList = (products) => ({
   itemListElement: products.map((product, index) => ({
     "@type": "ListItem",
     position: index + 1,
-    url: `https://biozaz.com/products/${getProductSlug(product)}`,
+    url: buildAbsoluteUrl(`/products/${getProductSlug(product)}`),
     item: {
       "@type": "Product",
       name: product.name,
       description: product.metaDescription || product.fullDetails,
       image: normalizeUrl(product.images?.[0]),
-      brand: {
-        "@type": "Brand",
-        name: "Biozaz"
+      seller: {
+        "@type": "Organization",
+        name: organization.name,
+        url: organization.url
       },
       category: product.category
     }

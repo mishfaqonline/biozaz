@@ -3,6 +3,7 @@
 import React from "react";
 import { jsPDF } from "jspdf";
 import logo from "../assets/images/logotm3.png";
+import { siteUrl } from "../lib/site";
 
 const ProductPdfButton = ({ product }) => {
   const loadImageAsDataUrl = async (url) => {
@@ -44,7 +45,7 @@ const ProductPdfButton = ({ product }) => {
   const resolveUrl = (url) => {
     if (!url) return "";
     if (url.startsWith("http://") || url.startsWith("https://")) return url;
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://biozaz.com";
+    const origin = typeof window !== "undefined" ? window.location.origin : siteUrl;
     if (url.startsWith("/")) return `${origin}${url}`;
     return `${origin}/${url}`;
   };

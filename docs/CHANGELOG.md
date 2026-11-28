@@ -2,6 +2,15 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-28 — P1: Canonical URLs and SEO corrections
+
+- Canonical domain now defaults to `https://www.biozaz.com` and can be overridden by `NEXT_PUBLIC_SITE_URL`. Sitemap, robots, metadata and JSON-LD use the shared helper instead of hard-coded domains.
+- Product structured data no longer labels manufacturer-named products as brand “Biozaz”; it identifies Biozaz as seller.
+- Added `/privacy` and `/terms` pages, linked in the footer and sitemap.
+- Added `docs/SEO.md` documenting canonical handling and remaining SEO work.
+- Verified: build passes; lint unchanged at 106 errors/15 warnings with no diagnostics in SEO files; canonical is `https://www.biozaz.com`; sitemap contains 23 canonical URLs and no non-www domain; robots sitemap URL is canonical; legal and lead routes return 200; product JSON-LD has seller but no false Biozaz brand.
+- No database changes were made.
+
 ## 2026-11-28 — P1: Unsupported claims corrected
 
 - Replaced the hard-coded `4.8/5` rating and “trusted by clinics and hospitals” text in `HomeSupportAndRatings` with ratings calculated from public feedback; empty state is now factual.

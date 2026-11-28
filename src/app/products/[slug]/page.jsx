@@ -13,7 +13,13 @@ import JsonLd from "../../../components/JsonLd";
 import { createSupabaseServerClient } from "../../../lib/supabase/server";
 import { fromDbProduct } from "../../../utils/productMap";
 import { allProducts } from "../../../assets/products";
-import { buildMetadata, breadcrumbJsonLd as buildBreadcrumbJsonLd, faqJsonLd } from "../../../lib/site";
+import {
+  buildMetadata,
+  breadcrumbJsonLd as buildBreadcrumbJsonLd,
+  faqJsonLd,
+  buildAbsoluteUrl,
+  organization
+} from "../../../lib/site";
 import {
   PUBLIC_PRODUCT_COLUMNS,
   withPublicProductFields
@@ -40,8 +46,8 @@ const findProduct = async (slug) => {
 const normalizeUrl = (url) => {
   if (!url) return undefined;
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  if (url.startsWith("/")) return `https://biozaz.com${url}`;
-  return `https://biozaz.com/${url}`;
+  if (url.startsWith("/")) return buildAbsoluteUrl(url);
+  return buildAbsoluteUrl(`/${url}`);
 };
 
 const truncateDescription = (value, max = 155) => {
@@ -133,7 +139,6 @@ export async function generateMetadata({ params }) {
 
   const title = product.metaTitle || `${product.name} | Biozaz`;
   const description = truncateDescription(product.metaDescription || product.fullDetails);
-  const url = `https://biozaz.com/products/${getProductSlug(product)}`;
   const image = normalizeUrl(product.images?.[0]?.src || product.images?.[0] || "/logotm2.svg");
 
   return buildMetadata({
@@ -151,7 +156,7 @@ export default async function ProductPage({ params }) {
   if (!product) notFound();
 
   const imageSrc = normalizeImageSrc(product.images?.[0]);
-  const productUrl = `https://biozaz.com/products/${getProductSlug(product)}`;
+  const productUrl = buildAbsoluteUrl(`/products/${getProductSlug(product)}`);
   const relatedProducts = allProducts
     .filter((item) => item.category === product.category && getProductSlug(item) !== getProductSlug(product))
     .slice(0, 3);
@@ -171,14 +176,14 @@ export default async function ProductPage({ params }) {
     name: product.name,
     description: product.metaDescription || product.fullDetails,
     image: normalizeUrl(imageSrc),
-    brand: { "@type": "Brand", name: "Biozaz" },
+    seller: { "@type": "Organization", name: organization.name, url: organization.url },
     category: product.category,
     sku: String(product.id),
     url: productUrl,
     isRelatedTo: relatedProducts.map((item) => ({
       "@type": "Product",
       name: item.name,
-      url: `https://biozaz.com/products/${getProductSlug(item)}`
+      url: buildAbsoluteUrl(`/products/${getProductSlug(item)}`)
     }))
   };
 

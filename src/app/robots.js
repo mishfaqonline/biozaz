@@ -1,3 +1,5 @@
+import { buildAbsoluteUrl } from "../lib/site";
+
 export default function robots() {
   return {
     rules: [
@@ -7,6 +9,6 @@ export default function robots() {
         disallow: ["/admin", "/admin/", "/client", "/client/", "/login", "/api/"]
       }
     ],
-    sitemap: "https://biozaz.com/sitemap.xml"
+    sitemap: buildAbsoluteUrl("/sitemap.xml")
   };
 }
