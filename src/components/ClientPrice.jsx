@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase/client";
 
 const formatPrice = (value) => {
@@ -14,21 +14,49 @@ const formatPrice = (value) => {
   }).format(num);
 };
 
-const ClientPrice = ({ price, className = "" }) => {
-  const [isClient, setIsClient] = useState(false);
+/**
+ * Client pricing is fetched only after the server has verified the session and
+ * the account's authorization. The price is never rendered into public HTML.
+ */
+const ClientPrice = ({ productId, className = "" }) => {
+  const [price, setPrice] = useState(null);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setIsClient(Boolean(data?.session));
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsClient(Boolean(session));
-    });
-    return () => sub?.subscription?.unsubscribe();
-  }, []);
+    if (!supabase || !productId) return undefined;
+    let cancelled = false;
 
-  if (!isClient) return null;
+    const loadPrice = async (session) => {
+      if (!session?.access_token) {
+        if (!cancelled) setPrice(null);
+        return;
+      }
+
+      try {
+        const res = await fetch(
+          `/api/products/price?id=${encodeURIComponent(productId)}`,
+          {
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            cache: "no-store"
+          }
+        );
+        const json = await res.json();
+        if (cancelled) return;
+        setPrice(res.ok ? json?.data?.price ?? null : null);
+      } catch {
+        if (!cancelled) setPrice(null);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data }) => loadPrice(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      loadPrice(session);
+    });
+
+    return () => {
+      cancelled = true;
+      sub?.subscription?.unsubscribe();
+    };
+  }, [productId]);
 
   const formatted = formatPrice(price);
   if (!formatted) return null;

@@ -227,8 +227,16 @@ export default function AdminPage() {
   });
 
   const loadProducts = async () => {
-    const res = await fetch("/api/products");
+    if (!session?.access_token) return;
+    const res = await fetch("/api/products", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+      cache: "no-store"
+    });
     const json = await res.json();
+    if (!res.ok || json.error) {
+      setError(json.error || "Failed to load products.");
+      return;
+    }
     setProducts((json.data || []).map(normalizeForm));
   };
 

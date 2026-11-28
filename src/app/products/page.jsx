@@ -4,6 +4,10 @@ import { fromDbProduct } from "../../utils/productMap";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 import { allProducts } from "../../assets/products";
 import { buildMetadata, breadcrumbJsonLd } from "../../lib/site";
+import {
+  PUBLIC_PRODUCT_COLUMNS,
+  withPublicProductFieldsList
+} from "../../lib/productFields";
 import JsonLd from "../../components/JsonLd";
 import Breadcrumbs from "../../components/Breadcrumbs";
 
@@ -48,10 +52,16 @@ const productsItemList = (products) => ({
 export default async function Page() {
   const supabase = createSupabaseServerClient();
   const products = supabase
-    ? (await supabase.from("products").select("*").order("id", { ascending: true })).data || []
+    ? (await supabase
+        .from("products")
+        .select(PUBLIC_PRODUCT_COLUMNS)
+        .order("id", { ascending: true })).data || []
     : [];
 
-  const normalized = products.length > 0 ? products.map(fromDbProduct) : allProducts;
+  const normalized =
+    products.length > 0
+      ? withPublicProductFieldsList(products.map(fromDbProduct))
+      : withPublicProductFieldsList(allProducts);
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" }

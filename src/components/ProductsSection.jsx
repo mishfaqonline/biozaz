@@ -94,10 +94,7 @@ const ProductsSection = ({ products = allProducts }) => {
                   <h3 className="text-xl font-bold text-slate-900 leading-tight">
                     {product.name}
                   </h3>
-                  <ClientPrice
-                    price={product.clientPrice ?? product.client_price}
-                    className="shrink-0"
-                  />
+                  <ClientPrice productId={product.id} className="shrink-0" />
                 </div>
                 <ul className="text-slate-600 text-sm space-y-1 mt-3">
                   {(product.shortSpecs || product.short_specs || []).slice(0, 4).map((spec, i) => (

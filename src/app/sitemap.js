@@ -10,7 +10,7 @@ export default async function sitemap() {
   const baseUrl = "https://biozaz.com";
   const supabase = createSupabaseServerClient();
   const products = supabase
-    ? (await supabase.from("products").select("*").order("id", { ascending: true })).data || []
+    ? (await supabase.from("products").select("id,slug").order("id", { ascending: true })).data || []
     : [];
   const sitemapProducts = products.length > 0 ? products : allProducts;
 

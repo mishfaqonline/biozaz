@@ -14,6 +14,10 @@ import { createSupabaseServerClient } from "../../../lib/supabase/server";
 import { fromDbProduct } from "../../../utils/productMap";
 import { allProducts } from "../../../assets/products";
 import { buildMetadata, breadcrumbJsonLd as buildBreadcrumbJsonLd, faqJsonLd } from "../../../lib/site";
+import {
+  PUBLIC_PRODUCT_COLUMNS,
+  withPublicProductFields
+} from "../../../lib/productFields";
 
 export const revalidate = 60;
 
@@ -23,14 +27,14 @@ const findProduct = async (slug) => {
   if (supabase) {
     const { data } = await supabase
       .from("products")
-      .select("*")
+      .select(PUBLIC_PRODUCT_COLUMNS)
       .order("id", { ascending: true });
     const found = (data || []).find((p) => normalizeSlug(getProductSlug(p)) === target);
-    if (found) return fromDbProduct(found);
+    if (found) return withPublicProductFields(fromDbProduct(found));
   }
 
   const fallback = allProducts.find((p) => normalizeSlug(getProductSlug(p)) === target);
-  return fallback || null;
+  return fallback ? withPublicProductFields(fallback) : null;
 };
 
 const normalizeUrl = (url) => {
@@ -178,17 +182,8 @@ export default async function ProductPage({ params }) {
     }))
   };
 
-  const clientPrice = product.clientPrice ?? product.client_price;
-  const priceValue = Number(clientPrice);
-  if (clientPrice !== null && clientPrice !== undefined && clientPrice !== "" && Number.isFinite(priceValue)) {
-    productJsonLd.offers = {
-      "@type": "Offer",
-      price: priceValue,
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: productUrl
-    };
-  }
+  // Pricing is never included in public structured data. Authenticated users
+  // retrieve it from the protected /api/products/price endpoint instead.
 
   const productBreadcrumbJsonLd = buildBreadcrumbJsonLd(breadcrumbs);
 
@@ -215,10 +210,7 @@ export default async function ProductPage({ params }) {
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mt-4">
               {product.name}
             </h1>
-            <ClientPrice
-              price={product.clientPrice ?? product.client_price}
-              className="mt-4"
-            />
+            <ClientPrice productId={product.id} className="mt-4" />
             <p className="text-slate-600 mt-4">{product.metaDescription || product.fullDetails}</p>
             <Button
               as="a"

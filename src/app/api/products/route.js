@@ -3,6 +3,10 @@ import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { generateSEO } from "../../../lib/generateSEO";
 import { fromDbProduct, toDbProduct } from "../../../utils/productMap";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
+import {
+  PUBLIC_PRODUCT_COLUMNS,
+  withPublicProductFieldsList
+} from "../../../lib/productFields";
 
 const getAdminUser = async (supabase, token) => getAdminUserByRole(supabase, token);
 
@@ -52,13 +56,20 @@ export async function GET(request) {
       { status: 500 }
     );
   }
+  const token = (request.headers.get("authorization") || "").replace("Bearer ", "");
+  const adminUser = await getAdminUser(supabase, token);
+  const columns = adminUser ? "*" : PUBLIC_PRODUCT_COLUMNS;
+
   const { data, error } = await supabase
     .from("products")
-    .select("*")
+    .select(columns)
     .order("id", { ascending: true });
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+  if (!adminUser) {
+    return NextResponse.json({ data: withPublicProductFieldsList((data || []).map(fromDbProduct)) });
   }
   return NextResponse.json({ data: (data || []).map(fromDbProduct) });
 }
