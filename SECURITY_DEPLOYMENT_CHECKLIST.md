@@ -9,8 +9,8 @@ Use this before promoting `biozaz-transformation` to `main` or deploying to prod
 - [x] No `.env*` file other than `.env.example` tracked in git.
 - [x] Git history scan found no committed secrets.
 - [x] Five security reports present at the repository root.
-- [ ] Preview deployment reviewed and approved by owner.
-- [ ] Explicit owner authorization obtained before merging to `main`.
+- [x] Preview deployment reviewed and approved by owner.
+- [x] Explicit owner authorization obtained before merging to `main`.
 
 ## Code and dependencies
 
@@ -45,20 +45,21 @@ Use this before promoting `biozaz-transformation` to `main` or deploying to prod
 - [ ] `ENQUIRY_WEBHOOK_URL` set only if HTTPS notifications are wanted (optional).
 - [ ] `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` set if durable rate limiting is wanted (optional).
 - [ ] `RATE_LIMIT_TRUST_PROXY` set only if behind a trusted proxy that overwrites `x-forwarded-for`.
-- [ ] HTTPS enforced; HSTS present on deployed responses.
+- [x] HTTPS enforced; HSTS present on deployed responses.
 - [ ] Provider logs and alerts enabled; Supabase backups and restore verified.
+- [x] Vercel production deployment for `efed154` reported success and live smoke test passed.
 
 ## Post-deploy smoke test
 
-- [ ] `/`, `/about`, `/products`, `/blog`, `/solutions/support`, `/quote`, `/contact` → 200.
-- [ ] `/login` → 200; `/admin` and `/client/dashboard` unauthenticated → 307 to `/login`.
-- [ ] `/sitemap.xml`, `/robots.txt`, `/opengraph-image` → 200; canonical URL is `https://www.biozaz.com`.
-- [ ] `/skincare` → 404 (unchanged).
-- [ ] Response headers include nonce CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`; no permissive CORS.
-- [ ] `/api/auth/sdk-session` → 404.
-- [ ] Protected pricing endpoint returns 401 without a session.
-- [ ] Auth sign-in, client profile upload and admin product upload tested with real accounts.
-- [ ] No new errors in provider logs during smoke test.
+- [x] `/`, `/about`, `/products`, `/blog`, `/solutions/support`, `/quote`, `/contact` → 200.
+- [x] `/login` → 200; `/admin` and `/client/dashboard` unauthenticated → 307.
+- [x] `/sitemap.xml`, `/robots.txt`, `/opengraph-image` → 200; canonical URL is `https://www.biozaz.com`.
+- [x] `/skincare` → 404 (unchanged); product detail page → 200.
+- [x] Response headers include nonce CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`; no permissive CORS.
+- [x] `/api/auth/sdk-session` → 404.
+- [x] Protected pricing endpoint and forged internal header → 401.
+- [ ] Auth sign-in, client profile upload and admin product upload tested with real accounts (requires owner credentials).
+- [ ] No new errors in provider logs during smoke test (provider logs not accessible from this environment).
 
 ## Rollback
 

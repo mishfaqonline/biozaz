@@ -94,6 +94,24 @@ Anon key, `GET /rest/v1/<table>?select=*&limit=1`:
 - `public.enquiries`: service role `200` / 0 rows, anon `401`, valid POST `201`, invalid/honeypot `400`, rate limit `429` on 6th request, unauth admin GET `401`, cron `503`. Six test rows were deleted; final count 0.
 - Storage policy migration executed and confirmed; existing image URLs unchanged.
 
+## Production deployment verification
+
+Owner authorized merging `biozaz-transformation` into `main` and deploying. The fast-forward merge pushed `efed154` to `origin/main`; Vercel's GitHub integration reported `Vercel=success — Deployment has completed`.
+
+Live smoke test against `https://www.biozaz.com`:
+
+| Check | Result |
+| --- | --- |
+| `/`, `/about`, `/products`, `/blog`, `/solutions/support`, `/quote`, `/contact`, `/privacy`, `/terms` | 200 |
+| `/login`, `/client/reset`, product detail page | 200 |
+| `/sitemap.xml`, `/robots.txt`, `/opengraph-image` | 200 |
+| `/skincare` | 404 (unchanged) |
+| `/admin`, `/client/dashboard` unauthenticated | 307 |
+| `/api/auth/sdk-session` | 404 |
+| `/api/products/price?id=1` anonymous and with forged internal header | 401 |
+| Nonce CSP, HSTS, `X-Frame-Options: DENY`, `nosniff` on live responses | present |
+| `Access-Control-Allow-Origin` on live responses | absent |
+
 ## Not verified in this environment
 
 - Provider-side env vars, deployment target (Vercel vs existing `netlify.toml`), monitoring/alerting and backup schedules — no Vercel/Netlify/Supabase CLI authentication available.
