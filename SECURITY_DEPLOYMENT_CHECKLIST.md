@@ -27,11 +27,11 @@ Use this before promoting `biozaz-transformation` to `main` or deploying to prod
 
 ## Database / Supabase
 
-- [ ] **P0:** owner-approved migration `2026-11-29-restrict-product-price-column.sql` executed in SQL Editor.
-- [ ] Anon probe confirms `client_price` is no longer readable (`401`/`403`).
-- [ ] Anon probe confirms public catalogue columns remain readable (`200` with rows).
-- [ ] Protected `/api/products/price` still works with a real session.
-- [ ] Public `/products` and product detail pages still render.
+- [x] **P0:** owner-approved migration `2026-11-29-restrict-product-price-column.sql` executed in SQL Editor.
+- [x] Anon probe confirms `client_price` is no longer readable (`401`).
+- [x] Anon probe confirms public catalogue columns remain readable (`200` with rows).
+- [ ] Protected `/api/products/price` still works with a real session (requires credentials; unauthenticated path verified as `401`).
+- [x] Public `/products` and three real product detail pages still render (`200`).
 - [x] RLS confirmed on all sensitive tables; anon sees 0 rows.
 - [x] `public.enquiries` exists, is empty, and denies anon reads.
 - [x] Storage policies restrict writes to owner/admin folders; existing URLs unchanged.

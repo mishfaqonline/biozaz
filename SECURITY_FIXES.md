@@ -62,6 +62,10 @@ Removed the permissive static `Content-Security-Policy` from `next.config.js`. `
 
 Auth sessions now use `@supabase/ssr` cookies with `httpOnly`, `Secure` in production, `SameSite=Lax` and `path=/`. Legacy `src/lib/sessionCookie.js` and `src/components/SessionCookieSync.jsx` were removed as part of the refactor.
 
-## Prepared but NOT applied
+## 9. Anonymous `client_price` read (CRITICAL)
 
-`docs/migrations/2026-11-29-restrict-product-price-column.sql` closes the critical anonymous `client_price` read. It has **not** been executed against Supabase because production database changes require explicit owner authorization. See `SECURITY_RECOMMENDATIONS.md`.
+**Before:** `GET /rest/v1/products?select=id,client_price` with the public anon key returned private pricing, bypassing the protected `/api/products/price` endpoint.
+
+**After:** The owner approved and executed `docs/migrations/2026-11-29-restrict-product-price-column.sql` in the Supabase SQL Editor ("Success. No rows returned"). Table-level `SELECT` was revoked from `anon` and `authenticated`, and `SELECT` was granted only on the 13 public catalogue columns. The service role keeps full access.
+
+**Verified:** anon `select=id,client_price` → `401`; anon `select=*` → `401`; anon `select=id,name,slug` → `200` with rows; three real product detail pages → `200`; `/api/products/price` unauthenticated → `401`. No rows, users, files or buckets were changed.

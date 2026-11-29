@@ -71,7 +71,23 @@ Anon key, `GET /rest/v1/<table>?select=*&limit=1`:
 | `enquiries` | 401 | n/a | Denied |
 | `products` | 200 | 5 | Public catalogue — expected |
 
-**Critical failing probe:** anon `GET /rest/v1/products?select=id,client_price&limit=1` → `200` with `client_price` present. Remediation migration is prepared but not applied (owner authorization pending). Write probes were deliberately skipped to keep the audit read-only.
+**Former critical failing probe (now fixed):** before remediation, anon `GET /rest/v1/products?select=id,client_price&limit=1` → `200` with `client_price` present. Write probes were deliberately skipped to keep the audit read-only.
+
+## Post-migration verification (after owner applied the pricing migration)
+
+| Probe | Expected | Actual | Result |
+| --- | --- | --- | --- |
+| Anon `products?select=id,client_price&limit=1` | 401/403 | 401 | PASS — leak closed |
+| Anon `products?select=*&limit=1` | 401/403 (includes private column) | 401 | PASS |
+| Anon `products?select=id,name,slug&limit=1` | 200 with rows | 200, 1 row | PASS — public catalogue intact |
+| Anon `clients?select=id,email,name,role&limit=1` | 0 rows | 200, 0 rows | PASS |
+| Anon `notifications?select=*&limit=1` | 0 rows | 200, 0 rows | PASS |
+| `GET /products` | 200 | 200 | PASS |
+| `GET /products/xario-200-ultrasound` | 200 | 200 | PASS |
+| `GET /products/toshiba-aplio-500-ultrasound` | 200 | 200 | PASS |
+| `GET /products/vitrea-3d-visualization-software` | 200 | 200 | PASS |
+| `GET /sitemap.xml` | 200 | 200 | PASS |
+| `GET /api/products/price?id=1` (anon) | 401 | 401 | PASS |
 
 ## Prior verified database work (from earlier migration verification)
 

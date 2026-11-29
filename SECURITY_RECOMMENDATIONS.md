@@ -2,24 +2,17 @@
 
 Prioritized actions. Nothing here has been applied to production without owner approval.
 
-## P0 — Apply before any production deployment
+## P0 — Resolved
 
-### 1. Close the anonymous `client_price` read (CRITICAL, currently open)
+### 1. Anonymous `client_price` read (CRITICAL) — FIXED and verified
 
-The public Supabase anon key can read `client_price` directly from `public.products`, bypassing the protected `/api/products/price` endpoint. The application never needs anon access to that column.
+The owner applied `docs/migrations/2026-11-29-restrict-product-price-column.sql` in the Supabase SQL Editor. Post-fix probes confirmed anon `client_price` and `select=*` reads return `401`, public catalogue columns still return `200` with rows, product detail pages render, and the protected pricing API remains in place.
 
-**Action:** with owner authorization, run `docs/migrations/2026-11-29-restrict-product-price-column.sql` in the Supabase SQL Editor. It revokes table-level `SELECT` for `anon` and `authenticated` and grants `SELECT` only on the 13 public catalogue columns. The service role keeps full access, so public product pages, sitemap, admin APIs and the pricing endpoint continue to work.
+No further P0 database action is required. Keep the service-role key server-only so this column-level protection cannot be bypassed from client code.
 
-**Verification after applying:**
+### 2. Keep `main` untouched until owner approval
 
-- `GET /rest/v1/products?select=id,client_price&limit=1` with anon key → `401`/`403`
-- `GET /rest/v1/products?select=id,name,slug&limit=1` with anon key → `200` with rows
-- `GET /api/products/price?id=<id>` with a real session → unchanged
-- Public `/products` and `/products/<slug>` pages still render.
-
-### 2. Keep `main` untouched until the above is verified
-
-`main` and `origin/main` remain at `861600c`. The security work lives on `biozaz-transformation`. Do not merge until the P0 migration is applied and re-probed.
+`main` and `origin/main` remain at `861600c`. The security work lives on `biozaz-transformation`. Do not merge to `main` without explicit owner approval.
 
 ## P1 — Complete before or immediately after release
 

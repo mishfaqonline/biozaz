@@ -40,7 +40,7 @@
 | 18 | Internal header trust | `FIXED` | HIGH | `middleware.js`, `ssr.js` | Browser could send `x-biozaz-access-token: forged` and be treated as authenticated. | Middleware deletes any client-supplied internal header and only sets it after `auth.getSession()` succeeds. | `GET /api/products/price` with forged header → 401 | FIXED |
 | 19 | Error handling / info disclosure | `NEEDS MANUAL ACTION` | LOW | Several API routes | Raw Supabase `error.message` is returned to clients, revealing internal schema/detail. | Replace with generic client messages and log details server-side. | Source review | OPEN (low) |
 | 20 | RLS on sensitive tables | `PASS` | HIGH | Supabase RLS | Anonymous access to client records. | RLS enabled on clients, warranties, support_tickets, feedback, notifications, notification_settings, admin_audit_logs, enquiries. Anon queries return **0 rows** on all client tables and 401 on audit logs/enquiries. | Read-only REST probes with anon key | PASS |
-| 21 | Column-level pricing protection | `FAIL` | **CRITICAL** | `public.products`, anon/authenticated roles | `GET /rest/v1/products?select=id,client_price` with the public anon key returns pricing, bypassing `/api/products/price`. | Migration prepared at `docs/migrations/2026-11-29-restrict-product-price-column.sql` — revokes table-level SELECT and grants only the 13 public columns. **Not applied: requires owner authorization for a production DB change.** | Anon probe → `200`, keys include `client_price` | **OPEN** |
+| 21 | Column-level pricing protection | `FIXED` | **CRITICAL** | `public.products`, anon/authenticated roles | `GET /rest/v1/products?select=id,client_price` with the public anon key returned pricing, bypassing `/api/products/price`. | Owner-approved migration `2026-11-29-restrict-product-price-column.sql` executed in SQL Editor: table-level SELECT revoked, only the 13 public columns granted. | Post-fix anon probe → `401` for `client_price` and `select=*`; public columns → `200` with rows; product detail pages → `200` | FIXED — verified |
 | 22 | Storage bucket policies | `FIXED` | HIGH | `storage.objects` | Previously any authenticated user could write to product images. | Applied migration confines client photos to `clients/<uid>/`, product writes to `products/` with admin-only `is_admin()` check, and extension allowlists. | Migration executed earlier and verified; source review | FIXED |
 | 23 | Upload validation & path scoping | `FIXED` | HIGH | `api/uploads/route.js` | Client-side-only MIME checks and paths rewritten to `misc/` broke RLS scoping. | New server route authenticates via cookie, inspects magic bytes (JPEG/PNG/WebP), enforces 5 MB, derives scoped object paths, and uses service role. | 401 unauth; 401 forged header; client/admin callers updated | FIXED |
 | 24 | Security headers & CSP | `FIXED` | MEDIUM | `next.config.js`, `middleware.js` | Two conflicting CSPs; the static one allowed `'unsafe-inline'` scripts. | Removed permissive static CSP; middleware emits a single per-request nonce CSP with `strict-dynamic`. GA/GTM and JSON-LD receive the nonce. | Live headers: CSP nonce, HSTS, X-Frame-Options DENY, nosniff all present | FIXED |
@@ -50,9 +50,10 @@
 
 ## Open items blocking a production release
 
-1. **CRITICAL — #21:** anon/authenticated roles can read `client_price` directly from PostgREST. Apply the prepared migration only after explicit owner approval, then re-run the anon probe.
-2. **LOW — #19:** generic error messages for API failures.
-3. **MEDIUM — #26:** reconcile Netlify/Vercel config and confirm provider-side env vars, monitoring and backups.
+1. **LOW — #19:** generic error messages for API failures.
+2. **MEDIUM — #26:** reconcile Netlify/Vercel config and confirm provider-side env vars, monitoring and backups.
+
+The former CRITICAL item #21 is resolved: the owner applied the column-privilege migration and post-fix probes confirmed anonymous pricing reads are denied while public catalogue reads and product detail pages continue to work.
 
 ## Limitations
 
