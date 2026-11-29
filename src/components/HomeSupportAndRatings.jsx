@@ -127,7 +127,8 @@ export default function HomeSupportAndRatings() {
             ratings.map((r) => (
               <Card key={r.id} className="p-3">
                 <div className="text-sm font-semibold text-slate-900">
-                  {r.client_name || "Client"} · {r.hospital_name || "Hospital"}
+                  {r.client_name || "Verified client"}
+                  {r.hospital_name ? ` · ${r.hospital_name}` : ""}
                 </div>
                 <div className="text-xs text-slate-500 mt-1">Rating: {r.rating}/5</div>
                 {r.message ? (

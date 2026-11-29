@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
 import { getRequestToken } from "../../../lib/supabase/ssr";
@@ -48,10 +49,10 @@ export async function GET(request) {
     page: 1,
     perPage: 200
   });
-  if (authError) return NextResponse.json({ error: authError.message }, { status: 500 });
+  if (authError) return serverError(authError, "admin-users:listUsers");
 
   const { data: clientRows, error: clientsError } = await supabase.from("clients").select("*");
-  if (clientsError) return NextResponse.json({ error: clientsError.message }, { status: 500 });
+  if (clientsError) return serverError(clientsError, "admin-users:clients");
 
   const clientById = new Map((clientRows || []).map((c) => [c.id, c]));
 
@@ -133,7 +134,7 @@ export async function POST(request) {
   });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverError(error, "admin-users");
   }
 
   const user = data?.user;
@@ -154,7 +155,7 @@ export async function POST(request) {
   });
   if (clientError) {
     await supabase.auth.admin.deleteUser(user.id);
-    return NextResponse.json({ error: clientError.message }, { status: 500 });
+    return serverError(clientError, "admin-users:createProfile");
   }
 
   await recordAudit(
@@ -212,7 +213,7 @@ export async function PATCH(request) {
   }
 
   const { data, error } = await supabase.auth.admin.updateUserById(id, updates);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "admin-users");
 
   const clientUpdates = {
     name: String(body?.name || "").trim(),
@@ -226,7 +227,7 @@ export async function PATCH(request) {
   if (updates.email) clientUpdates.email = updates.email;
 
   const { error: clientError } = await supabase.from("clients").update(clientUpdates).eq("id", id);
-  if (clientError) return NextResponse.json({ error: clientError.message }, { status: 500 });
+  if (clientError) return serverError(clientError, "admin-users:updateProfile");
 
   await recordAudit(
     supabase,
@@ -266,7 +267,7 @@ export async function DELETE(request) {
   if (!id) return NextResponse.json({ error: "Missing user id." }, { status: 400 });
 
   const { error } = await supabase.auth.admin.deleteUser(id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "admin-users");
 
   await supabase.from("clients").delete().eq("id", id);
   await recordAudit(supabase, adminUser.id, "user_delete", id, {}, request);

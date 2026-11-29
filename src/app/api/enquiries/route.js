@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
 import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
@@ -143,7 +144,7 @@ export async function GET(request) {
         { status: 503 }
       );
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverError(error, "enquiries");
   }
 
   return NextResponse.json({ data: data || [] });

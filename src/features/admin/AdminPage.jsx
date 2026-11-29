@@ -629,18 +629,6 @@ export default function AdminPage() {
     setProductPage(1);
   }, [productQuery]);
 
-  if (!supabase) {
-    return (
-      <section className="pt-[120px] px-4 max-w-4xl mx-auto">
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-          Admin is unavailable because Supabase environment variables are missing.
-          Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
-          your deploy environment.
-        </div>
-      </section>
-    );
-  }
-
   const handleUpload = async (file) => {
     if (!file) return;
     const validation = validateImageFile(file);
@@ -728,7 +716,7 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-50 via-white to-teal-50">
+    <div className="page-enter min-h-screen bg-gradient-to-b from-sky-50 via-white to-teal-50">
       <section className="max-w-6xl mx-auto pt-24 pb-20 px-4">
       <AdminHeader onLogout={logout} />
 

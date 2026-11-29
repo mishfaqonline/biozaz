@@ -8,12 +8,12 @@ import {
 
 export async function POST(request) {
   const { cookies: pendingCookies, response: cookieTarget } = createCookieTarget();
-  const supabase = createServerSupabase({ request, response: cookieTarget.response });
+  const supabase = createServerSupabase({ request, response: cookieTarget });
 
   if (supabase) {
     await supabase.auth.signOut();
   }
-  clearSupabaseCookies(request, cookieTarget.response);
+  clearSupabaseCookies(request, cookieTarget);
 
   return applyPendingCookies(
     pendingCookies,

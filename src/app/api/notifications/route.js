@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getRequestToken } from "../../../lib/supabase/ssr";
 
@@ -33,7 +34,7 @@ export async function GET(request) {
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(limit);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "notifications");
 
   const { count } = await supabase
     .from("notifications")
@@ -69,7 +70,7 @@ export async function PATCH(request) {
       .from("notifications")
       .update({ is_read: true })
       .eq("user_id", user.id);
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    if (error) return serverError(error, "notifications");
     return NextResponse.json({ success: true });
   }
 
@@ -81,7 +82,7 @@ export async function PATCH(request) {
     .update({ is_read: true })
     .eq("id", id)
     .eq("user_id", user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "notifications");
   return NextResponse.json({ success: true });
 }
 
@@ -109,6 +110,6 @@ export async function DELETE(request) {
     .delete()
     .eq("user_id", user.id)
     .eq("is_read", true);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "notifications");
   return NextResponse.json({ success: true });
 }

@@ -81,18 +81,6 @@ export default function ClientSupportPage() {
     setPage(1);
   }, [query, statusFilter]);
 
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Support is unavailable because Supabase environment variables are missing.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   return (
     <PageShell>
         <div className="flex flex-row gap-6">

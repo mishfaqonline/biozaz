@@ -130,20 +130,6 @@ export default function ClientProfilePage() {
     setLoading(false);
   };
 
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Client profile is unavailable because Supabase environment variables are missing.
-            Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
-            your deploy environment.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   if (!session) {
     return (
       <PageShell>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
 import { getRequestToken } from "../../../lib/supabase/ssr";
@@ -65,7 +66,7 @@ export async function GET(request) {
     .select("*")
     .order("created_at", { ascending: false });
   const { data, error } = adminUser ? await query : await query.eq("client_id", user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "support");
   return NextResponse.json({ data });
 }
 
@@ -106,7 +107,7 @@ export async function POST(request) {
     .insert(payload)
     .select("*")
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "support");
 
   const admins = await getAdminUsers(supabase);
   const notificationPayload = [];
@@ -157,7 +158,7 @@ export async function PATCH(request) {
     .eq("id", id)
     .select("*")
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "support");
 
   const { data: client } = await supabase
     .from("clients")

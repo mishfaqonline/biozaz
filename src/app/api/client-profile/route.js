@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getRequestToken } from "../../../lib/supabase/ssr";
 
@@ -30,7 +31,7 @@ export async function GET(request) {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "client-profile");
   return NextResponse.json({ data: data || null });
 }
 
@@ -69,6 +70,6 @@ export async function PATCH(request) {
     .select("*")
     .single();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "client-profile");
   return NextResponse.json({ data });
 }

@@ -39,7 +39,7 @@ export async function POST(request) {
   }
 
   const { cookies: pendingCookies, response: cookieTarget } = createCookieTarget();
-  const supabase = createServerSupabase({ request, response: cookieTarget.response });
+  const supabase = createServerSupabase({ request, response: cookieTarget });
   if (!supabase) {
     return NextResponse.json(
       { error: "Authentication is not configured." },

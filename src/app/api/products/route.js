@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { generateSEO } from "../../../lib/generateSEO";
 import { fromDbProduct, toDbProduct } from "../../../utils/productMap";
@@ -51,7 +52,7 @@ export async function GET(request) {
     .order("id", { ascending: true });
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return serverError(error, "products");
   }
   if (!adminUser) {
     return NextResponse.json({ data: withPublicProductFieldsList((data || []).map(fromDbProduct)) });
@@ -81,7 +82,7 @@ export async function POST(request) {
   const payload = { ...dbProduct, ...seo };
 
   const { data, error } = await supabase.from("products").insert(payload).select("*").single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "products");
   await recordAudit(supabase, adminUser.id, "product_create", { id: data.id }, request);
   return NextResponse.json({ data: fromDbProduct(data) });
 }
@@ -116,7 +117,7 @@ export async function PUT(request) {
     .eq("id", id)
     .select("*")
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "products");
   await recordAudit(supabase, adminUser.id, "product_update", { id }, request);
   return NextResponse.json({ data: fromDbProduct(data) });
 }
@@ -142,7 +143,7 @@ export async function DELETE(request) {
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
   const { error } = await supabase.from("products").delete().eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "products");
   await recordAudit(supabase, adminUser.id, "product_delete", { id }, request);
   return NextResponse.json({ success: true });
 }

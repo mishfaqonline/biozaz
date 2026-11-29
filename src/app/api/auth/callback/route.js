@@ -23,7 +23,8 @@ const exchange = async (request, cookieTarget, body) => {
 
   if (body.code) {
     const { error } = await supabase.auth.exchangeCodeForSession(body.code);
-    return error ? { error: error.message } : { ok: true };
+    if (error) console.error("[auth:callback:exchange]", error.message || error);
+    return error ? { error: "Invalid or expired recovery link." } : { ok: true };
   }
 
   if (body.access_token && body.refresh_token) {
@@ -31,7 +32,8 @@ const exchange = async (request, cookieTarget, body) => {
       access_token: body.access_token,
       refresh_token: body.refresh_token
     });
-    return error ? { error: error.message } : { ok: true };
+    if (error) console.error("[auth:callback:setSession]", error.message || error);
+    return error ? { error: "Invalid or expired recovery link." } : { ok: true };
   }
 
   return { error: "A valid recovery link is required." };

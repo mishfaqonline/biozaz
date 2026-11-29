@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientError } from "../../../../lib/apiErrors";
 import { checkRateLimit, getClientIp } from "../../../../lib/rateLimit";
 import {
   applyPendingCookies,
@@ -35,7 +36,7 @@ export async function POST(request) {
   }
 
   const { cookies: pendingCookies, response: cookieTarget } = createCookieTarget();
-  const supabase = createServerSupabase({ request, response: cookieTarget.response });
+  const supabase = createServerSupabase({ request, response: cookieTarget });
   if (!supabase) {
     return NextResponse.json(
       { error: "Authentication is not configured." },
@@ -50,7 +51,8 @@ export async function POST(request) {
 
   const update = await supabase.auth.updateUser({ password });
   if (update.error) {
-    return NextResponse.json({ error: update.error.message }, { status: 400 });
+    console.error("[auth:password]", update.error?.message || update.error);
+    return clientError("Unable to update password. Please try again.", 400);
   }
 
   return applyPendingCookies(

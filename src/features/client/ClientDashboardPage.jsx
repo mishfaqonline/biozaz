@@ -57,18 +57,6 @@ export default function ClientDashboardPage() {
     }
   };
 
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Client dashboard is unavailable because Supabase environment variables are missing.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   return (
     <PageShell>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-8">

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { serverError } from "../../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/server";
 import { checkRateLimit, getClientIp } from "../../../../lib/rateLimit";
 
@@ -68,7 +69,7 @@ export async function POST(request) {
     .gte("warranty_end", nowIso)
     .lte("warranty_end", reminderIso);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "warranty-reminders");
 
   let sent = 0;
   for (const warranty of data || []) {

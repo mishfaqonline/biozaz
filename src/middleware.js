@@ -8,25 +8,40 @@ import {
 } from "./lib/supabase/ssr";
 
 const CSP_HEADER = "Content-Security-Policy";
+const isDev = process.env.NODE_ENV !== "production";
 
-const buildContentSecurityPolicy = (nonce) =>
-  [
+const getSupabaseOrigin = () => {
+  const configured =
+    process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  try {
+    const url = new URL(configured || "");
+    return url.protocol === "https:" ? url.origin : null;
+  } catch {
+    return null;
+  }
+};
+
+const buildContentSecurityPolicy = (nonce) => {
+  const supabaseOrigin = getSupabaseOrigin();
+  const devEval = isDev ? " 'unsafe-eval'" : "";
+  return [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval} https://www.googletagmanager.com`,
     `style-src 'self' 'nonce-${nonce}'`,
     // Inline style attributes are used by the UI; inline style elements need a nonce.
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self' data: https:",
-    "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com",
+    `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""} https://www.google-analytics.com https://region1.google-analytics.com`,
     "frame-src https://www.google.com https://www.google.com/maps https://maps.google.com",
     "worker-src 'self' blob:",
     "upgrade-insecure-requests"
   ].join("; ");
+};
 
 const isAdmin = async (userId, url, serviceKey) => {
   const response = await fetch(
@@ -39,6 +54,29 @@ const isAdmin = async (userId, url, serviceKey) => {
   if (!response.ok) return false;
   const rows = await response.json();
   return Array.isArray(rows) && rows[0]?.role === "admin";
+};
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+const isAllowedMutation = (request) => {
+  if (SAFE_METHODS.has(request.method)) return true;
+
+  // Server-to-server callers (for example the cron endpoint) authenticate with
+  // Authorization rather than browser cookies, so CSRF does not apply to them.
+  if (request.headers.get("authorization")) return true;
+  if (request.headers.get("x-cron-secret")) return true;
+
+  const origin = request.headers.get("origin");
+  if (origin) {
+    try {
+      return new URL(origin).origin === request.nextUrl.origin;
+    } catch {
+      return false;
+    }
+  }
+
+  const fetchSite = request.headers.get("sec-fetch-site");
+  return fetchSite === "same-origin" || fetchSite === "none";
 };
 
 // Public content must remain reachable without a session. Only account and
@@ -95,9 +133,16 @@ export async function middleware(request) {
   };
 
   const { pathname } = request.nextUrl;
+
+  if (pathname.startsWith("/api/") && !isAllowedMutation(request)) {
+    return finish(
+      NextResponse.json({ error: "Invalid request origin." }, { status: 403 })
+    );
+  }
+
   const supabase = createServerSupabase({
     request: nextRequest,
-    response: cookieTarget.response
+    response: cookieTarget
   });
 
   // Route handlers enforce their own authorization. Forward the session to

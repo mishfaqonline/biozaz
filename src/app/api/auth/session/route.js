@@ -7,7 +7,7 @@ import {
 
 export async function GET(request) {
   const { cookies: pendingCookies, response: cookieTarget } = createCookieTarget();
-  const supabase = createServerSupabase({ request, response: cookieTarget.response });
+  const supabase = createServerSupabase({ request, response: cookieTarget });
   if (!supabase) {
     return NextResponse.json({ user: null });
   }

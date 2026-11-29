@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
 import { getRequestToken } from "../../../lib/supabase/ssr";
@@ -29,7 +30,7 @@ export async function GET(request) {
 
   const query = supabase.from("feedback").select("*").order("created_at", { ascending: false });
   const { data, error } = adminUser ? await query : await query.eq("client_id", user.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "feedback");
   if (!adminUser) return NextResponse.json({ data });
 
   const { data: clients, error: cErr } = await supabase
@@ -76,6 +77,6 @@ export async function POST(request) {
     .insert({ client_id: user.id, rating, message })
     .select("*")
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return serverError(error, "feedback");
   return NextResponse.json({ data });
 }
