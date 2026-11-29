@@ -52,7 +52,7 @@ The first probe attempt used the incorrect path `/solutions/support-planning` an
 
 ### Database and secret checks
 
-- Read-only Supabase probe confirmed `public.enquiries` is still missing (404). The proposal remains `docs/migrations/2026-11-28-add-enquiries.sql` and requires owner approval before execution.
+- Read-only Supabase probe confirmed `public.enquiries` is still missing (404). The approved migration remains `docs/migrations/2026-11-28-add-enquiries.sql`.
 - No database records, tables, users, uploads or policies were changed in this pass.
 - Git tracks zero secret files other than the allowed `.env.example`; no secret values were displayed or committed.
 
@@ -61,7 +61,7 @@ The first probe attempt used the incorrect path `/solutions/support-planning` an
 - The owner approved executing the additive `public.enquiries` migration and deploying afterwards on 2026-11-29.
 - Execution is blocked in this environment: no Supabase CLI/access token, Postgres connection string, or DDL RPC is available. The only exposed RPC is `is_admin`.
 - The owner reported running the approved SQL, but a read-only recheck with the service-role key still returned HTTP 404 for `public.enquiries` (and anonymous access also returned 404). The table is therefore not visible to this site's Supabase project.
-- Deployment remains on hold. In the Supabase SQL Editor, confirm with `select to_regclass('public.enquiries');`; it must return `enquiries`, not null.
+- Deployment remains on hold. In the Supabase SQL Editor, confirm with `select schemaname, tablename from pg_tables where schemaname = 'public' and tablename = 'enquiries';`; it must return one row named `enquiries`. A second owner check returned no rows, confirming the table is still absent.
 - No production deployment has been performed.
 - Rate limits are in-memory and per-process; trusted-proxy validation for `x-forwarded-for` is still a future hardening item.
 - CSP still permits `'unsafe-inline'` scripts/styles.
