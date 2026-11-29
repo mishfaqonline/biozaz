@@ -1,6 +1,6 @@
 # Final verification — 2026-11-29
 
-Scope: final P2 performance/SEO pass and verification on branch `biozaz-transformation`. No production deployment or database migration was performed in this pass.
+Scope: final P2 performance/SEO pass, the approved `public.enquiries` migration verification, and enquiry API end-to-end testing on branch `biozaz-transformation`. No production deployment was performed.
 
 ## Commands
 
@@ -34,7 +34,7 @@ The first probe attempt used the incorrect path `/solutions/support-planning` an
 - `/client/reset` remains reachable with 200.
 - Unauthenticated `GET /api/products/price` returns 401.
 - Unauthenticated `GET /api/enquiries` returns 401.
-- Valid enquiry submission returns honest 503 `storage_not_configured` because `public.enquiries` still does not exist.
+- Valid enquiry submission returns **201** with `success: true`, `delivery: "stored"`, `notification: "not_configured"` and a formatted `BZ-000000` reference.
 - Invalid enquiry returns 400; honeypot submission returns 400.
 - Rate limiting returns 429 on the sixth request from the same IP.
 - Unconfigured warranty cron POST returns 503.
@@ -50,18 +50,23 @@ The first probe attempt used the incorrect path `/solutions/support-planning` an
 - HSTS, `X-Frame-Options: DENY` and the CSP Google Tag Manager allowlist are present.
 - Product JSON-LD identifies Biozaz as seller without a false manufacturer brand claim.
 
-### Database and secret checks
+### Enquiry migration verification
 
-- Read-only Supabase probe confirmed `public.enquiries` is still missing (404). The approved migration remains `docs/migrations/2026-11-28-add-enquiries.sql`.
-- No database records, tables, users, uploads or policies were changed in this pass.
+- The owner approved the additive migration in `docs/migrations/2026-11-28-add-enquiries.sql` and ran it in the Supabase SQL Editor for project `hbtntnyxjdeddcdcoifj`.
+- Earlier read-only probes returned 404/absent rows. A later recheck returned `exists_200`, confirming `public.enquiries` is now present.
+- Read-only Supabase checks: service role `200` with `0` rows before testing; anonymous key `401` (RLS denies public access as designed).
+- End-to-end API test: a valid submission was stored and returned a formatted reference; the stored row had the expected type, name, trimmed message, `status: "new"` and `source: "website"`.
+- Six test rows created by the verification (one valid, five from the rate-limit probe) were deleted via the service role. Final table count: **0**.
+- No existing tables, records, users, uploads or policies were modified. No Supabase access token was used or required for the final verification.
+
+### Secret checks
+
 - Git tracks zero secret files other than the allowed `.env.example`; no secret values were displayed or committed.
 
-## Approval status and blocker
+## Status and remaining risks
 
-- The owner approved executing the additive `public.enquiries` migration and deploying afterwards on 2026-11-29.
-- Execution is blocked in this environment: no Supabase CLI/access token, Postgres connection string, or DDL RPC is available. The only exposed RPC is `is_admin`.
-- The owner reported running the approved SQL, but a read-only recheck with the service-role key still returned HTTP 404 for `public.enquiries` (and anonymous access also returned 404). The table is therefore not visible to this site's Supabase project.
-- Deployment remains on hold. In the Supabase SQL Editor, confirm with `select schemaname, tablename from pg_tables where schemaname = 'public' and tablename = 'enquiries';`; it must return one row named `enquiries`. A second owner check returned no rows, confirming the table is still absent.
-- No production deployment has been performed.
+- Migration: **complete and verified**. Enquiry storage works end-to-end.
+- Deployment: **not performed**; target still needs to be confirmed.
 - Rate limits are in-memory and per-process; trusted-proxy validation for `x-forwarded-for` is still a future hardening item.
 - CSP still permits `'unsafe-inline'` scripts/styles.
+- `ENQUIRY_WEBHOOK_URL` is not configured, so notifications are honestly reported as `not_configured`; storage is unaffected.

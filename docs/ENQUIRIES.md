@@ -8,9 +8,9 @@ The contact, quotation and demo forms submit to `POST /api/enquiries`. The API v
 
 ## Storage
 
-Confirmed storage uses a new `public.enquiries` table. The additive-only migration is in `docs/migrations/2026-11-28-add-enquiries.sql`. Owner approval was recorded on 2026-11-29, but it has **not** been executed. A read-only probe returned 404 for the table, confirming it is still missing. This environment has no DDL path, so the approved SQL must be run in the Supabase SQL Editor before deployment.
+Confirmed storage uses a new `public.enquiries` table. The additive-only migration is in `docs/migrations/2026-11-28-add-enquiries.sql`. The owner approved and executed it in the Supabase SQL Editor on 2026-11-29. Read-only verification confirmed the table exists, the service role can read it, and the anonymous key is denied (401). The table was empty after verification; all six test rows were removed.
 
-Until that migration is executed, the API fails closed with HTTP 503 and the form shows: “Enquiry storage is not configured yet. Please use WhatsApp or phone.” It does not show a success message.
+If the table is ever absent, the API fails closed with HTTP 503 and the form shows: “Enquiry storage is not configured yet. Please use WhatsApp or phone.” It does not show a false success message.
 
 ## Optional notification
 
@@ -24,7 +24,7 @@ Never commit webhook URLs or credentials. Add them to the deployment environment
 
 ## Admin review
 
-`GET /api/enquiries` is protected by the existing admin role check and returns the latest 100 enquiries. An admin inbox panel can be added after the storage migration is approved and executed. No existing admin authorization or audit logging is weakened.
+`GET /api/enquiries` is protected by the existing admin role check and returns the latest 100 enquiries. An admin inbox panel can now be added without weakening existing admin authorization or audit logging. Unauthenticated requests return 401.
 
 ## Validation and abuse controls
 

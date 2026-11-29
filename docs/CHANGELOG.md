@@ -2,6 +2,14 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-29 — Enquiries migration executed and verified
+
+- `public.enquiries` is now present in the site's Supabase project. The additive migration in `docs/migrations/2026-11-28-add-enquiries.sql` was executed in the SQL Editor after earlier attempts were not applied.
+- Read-only verification: service role returns 200 with 0 rows; anonymous key returns 401. Existing tables, records, users, uploads and policies were untouched. No Supabase access token was used.
+- End-to-end API verification: valid POST returns 201 with `delivery: "stored"` and a formatted `BZ-…` reference; the stored row had the expected trimmed message, `status: "new"` and `source: "website"`. Invalid and honeypot submissions return 400, rate limiting returns 429 on the sixth request, unauthenticated admin GET returns 401, and the unconfigured cron returns 503.
+- The six verification rows were deleted via the service role; final table count is 0.
+- Updated `docs/ENQUIRIES.md`, `docs/FINAL_VERIFICATION.md` and the migration header to reflect the completed state. No production deployment has been performed.
+
 ## 2026-11-29 — Migration/deployment approval recorded
 
 - Owner approved executing the additive `public.enquiries` migration and deploying afterwards.

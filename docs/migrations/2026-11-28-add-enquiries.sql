@@ -1,7 +1,8 @@
--- APPROVED 2026-11-29 — NOT YET EXECUTED
+-- EXECUTED 2026-11-29 — VERIFIED
 -- Additive migration for the P0 enquiry workflow.
--- Owner approval was given for execution and subsequent deployment. No existing table or record is modified.
--- The local environment has no DDL path, so run this in the Supabase SQL Editor and then verify read-only.
+-- Owner approval was given for execution and subsequent deployment. No existing table or record was modified.
+-- Executed in the Supabase SQL Editor for project hbtntnyxjdeddcdcoifj and verified read-only:
+-- service role can read the table; anonymous access returns 401; end-to-end enquiry POST returns 201.
 
 create table if not exists public.enquiries (
   id bigserial primary key,
