@@ -118,10 +118,10 @@ export async function middleware(request) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     loginUrl.search = "";
-    // Preserve the destination only for expired sessions. Authorization and
-    // configuration failures must not send an already signed-in user back into
-    // the page that rejects them.
-    if (reason === "session_expired") {
+    // Preserve the destination when a signed-out or expired visitor came from
+    // a protected page. Authorization and configuration failures must not send
+    // an already signed-in user back into the page that rejects them.
+    if (reason === "session_expired" || reason === "sign_in_required") {
       loginUrl.searchParams.set(
         "next",
         `${request.nextUrl.pathname}${request.nextUrl.search}`
@@ -166,8 +166,21 @@ export async function middleware(request) {
 
   if (!supabase) return redirectToLogin("auth_unavailable");
 
+  const hasSessionCookie =
+    request.cookies
+      .getAll()
+      .some(
+        (cookie) =>
+          cookie.name.startsWith("sb-") && cookie.name.endsWith("-auth-token")
+      ) || request.cookies.has("biozaz_session");
+
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return redirectToLogin("session_expired", true);
+  if (error || !data.user) {
+    // A visitor with no auth cookie simply needs to sign in. Calling that an
+    // "expired session" is misleading and made the admin login page look broken.
+    if (hasSessionCookie) return redirectToLogin("session_expired", true);
+    return redirectToLogin("sign_in_required");
+  }
 
   if (pathname.startsWith("/admin")) {
     const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;

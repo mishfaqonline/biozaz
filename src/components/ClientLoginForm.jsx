@@ -7,6 +7,7 @@ import Button from "./ui/Button";
 
 const AUTH_NOTICES = {
   session_expired: "Your session expired. Please sign in again.",
+  sign_in_required: "Please sign in to continue.",
   unauthorized: "That area requires administrator access.",
   admin_unavailable: "Administrator verification is not configured.",
   auth_unavailable: "Authentication is not configured."

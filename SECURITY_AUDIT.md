@@ -308,9 +308,10 @@ Local smoke check `public_feedback_anonymous` passed: every returned row omits `
 | M-4 public feedback identity | Public endpoint no longer reads client names/hospital names; returns `"Verified client"` only |
 | Dev-only React `eval()` error | `'unsafe-eval'` added only when `NODE_ENV !== "production"`; production CSP unchanged/strict |
 | L-3 stale Netlify config | `netlify.toml` removed |
-| L-4 no test script | `npm run test:smoke` added; 13/13 local checks pass |
+| L-4 no test script | `npm run test:smoke` added; 15/15 local checks pass |
 | UI/UX | Subtle page entrance animation, reduced-motion support, active-state button feedback; responsive checks 15/15 pass |
 | Post-login stale header state | Shared `AuthProvider` replaces isolated per-hook snapshots; client/admin browser flows updated the navbar immediately without reload (3/3 each) |
+| Misleading admin login notice | Middleware distinguishes no-cookie visits (`sign_in_required`) from invalid/expired cookies (`session_expired`); notice-text browser check 3/3 PASS |
 
 ### Remaining open items
 
@@ -329,7 +330,7 @@ C-1 and all approved code fixes were verified locally, committed as `5de00dd`, p
 | --- | --- |
 | `npm run build` | PASS, exit 0; all app routes generated (after final C-1 edits) |
 | `npm run lint` | PASS, exit 0; 0 errors, 14 pre-existing warnings (after final C-1 edits) |
-| `npm run test:smoke` | PASS, 13/13 checks against local production build |
+| `npm run test:smoke` | PASS, 15/15 checks against local production build |
 | `npm audit` | 7 moderate, 0 high, 0 critical; all dev-only transitive |
 | `npm audit --omit=dev` | 0 vulnerabilities |
 | Live/local CSP | Per-request nonce present; `script-src 'self' 'nonce-…' 'strict-dynamic' …`; no wildcard Supabase origin; no production `unsafe-eval` |
@@ -347,6 +348,9 @@ C-1 and all approved code fixes were verified locally, committed as `5de00dd`, p
 | Non-admin temp user: admin/users/enquiries/product-write | 401 as expected |
 | Non-admin temp user: own-scope endpoints | 200 with 0 rows; no cross-user records returned |
 | Non-admin temp user: `/admin` | `307` to `/login?error=unauthorized` after C-1 fix |
+| Signed-out visitor: `/admin` | `307` to `/login?next=%2Fadmin&error=sign_in_required` — no misleading expired-session notice |
+| Invalid auth cookie: `/admin` | `307` to `/login?next=%2Fadmin&error=session_expired` — cookie cleared |
+| Login page notice texts | Browser check 3/3 PASS: `sign_in_required`, `session_expired`, and plain `/login` all show the correct message |
 | Temporary admin: `/admin` | `200`, no error marker; server log clean |
 | Temporary admin: `/api/admin-users` / `/api/enquiries` | `200` status only, bodies discarded |
 | Authenticated client pages after guard removal | `/client/dashboard`, `/client/profile`, `/client/warranty`, `/client/support`, `/client/feedback` all `200` |
@@ -431,6 +435,7 @@ The owner approved C-1, temporary test users, all code fixes listed above, and c
 - Added a subtle `pageEnter` animation to shared `PageShell` pages and the admin shell, with active-state feedback on primary/secondary buttons.
 - Added a `prefers-reduced-motion: reduce` override that disables the new animation and smooth scrolling.
 - Fixed post-login stale navbar state: each `useAuthUser()` call previously owned an isolated session snapshot, so the header could keep showing the previous state until a full browser refresh. A shared `AuthProvider` now wraps the app, all consumers read one session state, sign-in/sign-out broadcast a change event, window focus/visibility refreshes the session, and `router.refresh()` invalidates cached route data after auth changes.
+- Fixed the misleading admin-login notice: middleware previously labeled every unauthenticated protected-page visit as `session_expired`. It now distinguishes a visitor with no auth cookie (`sign_in_required` → "Please sign in to continue.") from a real invalid/expired cookie (`session_expired` → "Your session expired. Please sign in again."). Both keep the `next` destination.
 - Production headless browser verification confirmed the navbar switched from Login to Account/Sign Out immediately after client and admin login **without a page reload**, and reverted after logout. Client flow: 3/3 checks passed. Admin flow: 3/3 checks passed. The client area returns to `/login` after logout because its protected-page guard requires authentication; the admin flow returns to `/`.
 - Headless Edge checks at 375px, 768px, and 1440px passed 15/15 across home, products, login, contact, and reset pages: no horizontal overflow and no broken images.
 - Production build was used for all functional verification, not `next dev`.

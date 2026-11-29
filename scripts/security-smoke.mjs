@@ -27,6 +27,23 @@ const get = (path, init = {}) =>
       admin.status === 307 && adminLocation.includes("/login"),
       `status=${admin.status} location=${adminLocation}`
     );
+    check(
+      "no_cookie_redirect_reason",
+      adminLocation.includes("error=sign_in_required") &&
+        !adminLocation.includes("session_expired"),
+      `location=${adminLocation}`
+    );
+
+    const forgedCookie = await get("/admin", {
+      headers: { Cookie: "sb-biozaz-auth-token=forged" }
+    });
+    const forgedCookieLocation = forgedCookie.headers.get("location") || "";
+    check(
+      "invalid_cookie_redirect_reason",
+      forgedCookie.status === 307 &&
+        forgedCookieLocation.includes("error=session_expired"),
+      `status=${forgedCookie.status} location=${forgedCookieLocation}`
+    );
 
     const session = await get("/api/auth/session");
     const sessionJson = await session.json();
