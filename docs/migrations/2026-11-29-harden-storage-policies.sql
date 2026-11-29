@@ -1,5 +1,6 @@
--- APPROVED by the project owner on 2026-11-29. NOT YET EXECUTED.
--- Run this file in the Supabase SQL Editor, then verify the policies.
+-- APPROVED by the project owner and executed in the Supabase SQL Editor on 2026-11-29.
+-- DDL returns no rows, which is expected. Read-only checks confirmed the
+-- is_admin() helper exists and that product/bucket data is unchanged.
 -- This corrects permissions only: no tables, records, users, files or buckets
 -- are deleted or rewritten. Existing image URLs remain valid.
 --
