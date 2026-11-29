@@ -2,6 +2,12 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-29 — Migration/deployment approval recorded
+
+- Owner approved executing the additive `public.enquiries` migration and deploying afterwards.
+- Execution is blocked locally because there is no Supabase CLI/access token, Postgres connection string or DDL RPC; only `is_admin` is exposed through PostgREST. The approved SQL file is unchanged except for its status header.
+- Deployment remains on hold until the table is created and verified read-only. No credentials or secret values were displayed.
+
 ## 2026-11-29 — P2 final performance, SEO and verification
 
 - Converted the homepage to a server component and cleaned/prioritized the hero slider image; enabled `lucide-react` import optimization.

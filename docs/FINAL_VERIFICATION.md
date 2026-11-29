@@ -56,9 +56,11 @@ The first probe attempt used the incorrect path `/solutions/support-planning` an
 - No database records, tables, users, uploads or policies were changed in this pass.
 - Git tracks zero secret files other than the allowed `.env.example`; no secret values were displayed or committed.
 
-## Remaining approvals and risks
+## Approval status and blocker
 
-- Enquiry storage will not work until the additive `public.enquiries` migration is approved and executed.
+- The owner approved executing the additive `public.enquiries` migration and deploying afterwards on 2026-11-29.
+- Execution is blocked in this environment: no Supabase CLI/access token, Postgres connection string, or DDL RPC is available. The only exposed RPC is `is_admin`.
+- The approved SQL must be run in the Supabase SQL Editor, followed by a read-only verification. Deployment remains on hold until that succeeds.
 - No production deployment has been performed.
 - Rate limits are in-memory and per-process; trusted-proxy validation for `x-forwarded-for` is still a future hardening item.
 - CSP still permits `'unsafe-inline'` scripts/styles.

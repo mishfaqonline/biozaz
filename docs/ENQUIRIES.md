@@ -8,7 +8,7 @@ The contact, quotation and demo forms submit to `POST /api/enquiries`. The API v
 
 ## Storage
 
-Confirmed storage uses a new `public.enquiries` table. The additive-only migration proposal is in `docs/migrations/2026-11-28-add-enquiries.sql`. It has **not** been executed. A read-only probe on 2026-11-29 returned 404 for the table, confirming it is still missing. Approval is required before execution.
+Confirmed storage uses a new `public.enquiries` table. The additive-only migration is in `docs/migrations/2026-11-28-add-enquiries.sql`. Owner approval was recorded on 2026-11-29, but it has **not** been executed. A read-only probe returned 404 for the table, confirming it is still missing. This environment has no DDL path, so the approved SQL must be run in the Supabase SQL Editor before deployment.
 
 Until that migration is executed, the API fails closed with HTTP 503 and the form shows: “Enquiry storage is not configured yet. Please use WhatsApp or phone.” It does not show a success message.
 

@@ -1,6 +1,7 @@
--- PROPOSAL ONLY — NOT EXECUTED
+-- APPROVED 2026-11-29 — NOT YET EXECUTED
 -- Additive migration for the P0 enquiry workflow.
--- Requires explicit owner approval before execution. No existing table or record is modified.
+-- Owner approval was given for execution and subsequent deployment. No existing table or record is modified.
+-- The local environment has no DDL path, so run this in the Supabase SQL Editor and then verify read-only.
 
 create table if not exists public.enquiries (
   id bigserial primary key,
