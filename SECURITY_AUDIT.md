@@ -1,7 +1,7 @@
 # Biozaz.com — Production Security Audit
 
 **Audit date:** 2026-11-29
-**Repository state:** Deployment commit `5e8c68b` on `main` contains the owner-approved C-1 fix, hardening, UI/UX refinements, shared auth state, and automated smoke tests. Production smoke and browser auth-flow checks passed after Vercel deployment.
+**Repository state:** Deployment commit `74d30cd` on `main` contains the owner-approved C-1 fix, hardening, UI/UX refinements, shared auth state, accurate sign-in notices, and automated smoke tests. Production smoke, notice-text, and browser auth-flow checks passed after Vercel deployment.
 **Stack:** Next.js 16.4.6 (App Router), React 18.3.1, `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.119.2, Vercel, Supabase/PostgreSQL
 **Mode:** Began read-only. The owner approved C-1, temporary test users, then all code fixes and production deployment. No database policy or real customer data was changed. Temporary non-admin and one temporary admin Auth users were created with approval, exercised, and deleted (final cleanup HTTP 200/204). Response bodies from data-returning admin APIs were discarded, not read.
 
@@ -350,7 +350,7 @@ C-1 and all approved code fixes were verified locally, committed as `5de00dd`, p
 | Non-admin temp user: `/admin` | `307` to `/login?error=unauthorized` after C-1 fix |
 | Signed-out visitor: `/admin` | `307` to `/login?next=%2Fadmin&error=sign_in_required` — no misleading expired-session notice |
 | Invalid auth cookie: `/admin` | `307` to `/login?next=%2Fadmin&error=session_expired` — cookie cleared |
-| Login page notice texts | Browser check 3/3 PASS: `sign_in_required`, `session_expired`, and plain `/login` all show the correct message |
+| Login page notice texts | Production browser check 3/3 PASS: `sign_in_required`, `session_expired`, and plain `/login` all show the correct message |
 | Temporary admin: `/admin` | `200`, no error marker; server log clean |
 | Temporary admin: `/api/admin-users` / `/api/enquiries` | `200` status only, bodies discarded |
 | Authenticated client pages after guard removal | `/client/dashboard`, `/client/profile`, `/client/warranty`, `/client/support`, `/client/feedback` all `200` |
@@ -365,7 +365,7 @@ C-1 and all approved code fixes were verified locally, committed as `5de00dd`, p
 | Auth UI state after login/logout | Production browser checks: client 3/3 PASS, admin 3/3 PASS; navbar updated without manual refresh; logout clears account UI (client returns to `/login`, admin returns to `/`) |
 | Animation/accessibility | Page entrance animation present on PageShell/admin; `prefers-reduced-motion: reduce` disables it |
 | Google Search Console HTTPS warning | Live HTTP→HTTPS 308, HTTPS non-www→www 307, canonical/sitemap HTTPS; warning is GSC property/indexing, not code |
-| Production deployment | Commit `5e8c68b` deployed by Vercel; deployment detected by the new auth bundle and confirmed with 13/13 production smoke checks plus 6/6 production browser auth-flow checks |
+| Production deployment | Commit `74d30cd` deployed by Vercel; deployment detected by the new notice bundle and confirmed with 15/15 production smoke checks, 3/3 notice-text checks, and 6/6 production browser auth-flow checks |
 
 ---
 
