@@ -1,33 +1,15 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
+import { getRequestToken } from "../../../lib/supabase/ssr";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
 
 const getAdminUser = async (supabase, token) => getAdminUserByRole(supabase, token);
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX = 60;
-const rateLimitStore = globalThis.__adminUserRateLimitStore || new Map();
-globalThis.__adminUserRateLimitStore = rateLimitStore;
-
-const checkRateLimit = (key) => {
-  const now = Date.now();
-  const entry = rateLimitStore.get(key) || { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS };
-  if (now > entry.resetAt) {
-    entry.count = 0;
-    entry.resetAt = now + RATE_LIMIT_WINDOW_MS;
-  }
-  entry.count += 1;
-  rateLimitStore.set(key, entry);
-  return entry.count <= RATE_LIMIT_MAX;
-};
-
-const getAuthToken = (request) => {
-  const auth = request.headers.get("authorization") || "";
-  return auth.replace("Bearer ", "");
-};
+const getAuthToken = getRequestToken;
 
 const getRequestMeta = (request) => ({
-  ip: request.headers.get("x-forwarded-for") || "unknown",
+  ip: getClientIp(request),
   userAgent: request.headers.get("user-agent") || ""
 });
 
@@ -45,8 +27,8 @@ const recordAudit = async (supabase, adminId, action, targetUserId, metadata = {
 };
 
 export async function GET(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`admin-users:list:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "admin-users:list", key: ip, max: 60 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 
@@ -95,8 +77,8 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`admin-users:create:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "admin-users:create", key: ip, max: 60 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 
@@ -192,8 +174,8 @@ export async function POST(request) {
 }
 
 export async function PATCH(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`admin-users:update:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "admin-users:update", key: ip, max: 60 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 
@@ -262,8 +244,8 @@ export async function PATCH(request) {
 }
 
 export async function DELETE(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`admin-users:delete:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "admin-users:delete", key: ip, max: 60 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 

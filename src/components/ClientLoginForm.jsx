@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabase } from "../lib/supabase/client";
-import { setSessionCookie } from "../lib/sessionCookie";
+import { signIn, useAuthUser } from "../lib/useAuth";
 import Button from "./ui/Button";
 
 const AUTH_NOTICES = {
@@ -14,19 +13,28 @@ const AUTH_NOTICES = {
 };
 
 const safeNextPath = (value) => {
-  if (!value || typeof value !== "string") return "/client/dashboard";
-  if (!value.startsWith("/") || value.startsWith("//")) return "/client/dashboard";
-  return value;
+  const fallback = "/client/dashboard";
+  if (!value || typeof value !== "string") return fallback;
+  try {
+    // Resolving against the current origin rejects "//host", "/\host" and
+    // any absolute URL while preserving legitimate relative paths.
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin) return fallback;
+    if (/[\r\n]/.test(value)) return fallback;
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return fallback;
+  }
 };
 
 export default function ClientLoginForm({ title = "Login" }) {
   const router = useRouter();
-  const [session, setSession] = useState(null);
+  const { user, loading, refresh } = useAuthUser();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -35,58 +43,29 @@ export default function ClientLoginForm({ title = "Login" }) {
       const message = AUTH_NOTICES[reason] || "Please sign in to continue.";
       queueMicrotask(() => setNotice(message));
     }
-
-    if (!supabase) return undefined;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-    });
-    return () => sub?.subscription?.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!session) return;
+    if (loading || !user) return;
     const params = new URLSearchParams(window.location.search);
-    router.push(safeNextPath(params.get("next")));
-  }, [session, router]);
+    router.replace(safeNextPath(params.get("next")));
+  }, [user, loading, router]);
 
   const login = async (event) => {
     event.preventDefault();
-    if (!supabase) return;
     setError("");
     setNotice("");
-    setLoading(true);
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-    if (signInError) {
-      setError(signInError.message);
-    } else if (data?.session) {
-      setSessionCookie(data.session);
-      setSession(data.session);
+    setSubmitting(true);
+    const result = await signIn(email, password);
+    if (!result.ok) {
+      setError(result.error || "Sign in failed.");
+      setSubmitting(false);
+      return;
     }
-    setLoading(false);
+    await refresh();
+    const params = new URLSearchParams(window.location.search);
+    router.replace(safeNextPath(params.get("next")));
   };
-
-  const logout = async () => {
-    if (!supabase) return;
-    setLoading(true);
-    await supabase.auth.signOut();
-    setLoading(false);
-  };
-
-  if (!supabase) {
-    return (
-      <section className="pt-[120px] px-4 max-w-2xl mx-auto">
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-          Login is unavailable because Supabase environment variables are missing.
-          Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
-          your deploy environment.
-        </div>
-      </section>
-    );
-  }
 
   return (
     <div className="max-w-md mx-auto py-20 px-4">
@@ -101,52 +80,36 @@ export default function ClientLoginForm({ title = "Login" }) {
         </div>
       ) : null}
 
-      {session ? (
-        <div className="space-y-4">
-          <p className="text-slate-700">
-            Signed in as <strong>{session.user?.email}</strong>
-          </p>
-          <p className="text-slate-600">Redirecting securely…</p>
-          <button
-            onClick={logout}
-            className="w-full bg-slate-900 text-white py-2 rounded-lg"
-            disabled={loading}
-          >
-            {loading ? "Signing out..." : "Sign Out"}
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={login} className="space-y-4 card p-6">
-          <label className="block">
-            <span className="sr-only">Email address</span>
-            <input
-              type="email"
-              placeholder="Email"
-              className="input"
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </label>
-          <label className="block">
-            <span className="sr-only">Password</span>
-            <input
-              type="password"
-              placeholder="Password"
-              className="input"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-          </label>
-          <Button className="w-full disabled:opacity-60" disabled={loading}>
-            {loading ? "Signing in..." : "Sign In"}
-          </Button>
-          {error ? <p className="text-red-600 text-sm">{error}</p> : null}
-        </form>
-      )}
+      <form onSubmit={login} className="space-y-4 card p-6">
+        <label className="block">
+          <span className="sr-only">Email address</span>
+          <input
+            type="email"
+            placeholder="Email"
+            className="input"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+          />
+        </label>
+        <label className="block">
+          <span className="sr-only">Password</span>
+          <input
+            type="password"
+            placeholder="Password"
+            className="input"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </label>
+        <Button className="w-full disabled:opacity-60" disabled={submitting}>
+          {submitting ? "Signing in..." : "Sign In"}
+        </Button>
+        {error ? <p className="text-red-600 text-sm">{error}</p> : null}
+      </form>
     </div>
   );
 }

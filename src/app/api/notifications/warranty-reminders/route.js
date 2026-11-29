@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/server";
-import { checkRateLimit } from "../../../../lib/rateLimit";
+import { checkRateLimit, getClientIp } from "../../../../lib/rateLimit";
 
 const getCronSecret = (request) => {
   const header = request.headers.get("x-cron-secret");
@@ -18,9 +18,6 @@ const secretsMatch = (provided, expected) => {
   return timingSafeEqual(a, b);
 };
 
-const getClientIp = (request) =>
-  (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim() || "unknown";
-
 const getNotificationSettings = async (supabase, userId) => {
   if (!userId) return { in_app: true, email: false };
   const { data } = await supabase
@@ -33,7 +30,7 @@ const getNotificationSettings = async (supabase, userId) => {
 
 export async function POST(request) {
   const ip = getClientIp(request);
-  if (!checkRateLimit({ store: "cron:warranty", key: ip, max: 10, windowMs: 60_000 })) {
+  if (!(await checkRateLimit({ store: "cron:warranty", key: ip, max: 10, windowMs: 60_000 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 

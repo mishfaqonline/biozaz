@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { supabase } from "../../lib/supabase/client";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
@@ -24,12 +23,9 @@ export default function ClientSupportPage() {
   const perPage = 6;
 
   const loadTickets = async () => {
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     setListLoading(true);
-    const res = await fetch("/api/support", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-      cache: "no-store"
-    });
+    const res = await fetch("/api/support", { cache: "no-store" });
     const json = await res.json();
     setTickets(json.data || []);
     setListLoading(false);
@@ -42,15 +38,12 @@ export default function ClientSupportPage() {
 
   const submitTicket = async (e) => {
     e.preventDefault();
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     setLoading(true);
     setStatus("");
     const res = await fetch("/api/support", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ subject, priority, message })
     });
     const json = await res.json();

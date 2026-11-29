@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase/client";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
@@ -19,12 +18,9 @@ export default function ClientFeedbackPage() {
   const [listLoading, setListLoading] = useState(false);
 
   const loadFeedback = async () => {
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     setListLoading(true);
-    const res = await fetch("/api/feedback", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-      cache: "no-store"
-    });
+    const res = await fetch("/api/feedback", { cache: "no-store" });
     const json = await res.json();
     setItems(json.data || []);
     setListLoading(false);
@@ -37,15 +33,12 @@ export default function ClientFeedbackPage() {
 
   const submitFeedback = async (e) => {
     e.preventDefault();
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     setLoading(true);
     setStatus("");
     const res = await fetch("/api/feedback", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ rating, message })
     });
     const json = await res.json();

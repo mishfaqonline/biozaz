@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import logo from "../assets/images/logotm3.png";
-import { supabase } from "../lib/supabase/client";
+import { signOut, useAuthUser } from "../lib/useAuth";
 import NotificationBell from "./NotificationBell";
 import Button from "./ui/Button";
 
@@ -25,7 +25,7 @@ const Navbar = () => {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [session, setSession] = useState(null);
+  const { user } = useAuthUser();
   const [profilePhoto, setProfilePhoto] = useState("");
 
   useEffect(() => {
@@ -35,33 +35,20 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      setSession(newSession);
-    });
-    return () => sub?.subscription?.unsubscribe();
-  }, []);
-
-  useEffect(() => {
     const loadProfile = async () => {
-      if (!session?.access_token) {
+      if (!user) {
         setProfilePhoto("");
         return;
       }
-      const res = await fetch("/api/client-profile", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-        cache: "no-store"
-      });
+      const res = await fetch("/api/client-profile", { cache: "no-store" });
       const json = await res.json();
       setProfilePhoto(json?.data?.photo_url || "");
     };
     loadProfile();
-  }, [session]);
+  }, [user]);
 
   const handleSignOut = async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
+    await signOut();
     window.location.href = "/";
   };
 
@@ -113,9 +100,9 @@ const Navbar = () => {
                   </Link>
                 );
               })}
-              {session ? (
+              {user ? (
                 <div className="flex items-center gap-3">
-                  <NotificationBell accessToken={session?.access_token} />
+                  <NotificationBell enabled={Boolean(user)} />
                   <Link
                     href="/client/dashboard"
                     className="hidden xl:block text-slate-700 hover:text-sky-700 font-semibold transition-all duration-300"
@@ -197,10 +184,10 @@ const Navbar = () => {
                   </Link>
                 );
               })}
-              {session ? (
+              {user ? (
                 <>
                   <div className="px-3 pt-2">
-                    <NotificationBell accessToken={session?.access_token} />
+                    <NotificationBell enabled={Boolean(user)} />
                   </div>
                   <Link
                     href="/client/dashboard"

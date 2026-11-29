@@ -35,6 +35,13 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 - [x] Healthcare IT solution pages: `/solutions` index and fact-based guides for PACS, DICOM viewers, HIS integration, imaging infrastructure and support planning, linked from navigation, footer, the healthcare IT page and the sitemap.
 - [x] Performance and SEO optimization, documentation and final testing. Homepage is server-rendered, the hero image is prioritized, `lucide-react` import optimization is enabled, and generated Open Graph/Twitter images plus optional GA4/Search Console hooks were added. Results are recorded in `docs/FINAL_VERIFICATION.md`.
 
+## Security follow-ups — 2026-11-29
+
+- [x] Replaced the JavaScript-set session mirror with `@supabase/ssr` httpOnly cookie sessions. Middleware verifies cookies, refreshes them, clears invalid cookies, and injects an internal request header for existing server-side API authorization.
+- [x] Consolidated all API rate limits in `src/lib/rateLimit.js` with optional durable Upstash Redis counters, fail-closed behavior, and explicit trusted-proxy handling.
+- [x] Replaced the static permissive CSP with a per-request nonce policy in middleware, including nonce propagation to Next.js scripts, GA4 and JSON-LD.
+- [x] Re-ran lint, build and local route verification. No production deployment or database change was made.
+
 ### Content decision — 2026-11-29
 
 - The Skincare category and its two static products were removed from the site, source data, CSV seeds, assets, navigation, metadata and sitemap. The live Supabase catalogue was checked and contains no skincare rows, so no database change was needed. The historical Stage 1 audit retains its original dated observation with a removal note.

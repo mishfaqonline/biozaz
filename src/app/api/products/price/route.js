@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/server";
-import { checkRateLimit } from "../../../../lib/rateLimit";
+import { checkRateLimit, getClientIp } from "../../../../lib/rateLimit";
+import { getRequestToken } from "../../../../lib/supabase/ssr";
 
 /**
  * Protected client-price endpoint.
@@ -8,8 +9,8 @@ import { checkRateLimit } from "../../../../lib/rateLimit";
  * it here so the authorization decision is made on the server.
  */
 export async function GET(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit({ store: "product-price", key: ip, max: 30 })) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "product-price", key: ip, max: 30 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 
@@ -21,7 +22,7 @@ export async function GET(request) {
     );
   }
 
-  const token = (request.headers.get("authorization") || "").replace("Bearer ", "");
+  const token = getRequestToken(request);
   if (!token) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }

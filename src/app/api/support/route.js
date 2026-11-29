@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
+import { getRequestToken } from "../../../lib/supabase/ssr";
 
-const getAuthToken = (request) => {
-  const auth = request.headers.get("authorization") || "";
-  return auth.replace("Bearer ", "");
-};
+const getAuthToken = getRequestToken;
 
 const getAdminUser = async (supabase, token) => getAdminUserByRole(supabase, token);
 

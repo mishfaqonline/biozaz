@@ -1,29 +1,32 @@
-import { NextResponse } from "next/server";
-import { SESSION_COOKIE } from "./lib/sessionCookie";
+import { NextRequest, NextResponse } from "next/server";
+import {
+  ACCESS_TOKEN_HEADER,
+  applyPendingCookies,
+  clearSupabaseCookies,
+  createCookieTarget,
+  createServerSupabase
+} from "./lib/supabase/ssr";
 
-const redirectToLogin = (request, reason, clearCookie = false) => {
-  const loginUrl = request.nextUrl.clone();
-  loginUrl.pathname = "/login";
-  loginUrl.search = "";
-  loginUrl.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
-  if (reason) loginUrl.searchParams.set("error", reason);
+const CSP_HEADER = "Content-Security-Policy";
 
-  const response = NextResponse.redirect(loginUrl);
-  if (clearCookie) {
-    response.cookies.set(SESSION_COOKIE, "", { path: "/", maxAge: 0 });
-  }
-  return response;
-};
-
-const verifyUser = async (token, url, anonKey) => {
-  const response = await fetch(`${url}/auth/v1/user`, {
-    headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
-    cache: "no-store"
-  });
-  if (!response.ok) return null;
-  const user = await response.json();
-  return user?.id ? user : null;
-};
+const buildContentSecurityPolicy = (nonce) =>
+  [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com`,
+    `style-src 'self' 'nonce-${nonce}'`,
+    // Inline style attributes are used by the UI; inline style elements need a nonce.
+    "style-src-attr 'unsafe-inline'",
+    "img-src 'self' data: https:",
+    "font-src 'self' data: https:",
+    "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com",
+    "frame-src https://www.google.com https://www.google.com/maps https://maps.google.com",
+    "worker-src 'self' blob:",
+    "upgrade-insecure-requests"
+  ].join("; ");
 
 const isAdmin = async (userId, url, serviceKey) => {
   const response = await fetch(
@@ -38,33 +41,102 @@ const isAdmin = async (userId, url, serviceKey) => {
   return Array.isArray(rows) && rows[0]?.role === "admin";
 };
 
+// Public content must remain reachable without a session. Only account and
+// administration areas require authentication at the edge.
+const PROTECTED_PREFIXES = ["/admin", "/client"];
+const isProtectedPath = (pathname) => {
+  // /client is the sign-in page; /client/reset is public for recovery links.
+  if (pathname === "/login" || pathname === "/client" || pathname === "/client/reset") {
+    return false;
+  }
+  return PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+};
+
 export async function middleware(request) {
+  const nonce = btoa(crypto.randomUUID());
+  const csp = buildContentSecurityPolicy(nonce);
+  const requestHeaders = new Headers(request.headers);
+
+  // This header is internal: never accept one supplied by a browser.
+  requestHeaders.delete(ACCESS_TOKEN_HEADER);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set(CSP_HEADER, csp);
+
+  const nextRequest = new NextRequest(request.url, { headers: requestHeaders });
+  const { cookies: pendingCookies, response: cookieTarget } = createCookieTarget();
+
+  const finish = (response) => {
+    applyPendingCookies(pendingCookies, response);
+    response.headers.set(CSP_HEADER, csp);
+    return response;
+  };
+
+  const continueRequest = () =>
+    finish(NextResponse.next({ request: { headers: requestHeaders } }));
+
+  const redirectToLogin = (reason, clearCookie = false) => {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    // Preserve the destination only for expired sessions. Authorization and
+    // configuration failures must not send an already signed-in user back into
+    // the page that rejects them.
+    if (reason === "session_expired") {
+      loginUrl.searchParams.set(
+        "next",
+        `${request.nextUrl.pathname}${request.nextUrl.search}`
+      );
+    }
+    if (reason) loginUrl.searchParams.set("error", reason);
+    if (clearCookie) clearSupabaseCookies(nextRequest, cookieTarget);
+    return finish(NextResponse.redirect(loginUrl));
+  };
+
   const { pathname } = request.nextUrl;
+  const supabase = createServerSupabase({
+    request: nextRequest,
+    response: cookieTarget.response
+  });
 
-  // Password recovery links must remain reachable before sign-in.
-  if (pathname === "/client/reset") return NextResponse.next();
+  // Route handlers enforce their own authorization. Forward the session to
+  // them through the internal header only when a real cookie session exists.
+  if (pathname.startsWith("/api/")) {
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.access_token) {
+        requestHeaders.set(ACCESS_TOKEN_HEADER, data.session.access_token);
+      }
+      requestHeaders.set("cookie", nextRequest.cookies.toString());
+    }
+    return continueRequest();
+  }
 
-  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !anonKey) return redirectToLogin(request, "auth_unavailable");
+  // Marketing, product, blog, legal and login pages are deliberately public.
+  if (!isProtectedPath(pathname)) {
+    if (supabase) requestHeaders.set("cookie", nextRequest.cookies.toString());
+    return continueRequest();
+  }
 
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  if (!token) return redirectToLogin(request);
+  if (!supabase) return redirectToLogin("auth_unavailable");
 
-  const user = await verifyUser(token, url, anonKey);
-  if (!user) return redirectToLogin(request, "session_expired", true);
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return redirectToLogin("session_expired", true);
 
   if (pathname.startsWith("/admin")) {
+    const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!serviceKey) return redirectToLogin(request, "admin_unavailable");
-    if (!(await isAdmin(user.id, url, serviceKey))) {
-      return redirectToLogin(request, "unauthorized");
+    if (!url || !serviceKey) return redirectToLogin("admin_unavailable");
+    if (!(await isAdmin(data.user.id, url, serviceKey))) {
+      return redirectToLogin("unauthorized");
     }
   }
 
-  return NextResponse.next();
+  requestHeaders.set("cookie", nextRequest.cookies.toString());
+  return continueRequest();
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/client/:path*"]
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"]
 };

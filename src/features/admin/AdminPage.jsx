@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import dynamicImport from "next/dynamic";
-import { supabase } from "../../lib/supabase/client";
+import { signIn, signOut, useAuthUser } from "../../lib/useAuth";
 import { slugify } from "../../utils/slugify";
-import { buildImagePath, validateImageFile } from "../../lib/uploads";
+import { uploadImage, validateImageFile } from "../../lib/uploads";
 import AdminSidebar from "./components/AdminSidebar";
 import AdminHeader from "./components/AdminHeader";
 import AdminStats from "./components/AdminStats";
@@ -52,7 +52,7 @@ const labelClass = "text-xs uppercase tracking-wide text-slate-500";
 const inputClass = "input";
 
 export default function AdminPage() {
-  const [session, setSession] = useState(null);
+  const { user, refresh } = useAuthUser();
   const [adminRole, setAdminRole] = useState("");
   const [roleLoading, setRoleLoading] = useState(false);
   const [email, setEmail] = useState("");
@@ -178,31 +178,21 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
     const loadRole = async () => {
-      if (!session?.access_token) {
+      if (!user) {
         setAdminRole("");
         return;
       }
       setRoleLoading(true);
       const res = await fetch("/api/client-profile", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-        cache: "no-store"
+          cache: "no-store"
       });
       const json = await res.json();
       setAdminRole(json?.data?.role || "");
       setRoleLoading(false);
     };
     loadRole();
-  }, [session]);
+  }, [user]);
 
   const normalizeForm = (p) => ({
     ...p,
@@ -218,9 +208,8 @@ export default function AdminPage() {
   });
 
   const loadProducts = async () => {
-    if (!session?.access_token) return;
+    if (!user) return;
     const res = await fetch("/api/products", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
       cache: "no-store"
     });
     const json = await res.json();
@@ -232,11 +221,10 @@ export default function AdminPage() {
   };
 
   const loadUsers = async () => {
-    if (!session?.access_token) return;
+    if (!user) return;
     setUsersLoading(true);
     setUsersError("");
     const res = await fetch("/api/admin-users", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
       cache: "no-store"
     });
     const json = await res.json();
@@ -250,9 +238,8 @@ export default function AdminPage() {
   };
 
   const loadWarranties = async () => {
-    if (!session?.access_token) return;
+    if (!user) return;
     const res = await fetch("/api/warranties", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
       cache: "no-store"
     });
     const json = await res.json();
@@ -260,9 +247,8 @@ export default function AdminPage() {
   };
 
   const loadSupportTickets = async () => {
-    if (!session?.access_token) return;
+    if (!user) return;
     const res = await fetch("/api/support", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
       cache: "no-store"
     });
     const json = await res.json();
@@ -270,9 +256,8 @@ export default function AdminPage() {
   };
 
   const loadFeedback = async () => {
-    if (!session?.access_token) return;
+    if (!user) return;
     const res = await fetch("/api/feedback", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
       cache: "no-store"
     });
     const json = await res.json();
@@ -280,7 +265,7 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    if (session) {
+    if (user) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       loadProducts();
       loadUsers();
@@ -288,7 +273,7 @@ export default function AdminPage() {
       loadSupportTickets();
       loadFeedback();
     }
-  }, [session]);
+  }, [user]);
 
   useEffect(() => {
     if (showUserList) {
@@ -315,24 +300,21 @@ export default function AdminPage() {
   const login = async (e) => {
     e.preventDefault();
     setError("");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setError(error.message);
+    const result = await signIn(email, password);
+    if (!result.ok) {
+      setError(result.error || "Sign in failed.");
+      return;
+    }
+    await refresh();
   };
 
   const logout = async () => {
-    await supabase.auth.signOut();
+    await signOut();
     window.location.href = "/";
   };
 
-  useEffect(() => {
-    if (session === null) return;
-    if (!session) {
-      window.location.href = "/";
-    }
-  }, [session]);
-
   const saveProduct = async () => {
-    if (!session?.access_token) return;
+    if (!user) return;
     setLoading(true);
     setError("");
     let specsParsed = {};
@@ -359,7 +341,6 @@ export default function AdminPage() {
       method,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
       },
       body: JSON.stringify(payload)
     });
@@ -377,7 +358,7 @@ export default function AdminPage() {
 
   const createClientUser = async (e) => {
     e.preventDefault();
-    if (!session?.access_token) return;
+    if (!user) return;
     setClientStatus("");
     setClientLoading(true);
     setEditingUserId("");
@@ -402,7 +383,6 @@ export default function AdminPage() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
       },
       body: JSON.stringify({
         email: clientEmail,
@@ -436,11 +416,10 @@ export default function AdminPage() {
   };
 
   const deleteProduct = async (id) => {
-    if (!session?.access_token) return;
+    if (!user) return;
     setLoading(true);
     await fetch(`/api/products?id=${id}`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${session.access_token}` }
     });
     await loadProducts();
     setLoading(false);
@@ -469,7 +448,7 @@ export default function AdminPage() {
 
   const updateUser = async (e) => {
     e.preventDefault();
-    if (!session?.access_token || !editingUserId) return;
+    if (!user || !editingUserId) return;
     setClientStatus("");
     setClientLoading(true);
 
@@ -492,7 +471,6 @@ export default function AdminPage() {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
       },
       body: JSON.stringify({
         id: editingUserId,
@@ -521,12 +499,11 @@ export default function AdminPage() {
   };
 
   const toggleSuspendUser = async (user) => {
-    if (!session?.access_token) return;
+    if (!user) return;
     const res = await fetch("/api/admin-users", {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
       },
       body: JSON.stringify({ id: user.id, suspended: !user.bannedUntil })
     });
@@ -536,11 +513,10 @@ export default function AdminPage() {
   };
 
   const deleteUser = async (user) => {
-    if (!session?.access_token) return;
+    if (!user) return;
     if (!confirm(`Delete ${user.email}? This cannot be undone.`)) return;
     const res = await fetch(`/api/admin-users?id=${user.id}`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${session.access_token}` }
     });
     if (res.ok) {
       await loadUsers();
@@ -549,12 +525,11 @@ export default function AdminPage() {
 
   const submitWarranty = async (e) => {
     e.preventDefault();
-    if (!session?.access_token) return;
+    if (!user) return;
     const res = await fetch("/api/warranties", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
       },
       body: JSON.stringify(warrantyForm)
     });
@@ -575,12 +550,11 @@ export default function AdminPage() {
   };
 
   const updateTicketStatus = async (id, status) => {
-    if (!session?.access_token) return;
+    if (!user) return;
     await fetch("/api/support", {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
       },
       body: JSON.stringify({ id, status })
     });
@@ -677,19 +651,7 @@ export default function AdminPage() {
     setLoading(true);
     setError("");
     try {
-      const filePath = buildImagePath("products", validation.extension);
-      const { error: uploadError } = await supabase.storage
-        .from("product-images")
-        .upload(filePath, file, { cacheControl: "3600", upsert: false });
-
-      if (uploadError) {
-        setError(uploadError.message);
-        setLoading(false);
-        return;
-      }
-
-      const { data } = supabase.storage.from("product-images").getPublicUrl(filePath);
-      const url = data.publicUrl;
+      const url = await uploadImage(file, { bucket: "product-images" });
       setForm((prev) => ({ ...prev, images: [...prev.images, url] }));
     } catch (e) {
       setError("Upload failed.");
@@ -707,19 +669,7 @@ export default function AdminPage() {
     setClientLoading(true);
     setClientStatus("");
     try {
-      const filePath = buildImagePath("clients/admin", validation.extension);
-      const { error: uploadError } = await supabase.storage
-        .from("client-photos")
-        .upload(filePath, file, { cacheControl: "3600", upsert: false });
-
-      if (uploadError) {
-        setClientStatus(uploadError.message);
-        setClientLoading(false);
-        return;
-      }
-
-      const { data } = supabase.storage.from("client-photos").getPublicUrl(filePath);
-      const url = data.publicUrl;
+      const url = await uploadImage(file, { bucket: "client-photos", scope: "admin" });
       setClientPhotoUrl(url);
       setClientStatus("Client photo uploaded.");
     } catch (e) {
@@ -728,7 +678,7 @@ export default function AdminPage() {
     setClientLoading(false);
   };
 
-  if (!session) {
+  if (!user) {
     return (
       <div className="max-w-md mx-auto py-20 px-4">
         <h1 className="text-3xl font-bold mb-2 text-slate-900">Admin Login</h1>
@@ -787,7 +737,7 @@ export default function AdminPage() {
 
         <div className="flex-1">
           <AdminStats
-            email={session.user?.email}
+            email={user?.email}
             usersCount={users.length}
             productsCount={products.length}
           />

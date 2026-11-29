@@ -5,42 +5,36 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import Card from "./ui/Card";
 
-export default function NotificationBell({ accessToken }) {
+export default function NotificationBell({ enabled = true }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const loadNotifications = useCallback(async () => {
-    if (!accessToken) return;
+    if (!enabled) return;
     setLoading(true);
-    const res = await fetch("/api/notifications?limit=8", {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store"
-    });
+    const res = await fetch("/api/notifications?limit=8", { cache: "no-store" });
     const json = await res.json();
     if (res.ok && !json.error) {
       setItems(json.data || []);
       setUnreadCount(Number(json.unreadCount || 0));
     }
     setLoading(false);
-  }, [accessToken]);
+  }, [enabled]);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!enabled) return undefined;
     queueMicrotask(loadNotifications);
     const interval = setInterval(loadNotifications, 45000);
     return () => clearInterval(interval);
-  }, [accessToken, loadNotifications]);
+  }, [enabled, loadNotifications]);
 
   const markRead = async (id) => {
-    if (!accessToken || !id) return;
+    if (!id) return;
     await fetch("/api/notifications", {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id })
     });
     setItems((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
@@ -48,13 +42,9 @@ export default function NotificationBell({ accessToken }) {
   };
 
   const markAllRead = async () => {
-    if (!accessToken) return;
     await fetch("/api/notifications", {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ markAll: true })
     });
     setItems((prev) => prev.map((n) => ({ ...n, is_read: true })));
@@ -62,15 +52,9 @@ export default function NotificationBell({ accessToken }) {
   };
 
   const clearRead = async () => {
-    if (!accessToken) return;
-    await fetch("/api/notifications?read=true", {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${accessToken}` }
-    });
+    await fetch("/api/notifications?read=true", { method: "DELETE" });
     setItems((prev) => prev.filter((n) => !n.is_read));
   };
-
-  if (!accessToken) return null;
 
   return (
     <div className="relative">

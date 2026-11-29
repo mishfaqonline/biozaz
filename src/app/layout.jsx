@@ -2,9 +2,9 @@ import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
-import SessionCookieSync from "../components/SessionCookieSync";
 import Analytics from "../components/Analytics";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
+import { headers } from "next/headers";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
 import JsonLd from "../components/JsonLd";
 import { buildMetadata, organizationJsonLd, websiteJsonLd, siteUrl } from "../lib/site";
@@ -55,8 +55,9 @@ export const metadata = {
   ]
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
   const missingPublicEnv = getMissingPublicEnv();
+  const nonce = (await headers()).get("x-nonce") || undefined;
   return (
     <html lang="en">
       <head>
@@ -67,8 +68,7 @@ export default function RootLayout({ children }) {
         <JsonLd data={websiteJsonLd} />
       </head>
       <body className={`${plusJakarta.variable} ${cormorant.variable}`}>
-        <SessionCookieSync />
-        <Analytics />
+        <Analytics nonce={nonce} />
         {!isProduction && missingPublicEnv.length > 0 ? (
           <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm px-4 py-2">
             Missing public env vars: {missingPublicEnv.join(", ")}

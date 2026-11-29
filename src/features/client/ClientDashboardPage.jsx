@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase/client";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import { useRequireAuth } from "../../lib/useAuth";
@@ -16,12 +15,11 @@ export default function ClientDashboardPage() {
   const [notifStatus, setNotifStatus] = useState("");
 
   const loadCounts = async () => {
-    if (!session?.access_token) return;
-    const headers = { Authorization: `Bearer ${session.access_token}` };
+    if (!session?.id) return;
     const [w, s, f] = await Promise.all([
-      fetch("/api/warranties", { headers, cache: "no-store" }).then((r) => r.json()),
-      fetch("/api/support", { headers, cache: "no-store" }).then((r) => r.json()),
-      fetch("/api/feedback", { headers, cache: "no-store" }).then((r) => r.json())
+      fetch("/api/warranties", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/support", { cache: "no-store" }).then((r) => r.json()),
+      fetch("/api/feedback", { cache: "no-store" }).then((r) => r.json())
     ]);
     setWarrantyCount((w?.data || []).length);
     setTicketCount((s?.data || []).length);
@@ -34,10 +32,8 @@ export default function ClientDashboardPage() {
   }, [session]);
 
   const loadProfile = async () => {
-    if (!session?.access_token) return;
-    const res = await fetch("/api/client-profile", {
-      headers: { Authorization: `Bearer ${session.access_token}` }
-    });
+    if (!session?.id) return;
+    const res = await fetch("/api/client-profile");
     const json = await res.json();
     setProfile(json?.data || null);
   };
@@ -48,11 +44,10 @@ export default function ClientDashboardPage() {
   }, [session]);
 
   const clearReadNotifications = async () => {
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     setNotifStatus("");
     const res = await fetch("/api/notifications?read=true", {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${session.access_token}` }
+      method: "DELETE"
     });
     const json = await res.json();
     if (!res.ok || json.error) {

@@ -30,7 +30,7 @@ Never commit webhook URLs or credentials. Add them to the deployment environment
 
 - Server-side validation: name, email, phone, organization, product reference and message length/format.
 - Hidden honeypot field: bot submissions are rejected.
-- In-memory rate limit: 5 submissions per IP per 10 minutes (per-process limitation is documented in `PROJECT_AUDIT.md`).
+- Shared rate limit: 5 submissions per validated client IP per 10 minutes, backed by Upstash Redis when configured and by a process-local fallback otherwise. See `docs/SECURITY.md`.
 - WhatsApp fallback link is generated from the submitted values when storage fails; opening it is not presented as a stored submission.
 
 ## Routes

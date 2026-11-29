@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { supabase } from "../../lib/supabase/client";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import EmptyState from "../../components/ui/EmptyState";
@@ -18,12 +17,9 @@ export default function ClientWarrantyPage() {
   const perPage = 6;
 
   const loadItems = async () => {
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     setLoading(true);
-    const res = await fetch("/api/warranties", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-      cache: "no-store"
-    });
+    const res = await fetch("/api/warranties", { cache: "no-store" });
     const json = await res.json();
     setItems(json.data || []);
     setLoading(false);

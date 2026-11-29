@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
-import { checkRateLimit } from "../../../lib/rateLimit";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
 import { validateEnquiry } from "../../../lib/enquiries";
-
-const getClientIp = (request) =>
-  (request.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim() || "unknown";
+import { getRequestToken } from "../../../lib/supabase/ssr";
 
 const isMissingTableError = (error = {}) => {
   const text = `${error.message || ""} ${error.details || ""} ${error.hint || ""}`;
@@ -34,7 +32,7 @@ const notifyWebhook = async (enquiry) => {
 
 export async function POST(request) {
   const ip = getClientIp(request);
-  if (!checkRateLimit({ store: "enquiries", key: ip, max: 5, windowMs: 600_000 })) {
+  if (!(await checkRateLimit({ store: "enquiries", key: ip, max: 5, windowMs: 600_000 }))) {
     return NextResponse.json(
       { error: "Too many enquiries. Please wait a few minutes or use WhatsApp." },
       { status: 429 }
@@ -116,7 +114,7 @@ export async function POST(request) {
 
 export async function GET(request) {
   const ip = getClientIp(request);
-  if (!checkRateLimit({ store: "enquiries:admin", key: ip, max: 60 })) {
+  if (!(await checkRateLimit({ store: "enquiries:admin", key: ip, max: 60 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
 
@@ -128,7 +126,7 @@ export async function GET(request) {
     );
   }
 
-  const token = (request.headers.get("authorization") || "").replace("Bearer ", "");
+  const token = getRequestToken(request);
   const adminUser = await getAdminUserByRole(supabase, token);
   if (!adminUser) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

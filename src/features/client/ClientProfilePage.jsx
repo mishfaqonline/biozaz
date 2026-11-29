@@ -1,12 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabase/client";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
 import { useRequireAuth } from "../../lib/useAuth";
-import { buildImagePath, validateImageFile } from "../../lib/uploads";
+import { uploadImage, validateImageFile } from "../../lib/uploads";
 
 export default function ClientProfilePage() {
   const session = useRequireAuth("/login");
@@ -23,12 +22,10 @@ export default function ClientProfilePage() {
   const [settings, setSettings] = useState({ in_app: true, email: false });
 
   const loadProfile = async () => {
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     setLoading(true);
     setStatus("");
-    const res = await fetch("/api/client-profile", {
-      headers: { Authorization: `Bearer ${session.access_token}` }
-    });
+    const res = await fetch("/api/client-profile");
     const json = await res.json();
     if (!res.ok || json.error) {
       setStatus(json.error || "Failed to load profile.");
@@ -51,11 +48,8 @@ export default function ClientProfilePage() {
   }, [session]);
 
   const loadSettings = async () => {
-    if (!session?.access_token) return;
-    const res = await fetch("/api/notification-settings", {
-      headers: { Authorization: `Bearer ${session.access_token}` },
-      cache: "no-store"
-    });
+    if (!session?.id) return;
+    const res = await fetch("/api/notification-settings", { cache: "no-store" });
     const json = await res.json();
     if (res.ok && !json.error) {
       setSettings(json.data || { in_app: true, email: false });
@@ -68,13 +62,10 @@ export default function ClientProfilePage() {
   }, [session]);
 
   const updateSettings = async (nextSettings) => {
-    if (!session?.access_token) return;
+    if (!session?.id) return;
     const res = await fetch("/api/notification-settings", {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(nextSettings)
     });
     const json = await res.json();
@@ -84,13 +75,10 @@ export default function ClientProfilePage() {
   };
 
   const updateProfile = async (payload) => {
-    if (!session?.access_token) return { ok: false, message: "Not authenticated." };
+    if (!session?.id) return { ok: false, message: "Not authenticated." };
     const res = await fetch("/api/client-profile", {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
     const json = await res.json();
@@ -119,7 +107,7 @@ export default function ClientProfilePage() {
 
   const handlePhotoUpload = async (file) => {
     if (!file) return;
-    if (!session?.user?.id) {
+    if (!session?.id) {
       setStatus("Please sign in again before uploading a photo.");
       return;
     }
@@ -131,17 +119,8 @@ export default function ClientProfilePage() {
     setLoading(true);
     setStatus("");
     try {
-      const filePath = buildImagePath(`clients/${session.user.id}`, validation.extension);
-      const { error: uploadError } = await supabase.storage
-        .from("client-photos")
-        .upload(filePath, file, { cacheControl: "3600", upsert: false });
-      if (uploadError) {
-        setStatus(uploadError.message);
-        setLoading(false);
-        return;
-      }
-      const { data } = supabase.storage.from("client-photos").getPublicUrl(filePath);
-      const nextForm = { ...form, photoUrl: data.publicUrl };
+      const url = await uploadImage(file, { bucket: "client-photos", scope: "self" });
+      const nextForm = { ...form, photoUrl: url };
       setForm(nextForm);
       const result = await updateProfile(nextForm);
       setStatus(result.ok ? "Photo updated." : result.message);
@@ -189,7 +168,7 @@ export default function ClientProfilePage() {
               <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Profile</p>
               <h1 className="text-2xl font-bold text-slate-900 mt-2">Client Profile</h1>
             </div>
-            <span className="text-xs text-slate-500">{session.user?.email}</span>
+            <span className="text-xs text-slate-500">{session.email}</span>
           </div>
 
           <form onSubmit={saveProfile} className="mt-6 space-y-4">

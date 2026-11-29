@@ -2,6 +2,14 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-29 — Security follow-ups completed
+
+- Replaced the JavaScript-set session mirror with `@supabase/ssr` httpOnly cookie sessions. Middleware verifies and refreshes cookies, clears invalid sessions, and passes an internal access-token header to existing server-side API checks.
+- Added server-authoritative `POST /api/uploads` with authenticated authorization, magic-byte/image validation, size limits and scoped object paths. Browser upload helpers call this route, so no Supabase token is delivered to client JavaScript.
+- Consolidated all API rate limits into `src/lib/rateLimit.js` with optional durable Upstash Redis counters, fail-closed behavior, and explicit `x-forwarded-for` trust handling.
+- Replaced the static permissive CSP with a per-request nonce policy in middleware. Next.js scripts, GA4 and JSON-LD use the nonce; inline style attributes remain narrowly allowed.
+- Verification: lint 0 errors/14 pre-existing warnings; production build passes; public routes return 200; protected pages redirect to login; unauthenticated pricing and upload endpoints return 401; all rendered scripts carry the CSP nonce. No production deployment or database change was made in this pass.
+
 ## 2026-11-29 — Enquiries migration executed and verified
 
 - `public.enquiries` is now present in the site's Supabase project. The additive migration in `docs/migrations/2026-11-28-add-enquiries.sql` was executed in the SQL Editor after earlier attempts were not applied.

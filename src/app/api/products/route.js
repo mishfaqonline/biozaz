@@ -7,11 +7,13 @@ import {
   PUBLIC_PRODUCT_COLUMNS,
   withPublicProductFieldsList
 } from "../../../lib/productFields";
+import { getRequestToken } from "../../../lib/supabase/ssr";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
 
 const getAdminUser = async (supabase, token) => getAdminUserByRole(supabase, token);
 
 const getRequestMeta = (request) => ({
-  ip: request.headers.get("x-forwarded-for") || "unknown",
+  ip: getClientIp(request),
   userAgent: request.headers.get("user-agent") || ""
 });
 
@@ -27,26 +29,9 @@ const recordAudit = async (supabase, adminId, action, metadata, request) => {
   });
 };
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX = 120;
-const rateLimitStore = globalThis.__rateLimitStore || new Map();
-globalThis.__rateLimitStore = rateLimitStore;
-
-const checkRateLimit = (key) => {
-  const now = Date.now();
-  const entry = rateLimitStore.get(key) || { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS };
-  if (now > entry.resetAt) {
-    entry.count = 0;
-    entry.resetAt = now + RATE_LIMIT_WINDOW_MS;
-  }
-  entry.count += 1;
-  rateLimitStore.set(key, entry);
-  return entry.count <= RATE_LIMIT_MAX;
-};
-
 export async function GET(request) {
-  const ip = request?.headers?.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`products:get:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "products:get", key: ip, max: 120 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
   const supabase = createSupabaseServiceClient();
@@ -56,7 +41,7 @@ export async function GET(request) {
       { status: 500 }
     );
   }
-  const token = (request.headers.get("authorization") || "").replace("Bearer ", "");
+  const token = getRequestToken(request);
   const adminUser = await getAdminUser(supabase, token);
   const columns = adminUser ? "*" : PUBLIC_PRODUCT_COLUMNS;
 
@@ -75,8 +60,8 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`products:write:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "products:write", key: ip, max: 120 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
   const supabase = createSupabaseServiceClient();
@@ -86,8 +71,7 @@ export async function POST(request) {
       { status: 500 }
     );
   }
-  const auth = request.headers.get("authorization") || "";
-  const token = auth.replace("Bearer ", "");
+  const token = getRequestToken(request);
   const adminUser = await getAdminUser(supabase, token);
   if (!adminUser) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -103,8 +87,8 @@ export async function POST(request) {
 }
 
 export async function PUT(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`products:write:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "products:write", key: ip, max: 120 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
   const supabase = createSupabaseServiceClient();
@@ -114,8 +98,7 @@ export async function PUT(request) {
       { status: 500 }
     );
   }
-  const auth = request.headers.get("authorization") || "";
-  const token = auth.replace("Bearer ", "");
+  const token = getRequestToken(request);
   const adminUser = await getAdminUser(supabase, token);
   if (!adminUser) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -139,8 +122,8 @@ export async function PUT(request) {
 }
 
 export async function DELETE(request) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
-  if (!checkRateLimit(`products:write:${ip}`)) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "products:write", key: ip, max: 120 }))) {
     return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
   }
   const supabase = createSupabaseServiceClient();
@@ -150,8 +133,7 @@ export async function DELETE(request) {
       { status: 500 }
     );
   }
-  const auth = request.headers.get("authorization") || "";
-  const token = auth.replace("Bearer ", "");
+  const token = getRequestToken(request);
   const adminUser = await getAdminUser(supabase, token);
   if (!adminUser) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
