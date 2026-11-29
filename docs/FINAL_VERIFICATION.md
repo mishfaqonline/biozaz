@@ -60,7 +60,8 @@ The first probe attempt used the incorrect path `/solutions/support-planning` an
 
 - The owner approved executing the additive `public.enquiries` migration and deploying afterwards on 2026-11-29.
 - Execution is blocked in this environment: no Supabase CLI/access token, Postgres connection string, or DDL RPC is available. The only exposed RPC is `is_admin`.
-- The approved SQL must be run in the Supabase SQL Editor, followed by a read-only verification. Deployment remains on hold until that succeeds.
+- The owner reported running the approved SQL, but a read-only recheck with the service-role key still returned HTTP 404 for `public.enquiries` (and anonymous access also returned 404). The table is therefore not visible to this site's Supabase project.
+- Deployment remains on hold. In the Supabase SQL Editor, confirm with `select to_regclass('public.enquiries');`; it must return `enquiries`, not null.
 - No production deployment has been performed.
 - Rate limits are in-memory and per-process; trusted-proxy validation for `x-forwarded-for` is still a future hardening item.
 - CSP still permits `'unsafe-inline'` scripts/styles.
