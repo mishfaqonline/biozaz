@@ -1,7 +1,7 @@
 # Biozaz.com — Production Security Audit
 
 **Audit date:** 2026-11-29
-**Repository state:** Deployment commit `5de00dd` on `main` contains the owner-approved C-1 fix, hardening, UI/UX refinements, and automated smoke tests. Production smoke checks passed after Vercel deployment.
+**Repository state:** Deployment commit `5e8c68b` on `main` contains the owner-approved C-1 fix, hardening, UI/UX refinements, shared auth state, and automated smoke tests. Production smoke and browser auth-flow checks passed after Vercel deployment.
 **Stack:** Next.js 16.4.6 (App Router), React 18.3.1, `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.119.2, Vercel, Supabase/PostgreSQL
 **Mode:** Began read-only. The owner approved C-1, temporary test users, then all code fixes and production deployment. No database policy or real customer data was changed. Temporary non-admin and one temporary admin Auth users were created with approval, exercised, and deleted (final cleanup HTTP 200/204). Response bodies from data-returning admin APIs were discarded, not read.
 
@@ -358,10 +358,10 @@ C-1 and all approved code fixes were verified locally, committed as `5de00dd`, p
 | Login rate limit | 10 allowed then 429 on 11th request; no observed header bypass |
 | Public feedback anonymity | Smoke check PASS — no `client_id`, `"Verified client"`, no hospital name |
 | Responsive/UI checks | 15/15 PASS at 375px, 768px, 1440px for home, products, login, contact, and reset; no horizontal overflow, no broken images |
-| Auth UI state after login/logout | Client flow 3/3 PASS and admin flow 3/3 PASS in headless browser; navbar updated without manual refresh |
+| Auth UI state after login/logout | Production browser checks: client 3/3 PASS, admin 3/3 PASS; navbar updated without manual refresh; logout clears account UI (client returns to `/login`, admin returns to `/`) |
 | Animation/accessibility | Page entrance animation present on PageShell/admin; `prefers-reduced-motion: reduce` disables it |
 | Google Search Console HTTPS warning | Live HTTP→HTTPS 308, HTTPS non-www→www 307, canonical/sitemap HTTPS; warning is GSC property/indexing, not code |
-| Production deployment | Commit `5de00dd` deployed by Vercel; deployment detected by updated CSP and confirmed with 13/13 production smoke checks |
+| Production deployment | Commit `5e8c68b` deployed by Vercel; deployment detected by the new auth bundle and confirmed with 13/13 production smoke checks plus 6/6 production browser auth-flow checks |
 
 ---
 
@@ -431,7 +431,7 @@ The owner approved C-1, temporary test users, all code fixes listed above, and c
 - Added a subtle `pageEnter` animation to shared `PageShell` pages and the admin shell, with active-state feedback on primary/secondary buttons.
 - Added a `prefers-reduced-motion: reduce` override that disables the new animation and smooth scrolling.
 - Fixed post-login stale navbar state: each `useAuthUser()` call previously owned an isolated session snapshot, so the header could keep showing the previous state until a full browser refresh. A shared `AuthProvider` now wraps the app, all consumers read one session state, sign-in/sign-out broadcast a change event, window focus/visibility refreshes the session, and `router.refresh()` invalidates cached route data after auth changes.
-- Headless browser verification confirmed the navbar switched from Login to Account/Sign Out immediately after client and admin login **without a page reload**, and reverted after logout. Client flow: 3/3 checks passed. Admin flow: 3/3 checks passed.
+- Production headless browser verification confirmed the navbar switched from Login to Account/Sign Out immediately after client and admin login **without a page reload**, and reverted after logout. Client flow: 3/3 checks passed. Admin flow: 3/3 checks passed. The client area returns to `/login` after logout because its protected-page guard requires authentication; the admin flow returns to `/`.
 - Headless Edge checks at 375px, 768px, and 1440px passed 15/15 across home, products, login, contact, and reset pages: no horizontal overflow and no broken images.
 - Production build was used for all functional verification, not `next dev`.
 - GSC HTTPS warning: live HTTP URLs redirect `308` to HTTPS, `https://biozaz.com` redirects `307` to `https://www.biozaz.com`, canonical tags/sitemap/robots are HTTPS www. The warning is most likely the GSC property prefix or a stale indexed HTTP URL, not a code defect. The non-www→www `307` is a Vercel domain setting; changing it to permanent `308`/`301` is optional and was not changed in this repository.
