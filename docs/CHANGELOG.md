@@ -10,6 +10,7 @@ All notable changes to Biozaz are documented here. No credentials or secret valu
 - Added a Solutions entry to the main navigation and footer, and a solution-guide link on the Healthcare IT category page.
 - Verified: `npm run lint` remains at 0 errors/14 pre-existing warnings; `npm run build` passes; smoke checks confirm all new routes return 200, removed skincare routes return 404, and the sitemap/homepage contain no skincare references.
 - No database changes were made and nothing was deployed.
+- Owner approval for the storage-policy migration was recorded on 2026-11-29. Execution in the Supabase SQL Editor remains pending; the migration file is unchanged apart from its status note.
 
 ## 2026-11-29 — P1: Upload validation and portal hook fixes
 

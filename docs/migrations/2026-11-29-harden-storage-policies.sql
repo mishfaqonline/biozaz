@@ -1,5 +1,5 @@
--- PROPOSAL ONLY — NOT EXECUTED.
--- Requires explicit project-owner approval before running in Supabase.
+-- APPROVED by the project owner on 2026-11-29. NOT YET EXECUTED.
+-- Run this file in the Supabase SQL Editor, then verify the policies.
 -- This corrects permissions only: no tables, records, users, files or buckets
 -- are deleted or rewritten. Existing image URLs remain valid.
 --

@@ -36,5 +36,5 @@ Public enquiry submissions are validated, rate limited and stored only after con
 
 - Rate limits remain in-memory and per-process; a durable store is needed for serverless scale.
 - `x-forwarded-for` is not yet validated against trusted proxies.
-- `product-images` storage policy still allows any authenticated user to modify objects. A permission-only correction is proposed in `docs/migrations/2026-11-29-harden-storage-policies.sql`; it has **not** been executed and needs owner approval. Client-side upload validation is in `src/lib/uploads.js`, but storage policies remain the authoritative control.
+- `product-images` storage policy still allows any authenticated user to modify objects. A permission-only correction is in `docs/migrations/2026-11-29-harden-storage-policies.sql`. It was approved by the owner on 2026-11-29 but has **not** been executed yet; pending execution in the Supabase SQL Editor. Client-side upload validation is in `src/lib/uploads.js`, but storage policies remain the authoritative control.
 - CSP still permits `'unsafe-inline'` scripts/styles.
