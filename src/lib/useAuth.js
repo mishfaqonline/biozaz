@@ -1,29 +1,68 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react";
 
-export const useAuthUser = () => {
+const AUTH_CHANGE_EVENT = "biozaz:auth-changed";
+const AuthContext = createContext({ user: null, loading: true, refresh: async () => {} });
+
+export const notifyAuthChange = () => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(AUTH_CHANGE_EVENT));
+  }
+};
+
+export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const requestRef = useRef(0);
 
   const refresh = useCallback(async () => {
+    const request = ++requestRef.current;
     try {
       const response = await fetch("/api/auth/session", { cache: "no-store" });
       const json = await response.json();
-      queueMicrotask(() => setUser(json?.user || null));
+      if (request === requestRef.current) setUser(json?.user || null);
     } catch {
-      queueMicrotask(() => setUser(null));
+      if (request === requestRef.current) setUser(null);
     } finally {
-      queueMicrotask(() => setLoading(false));
+      if (request === requestRef.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     refresh();
+
+    const handleAuthChange = () => refresh();
+    const handleFocus = () => refresh();
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+
+    window.addEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.removeEventListener(AUTH_CHANGE_EVENT, handleAuthChange);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [refresh]);
 
-  return { user, loading, refresh };
+  const value = useMemo(() => ({ user, loading, refresh }), [user, loading, refresh]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
+
+export const useAuthUser = () => useContext(AuthContext);
 
 export const useRequireAuth = (redirectTo = "/") => {
   const { user, loading } = useAuthUser();
@@ -43,11 +82,13 @@ export const signIn = async (email, password) => {
     body: JSON.stringify({ email, password })
   });
   const json = await response.json();
-  return {
+  const result = {
     ok: response.ok && !json.error,
     user: json?.data || null,
     error: json?.error || ""
   };
+  if (result.ok) notifyAuthChange();
+  return result;
 };
 
 export const signOut = async () => {
@@ -55,5 +96,7 @@ export const signOut = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
   } catch {
     // The local UI state is cleared by the caller regardless of network status.
+  } finally {
+    notifyAuthChange();
   }
 };

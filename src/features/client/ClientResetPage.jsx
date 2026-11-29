@@ -76,6 +76,7 @@ export default function ClientResetPage() {
       return;
     }
     await signOut();
+    router.refresh();
     router.replace("/login?error=session_expired");
   };
 

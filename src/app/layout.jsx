@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
 import JsonLd from "../components/JsonLd";
 import { buildMetadata, organizationJsonLd, websiteJsonLd, siteUrl } from "../lib/site";
+import { AuthProvider } from "../lib/useAuth";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -68,16 +69,18 @@ export default async function RootLayout({ children }) {
         <JsonLd data={websiteJsonLd} />
       </head>
       <body className={`${plusJakarta.variable} ${cormorant.variable}`}>
-        <Analytics nonce={nonce} />
-        {!isProduction && missingPublicEnv.length > 0 ? (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm px-4 py-2">
-            Missing public env vars: {missingPublicEnv.join(", ")}
-          </div>
-        ) : null}
-        <Navbar />
-        <WhatsAppButton />
-        {children}
-        <Footer />
+        <AuthProvider>
+          <Analytics nonce={nonce} />
+          {!isProduction && missingPublicEnv.length > 0 ? (
+            <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm px-4 py-2">
+              Missing public env vars: {missingPublicEnv.join(", ")}
+            </div>
+          ) : null}
+          <Navbar />
+          <WhatsAppButton />
+          {children}
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

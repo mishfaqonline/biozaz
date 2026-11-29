@@ -310,6 +310,7 @@ Local smoke check `public_feedback_anonymous` passed: every returned row omits `
 | L-3 stale Netlify config | `netlify.toml` removed |
 | L-4 no test script | `npm run test:smoke` added; 13/13 local checks pass |
 | UI/UX | Subtle page entrance animation, reduced-motion support, active-state button feedback; responsive checks 15/15 pass |
+| Post-login stale header state | Shared `AuthProvider` replaces isolated per-hook snapshots; client/admin browser flows updated the navbar immediately without reload (3/3 each) |
 
 ### Remaining open items
 
@@ -357,6 +358,7 @@ C-1 and all approved code fixes were verified locally, committed as `5de00dd`, p
 | Login rate limit | 10 allowed then 429 on 11th request; no observed header bypass |
 | Public feedback anonymity | Smoke check PASS — no `client_id`, `"Verified client"`, no hospital name |
 | Responsive/UI checks | 15/15 PASS at 375px, 768px, 1440px for home, products, login, contact, and reset; no horizontal overflow, no broken images |
+| Auth UI state after login/logout | Client flow 3/3 PASS and admin flow 3/3 PASS in headless browser; navbar updated without manual refresh |
 | Animation/accessibility | Page entrance animation present on PageShell/admin; `prefers-reduced-motion: reduce` disables it |
 | Google Search Console HTTPS warning | Live HTTP→HTTPS 308, HTTPS non-www→www 307, canonical/sitemap HTTPS; warning is GSC property/indexing, not code |
 | Production deployment | Commit `5de00dd` deployed by Vercel; deployment detected by updated CSP and confirmed with 13/13 production smoke checks |
@@ -402,8 +404,13 @@ API hardening:
 UI/UX:
 
 - `src/app/globals.css`
+- `src/app/layout.jsx`
+- `src/lib/useAuth.js`
 - `src/components/HomeSupportAndRatings.jsx`
+- `src/components/ClientLoginForm.jsx`
+- `src/components/Navbar.jsx`
 - `src/components/ui/PageShell.jsx`
+- `src/features/client/ClientResetPage.jsx`
 - `src/features/admin/AdminPage.jsx`
 - `src/features/client/ClientDashboardPage.jsx`
 - `src/features/client/ClientProfilePage.jsx`
@@ -423,6 +430,8 @@ The owner approved C-1, temporary test users, all code fixes listed above, and c
 
 - Added a subtle `pageEnter` animation to shared `PageShell` pages and the admin shell, with active-state feedback on primary/secondary buttons.
 - Added a `prefers-reduced-motion: reduce` override that disables the new animation and smooth scrolling.
+- Fixed post-login stale navbar state: each `useAuthUser()` call previously owned an isolated session snapshot, so the header could keep showing the previous state until a full browser refresh. A shared `AuthProvider` now wraps the app, all consumers read one session state, sign-in/sign-out broadcast a change event, window focus/visibility refreshes the session, and `router.refresh()` invalidates cached route data after auth changes.
+- Headless browser verification confirmed the navbar switched from Login to Account/Sign Out immediately after client and admin login **without a page reload**, and reverted after logout. Client flow: 3/3 checks passed. Admin flow: 3/3 checks passed.
 - Headless Edge checks at 375px, 768px, and 1440px passed 15/15 across home, products, login, contact, and reset pages: no horizontal overflow and no broken images.
 - Production build was used for all functional verification, not `next dev`.
 - GSC HTTPS warning: live HTTP URLs redirect `308` to HTTPS, `https://biozaz.com` redirects `307` to `https://www.biozaz.com`, canonical tags/sitemap/robots are HTTPS www. The warning is most likely the GSC property prefix or a stale indexed HTTP URL, not a code defect. The non-www→www `307` is a Vercel domain setting; changing it to permanent `308`/`301` is optional and was not changed in this repository.

@@ -63,6 +63,7 @@ export default function ClientLoginForm({ title = "Login" }) {
       return;
     }
     await refresh();
+    router.refresh();
     const params = new URLSearchParams(window.location.search);
     router.replace(safeNextPath(params.get("next")));
   };

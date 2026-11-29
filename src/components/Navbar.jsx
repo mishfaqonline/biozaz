@@ -35,16 +35,26 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+
     const loadProfile = async () => {
       if (!user) {
         setProfilePhoto("");
         return;
       }
-      const res = await fetch("/api/client-profile", { cache: "no-store" });
-      const json = await res.json();
-      setProfilePhoto(json?.data?.photo_url || "");
+      try {
+        const res = await fetch("/api/client-profile", { cache: "no-store" });
+        const json = await res.json();
+        if (!cancelled) setProfilePhoto(json?.data?.photo_url || "");
+      } catch {
+        if (!cancelled) setProfilePhoto("");
+      }
     };
+
     loadProfile();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const handleSignOut = async () => {
