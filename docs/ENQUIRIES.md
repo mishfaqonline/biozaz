@@ -8,7 +8,7 @@ The contact, quotation and demo forms submit to `POST /api/enquiries`. The API v
 
 ## Storage
 
-Confirmed storage uses a new `public.enquiries` table. The additive-only migration proposal is in `docs/migrations/2026-11-28-add-enquiries.sql`. It has **not** been executed. Approval is required before execution.
+Confirmed storage uses a new `public.enquiries` table. The additive-only migration proposal is in `docs/migrations/2026-11-28-add-enquiries.sql`. It has **not** been executed. A read-only probe on 2026-11-29 returned 404 for the table, confirming it is still missing. Approval is required before execution.
 
 Until that migration is executed, the API fails closed with HTTP 503 and the form shows: “Enquiry storage is not configured yet. Please use WhatsApp or phone.” It does not show a success message.
 
@@ -24,7 +24,7 @@ Never commit webhook URLs or credentials. Add them to the deployment environment
 
 ## Admin review
 
-`GET /api/enquiries` is protected by the existing admin role check and returns the latest 100 enquiries. A admin inbox panel can be added in the admin/DB stage. No existing admin authorization or audit logging is weakened.
+`GET /api/enquiries` is protected by the existing admin role check and returns the latest 100 enquiries. An admin inbox panel can be added after the storage migration is approved and executed. No existing admin authorization or audit logging is weakened.
 
 ## Validation and abuse controls
 

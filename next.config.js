@@ -6,6 +6,9 @@ const nextConfig = {
   devIndicators: {
     buildActivity: false
   },
+  experimental: {
+    optimizePackageImports: ["lucide-react"]
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
@@ -29,7 +32,7 @@ const nextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; img-src 'self' data: https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; connect-src 'self' https:; frame-src https://www.google.com https://www.google.com/maps https://maps.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+              "default-src 'self'; img-src 'self' data: https:; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https:; font-src 'self' https: data:; connect-src 'self' https: https://www.google-analytics.com https://region1.google-analytics.com; frame-src https://www.google.com https://www.google.com/maps https://maps.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
           }
         ]
       }

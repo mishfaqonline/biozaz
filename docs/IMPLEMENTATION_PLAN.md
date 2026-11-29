@@ -33,7 +33,7 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 - [x] Homepage and company content transformation: factual rewrite centred on Ultrasound and Healthcare IT, a clearer "What We Supply / How We Work" structure, shared components instead of the embedded contact form, and updated About page copy and links.
 - [x] Product catalogue filtering/search: shared `src/lib/productSearch.js`, URL-synced category/search state on `/products`, accessible filters and result count, and matching structured data. Product detail page layout was not redesigned.
 - [x] Healthcare IT solution pages: `/solutions` index and fact-based guides for PACS, DICOM viewers, HIS integration, imaging infrastructure and support planning, linked from navigation, footer, the healthcare IT page and the sitemap.
-- Performance and SEO optimization, documentation and final testing. **In progress**: new routes are in the sitemap with metadata and FAQ/breadcrumb JSON-LD; final performance pass remains open.
+- [x] Performance and SEO optimization, documentation and final testing. Homepage is server-rendered, the hero image is prioritized, `lucide-react` import optimization is enabled, and generated Open Graph/Twitter images plus optional GA4/Search Console hooks were added. Results are recorded in `docs/FINAL_VERIFICATION.md`.
 
 ### Content decision — 2026-11-29
 

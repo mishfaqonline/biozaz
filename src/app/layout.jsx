@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import SessionCookieSync from "../components/SessionCookieSync";
+import Analytics from "../components/Analytics";
 import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
 import JsonLd from "../components/JsonLd";
@@ -21,6 +22,14 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
   variable: "--font-cormorant"
 });
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0f172a"
+};
+
+const searchConsoleVerification = process.env.NEXT_PUBLIC_SEARCH_CONSOLE_VERIFICATION;
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
@@ -51,11 +60,15 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <head>
+        {searchConsoleVerification ? (
+          <meta name="google-site-verification" content={searchConsoleVerification} />
+        ) : null}
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
       </head>
       <body className={`${plusJakarta.variable} ${cormorant.variable}`}>
         <SessionCookieSync />
+        <Analytics />
         {!isProduction && missingPublicEnv.length > 0 ? (
           <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm px-4 py-2">
             Missing public env vars: {missingPublicEnv.join(", ")}

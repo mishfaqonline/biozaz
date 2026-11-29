@@ -32,9 +32,14 @@ Public product queries use a column allowlist that excludes `client_price`. The 
 
 Public enquiry submissions are validated, rate limited and stored only after confirmation from Supabase. No email delivery is claimed. See `docs/ENQUIRIES.md`.
 
+## Resolved storage controls
+
+- The additive storage-policy migration in `docs/migrations/2026-11-29-harden-storage-policies.sql` was approved by the owner and executed on 2026-11-29.
+- `product-images` writes are admin-only. `client-photos` writes are scoped to the owner's folder or the admin folder. Read policies were unchanged so existing image URLs continue to work.
+- Client-side JPG/PNG/WebP and 5 MB validation lives in `src/lib/uploads.js`; storage policies remain the authoritative server-side control.
+
 ## Known items still to address
 
 - Rate limits remain in-memory and per-process; a durable store is needed for serverless scale.
 - `x-forwarded-for` is not yet validated against trusted proxies.
-- `product-images` storage policy still allows any authenticated user to modify objects. A permission-only correction is in `docs/migrations/2026-11-29-harden-storage-policies.sql`. It was approved by the owner and executed in the Supabase SQL Editor on 2026-11-29. `product-images` writes are now admin-only and client-photo writes are folder-scoped. Client-side upload validation is in `src/lib/uploads.js`, but storage policies remain the authoritative control.
-- CSP still permits `'unsafe-inline'` scripts/styles.
+- CSP still permits `'unsafe-inline'` scripts/styles. GA4 domains are allowlisted only for the optional public measurement integration.

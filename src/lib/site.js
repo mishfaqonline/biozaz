@@ -1,11 +1,12 @@
 // Canonical public domain. Deployments can override with NEXT_PUBLIC_SITE_URL.
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.biozaz.com";
+const canonicalBase = siteUrl.replace(/\/$/, "");
 
 export const organization = {
   name: "Biozaz",
   legalName: "BIOZAZ (Pvt) Ltd",
   url: siteUrl,
-  logo: `${siteUrl}/logotm2.svg`,
+  logo: `${canonicalBase}/logotm2.svg`,
   email: "info@biozaz.com",
   telephone: "+92 336 4446339",
   address: {
@@ -20,10 +21,10 @@ export const organization = {
 
 export const buildAbsoluteUrl = (path = "/") => {
   if (path.startsWith("http://") || path.startsWith("https://")) return path;
-  return `${siteUrl}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${canonicalBase}${path.startsWith("/") ? path : `/${path}`}`;
 };
 
-export const defaultOpenGraphImage = buildAbsoluteUrl("/logotm2.svg");
+export const defaultOpenGraphImage = buildAbsoluteUrl("/opengraph-image");
 
 export const buildMetadata = ({
   title,
@@ -86,10 +87,10 @@ export const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Biozaz",
-  url: siteUrl,
+  url: canonicalBase,
   potentialAction: {
     "@type": "SearchAction",
-    target: `${siteUrl}/products?search={search_term_string}`,
+    target: `${canonicalBase}/products?search={search_term_string}`,
     "query-input": "required name=search_term_string"
   }
 };

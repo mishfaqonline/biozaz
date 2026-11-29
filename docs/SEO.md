@@ -25,9 +25,18 @@ Robots disallows `/admin`, `/client`, `/login` and `/api/`; private portal layou
 - Unsupported claims about 24/7 service, worldwide reach and certifications were removed or rewritten factually.
 - Product pages include a note that specifications and warranty terms must be confirmed before procurement.
 
-## Pending SEO work
+## Social sharing and measurement
 
-- Add a dedicated social sharing image instead of using the logo as the default Open Graph image.
-- Add optional GA4 and Search Console verification hooks when measurement IDs are supplied.
-- Product catalogue category/search parameters are now shareable (`/products?category=…&search=…`) and ItemList JSON-LD reflects the filtered set. Canonical remains `/products` to avoid parameter-based duplicate indexing.
-- Dedicated, fact-based Healthcare IT solution guides now exist under `/solutions` and are included in the sitemap. Services/case-studies pages should only be added when verified content is available.
+- A generated `1200×630` Open Graph/Twitter image is served from `/opengraph-image` and `/twitter-image`. It uses factual Biozaz positioning only and replaces the logo as the default social preview.
+- `NEXT_PUBLIC_GA4_MEASUREMENT_ID` enables GA4 when a valid `G-…` public measurement ID is supplied; no analytics scripts are rendered when it is blank.
+- `NEXT_PUBLIC_SEARCH_CONSOLE_VERIFICATION` adds the `google-site-verification` meta tag when supplied. Neither value is a secret and both are documented in `.env.example`.
+
+## Catalogue and solution indexing
+
+- Product catalogue category/search parameters are shareable (`/products?category=…&search=…`) and ItemList JSON-LD reflects the filtered set. Canonical remains `/products` to avoid parameter-based duplicate indexing.
+- Dedicated, fact-based Healthcare IT solution guides exist under `/solutions` and are included in the sitemap. Actual paths are `/solutions/pacs`, `/solutions/dicom-viewer`, `/solutions/his-integration`, `/solutions/imaging-infrastructure` and `/solutions/support`.
+
+## Remaining SEO work
+
+- Add verified case studies and service pages only when factual content is available.
+- Improve internal linking after any future product-content expansion.

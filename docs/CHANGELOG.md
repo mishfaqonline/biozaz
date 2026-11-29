@@ -2,6 +2,16 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-29 — P2 final performance, SEO and verification
+
+- Converted the homepage to a server component and cleaned/prioritized the hero slider image; enabled `lucide-react` import optimization.
+- Added generated 1200×630 Open Graph and Twitter images at `/opengraph-image` and `/twitter-image`, replacing the logo as the default social preview.
+- Added optional GA4 and Search Console hooks driven by public environment variables; no analytics tag renders when they are blank. Added the variable names to `.env.example` and allowlisted the GA4 script domain in CSP.
+- Normalized canonical URL handling for trailing slashes and updated SEO/security/enquiry documentation. Recorded full results in `docs/FINAL_VERIFICATION.md`.
+- Verified: lint 0 errors/14 warnings; build passes; all public routes and five blog articles return 200; `/skincare` returns 404; protected routes redirect; API authorization and honest enquiry failure states remain intact; no client pricing leaks; canonical/sitemap/robots/OG checks pass; no secret files are tracked.
+- One probe initially used the wrong slug `/solutions/support-planning`; the real route `/solutions/support` returns 200 and is in the sitemap.
+- No database changes were made in this pass and nothing was deployed. `public.enquiries` remains missing and its migration still requires approval.
+
 ## 2026-11-29 — Design system and homepage/company content
 
 - Added Tailwind tokens (`canvas`, `surface`, `ink`, `muted`, `line`, `brand`, `rounded-card`) and shared `.eyebrow`, `.lead`, `.link-inline` classes with a global focus-visible outline.
