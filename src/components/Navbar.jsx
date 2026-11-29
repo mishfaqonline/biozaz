@@ -70,6 +70,7 @@ const Navbar = () => {
   return (
     <>
       <nav
+        aria-label="Main navigation"
         className={`fixed w-full z-50 transition-all duration-300 ${
           scrolled
             ? "bg-white/80 shadow-sm py-2 backdrop-blur-lg border-b border-slate-200"
@@ -91,7 +92,7 @@ const Navbar = () => {
               </Link>
             </div>
 
-            <div className="hidden md:flex space-x-8 items-center">
+            <div className="hidden lg:flex space-x-5 xl:space-x-7 items-center text-sm">
               {NAV_ITEMS.map((item) => {
                 const isActive =
                   item.href === "/"
@@ -101,6 +102,7 @@ const Navbar = () => {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={`relative font-semibold tracking-wide transition-all duration-300 pb-1 ${
                       isActive
                         ? "text-sky-700 after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2px] after:bg-gradient-to-r after:from-teal-400 after:to-sky-500"
@@ -116,13 +118,13 @@ const Navbar = () => {
                   <NotificationBell accessToken={session?.access_token} />
                   <Link
                     href="/client/dashboard"
-                    className="text-slate-700 hover:text-sky-700 font-semibold transition-all duration-300"
+                    className="hidden xl:block text-slate-700 hover:text-sky-700 font-semibold transition-all duration-300"
                   >
                     Dashboard
                   </Link>
                   <Link
                     href="/client/profile"
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="hidden xl:inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     {profilePhoto ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -157,16 +159,23 @@ const Navbar = () => {
             </div>
 
             <button
-              className="md:hidden text-slate-700 hover:text-sky-700 transition-all"
+              type="button"
+              className="lg:hidden text-slate-700 hover:text-sky-700 transition-all"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle navigation"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
             >
               {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
 
           {menuOpen && (
-            <div className="md:hidden pb-4 animate-fadeIn bg-white/85 backdrop-blur-lg rounded-xl shadow-sm mt-2 border border-slate-200">
+            <div
+              id="mobile-navigation"
+              aria-label="Mobile navigation"
+              className="lg:hidden pb-4 animate-fadeIn bg-white/85 backdrop-blur-lg rounded-xl shadow-sm mt-2 border border-slate-200"
+            >
               {NAV_ITEMS.map((item) => {
                 const isActive =
                   item.href === "/"
@@ -176,6 +185,7 @@ const Navbar = () => {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={`block w-full text-left py-2 px-3 rounded-md font-semibold transition-all duration-200 ${
                       isActive

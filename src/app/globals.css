@@ -46,6 +46,11 @@
   p {
     line-height: 1.6;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 2px;
+  }
 }
 
 body.no-scroll {
@@ -221,5 +226,14 @@ footer a:hover {
   }
   .input {
     @apply w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-200;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-sky-700;
+  }
+  .lead {
+    @apply text-base md:text-lg leading-relaxed text-slate-700;
+  }
+  .link-inline {
+    @apply font-semibold text-sky-700 underline underline-offset-4 hover:text-sky-900;
   }
 }

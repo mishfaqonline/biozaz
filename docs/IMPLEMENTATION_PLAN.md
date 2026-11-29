@@ -29,8 +29,8 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 
 ## P2 — Improvements
 
-- Design system: tokens, shared components, accessible navigation, responsive layout. **Partially addressed**: product filters now expose pressed state and live result counts; full token/component system remains open.
-- Homepage and company content transformation. **Partially addressed**: removed the discontinued skincare category and updated the affected copy; broader rewrite remains open.
+- [x] Design system: Tailwind colour/radius tokens in `tailwind.config.js`, shared `.eyebrow`, `.lead` and `.link-inline` classes plus global focus-visible styling, increased use of `Card`/`Button`/`SectionHeader`, labelled navigation with `aria-current`, `aria-expanded` and a `lg` breakpoint for desktop links/mobile menu.
+- [x] Homepage and company content transformation: factual rewrite centred on Ultrasound and Healthcare IT, a clearer "What We Supply / How We Work" structure, shared components instead of the embedded contact form, and updated About page copy and links.
 - [x] Product catalogue filtering/search: shared `src/lib/productSearch.js`, URL-synced category/search state on `/products`, accessible filters and result count, and matching structured data. Product detail page layout was not redesigned.
 - [x] Healthcare IT solution pages: `/solutions` index and fact-based guides for PACS, DICOM viewers, HIS integration, imaging infrastructure and support planning, linked from navigation, footer, the healthcare IT page and the sitemap.
 - Performance and SEO optimization, documentation and final testing. **In progress**: new routes are in the sitemap with metadata and FAQ/breadcrumb JSON-LD; final performance pass remains open.

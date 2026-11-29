@@ -2,6 +2,15 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-29 — Design system and homepage/company content
+
+- Added Tailwind tokens (`canvas`, `surface`, `ink`, `muted`, `line`, `brand`, `rounded-card`) and shared `.eyebrow`, `.lead`, `.link-inline` classes with a global focus-visible outline.
+- Rebuilt the homepage around Ultrasound and Healthcare IT: new factual hero copy, "What We Supply" cards, the existing product grid, a "How We Work" section, a concise About block and quote/contact calls to action. Removed the embedded contact form from the homepage in favour of dedicated lead routes.
+- Rewrote the About page with factual scope, focus areas, history and working links; removed vague or promotional phrasing.
+- Navigation now exposes `aria-label`, `aria-current` and `aria-expanded`; desktop links and the mobile menu switch at the `lg` breakpoint so eight primary links plus session controls do not crowd tablet widths. Secondary account links show from `xl`.
+- Verified: `npm run lint` unchanged at 0 errors/14 warnings; `npm run build` passes; smoke checks confirm `/`, `/about`, `/solutions` and `/products` return 200 and the old promotional copy is gone.
+- No database changes were made and nothing was deployed.
+
 ## 2026-11-29 — Skincare removal and P2 solution/catalogue work
 
 - Removed the Skincare category, its `/skincare` route, both static skincare products, their images, CSV seed rows, navigation/footer links, metadata keywords, PDF wording and all marketing references. `/skincare` and both old product slugs now return 404; the sitemap has no skincare URLs. The live Supabase catalogue was checked read-only and contains 3 Ultrasound and 2 Healthcare IT rows, so no database change was required.
