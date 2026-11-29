@@ -6,22 +6,9 @@ import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
 import { useRequireAuth } from "../../lib/useAuth";
+import { buildImagePath, validateImageFile } from "../../lib/uploads";
 
 export default function ClientProfilePage() {
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Client profile is unavailable because Supabase environment variables are missing.
-            Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
-            your deploy environment.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   const session = useRequireAuth("/login");
   const [form, setForm] = useState({
     name: "",
@@ -59,6 +46,7 @@ export default function ClientProfilePage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session) loadProfile();
   }, [session]);
 
@@ -75,6 +63,7 @@ export default function ClientProfilePage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session) loadSettings();
   }, [session]);
 
@@ -130,11 +119,19 @@ export default function ClientProfilePage() {
 
   const handlePhotoUpload = async (file) => {
     if (!file) return;
+    if (!session?.user?.id) {
+      setStatus("Please sign in again before uploading a photo.");
+      return;
+    }
+    const validation = validateImageFile(file);
+    if (!validation.ok) {
+      setStatus(validation.error);
+      return;
+    }
     setLoading(true);
     setStatus("");
     try {
-      const ext = file.name.split(".").pop();
-      const filePath = `clients/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const filePath = buildImagePath(`clients/${session.user.id}`, validation.extension);
       const { error: uploadError } = await supabase.storage
         .from("client-photos")
         .upload(filePath, file, { cacheControl: "3600", upsert: false });
@@ -153,6 +150,20 @@ export default function ClientProfilePage() {
     }
     setLoading(false);
   };
+
+  if (!supabase) {
+    return (
+      <PageShell>
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
+            Client profile is unavailable because Supabase environment variables are missing.
+            Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
+            your deploy environment.
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
 
   if (!session) {
     return (
@@ -221,7 +232,7 @@ export default function ClientProfilePage() {
                 <div className="mt-2">
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => handlePhotoUpload(e.target.files?.[0])}
                     className="input"
                   />

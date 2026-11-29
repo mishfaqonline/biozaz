@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import AdminSidebar from "./AdminSidebar";
 import Card from "../../../components/ui/Card";
 import Button from "../../../components/ui/Button";
@@ -45,10 +45,6 @@ export default function AdminWarrantyPanel({
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
   const paged = filtered.slice((page - 1) * perPage, page * perPage);
-
-  useEffect(() => {
-    setPage(1);
-  }, [query, statusFilter]);
 
   return (
     <OverlayPanel
@@ -137,12 +133,18 @@ export default function AdminWarrantyPanel({
               className={inputClass}
               placeholder="Search warranties"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
             />
             <select
               className={inputClass}
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
             >
               <option value="all">All statuses</option>
               <option value="active">Active</option>

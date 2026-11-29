@@ -2,6 +2,15 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-29 — P1: Upload validation and portal hook fixes
+
+- Added `src/lib/uploads.js` with shared JPG/PNG/WebP and 5 MB validation and safe, MIME-derived object paths. Admin product uploads use `products/...`, admin client photos use `clients/admin/...`, and client profile photos use `clients/<user id>/...`. File inputs now advertise the supported types.
+- Proposed `docs/migrations/2026-11-29-harden-storage-policies.sql`: admin-only product-image writes, owner-folder-scoped client-photo writes, an `is_admin()` helper and an extension allowlist at the storage layer. **The migration has not been executed.** Read policies are unchanged so existing image URLs keep working.
+- Moved every React hook above conditional returns in `AdminPage`, all client portal pages, the admin support/warranty panels and `NotificationBell`. `ClientResetPage` and the admin auth effect now guard the null-Supabase case inside the effect instead of skipping hook registration. `MapEmbed` uses a named memoized component.
+- Pagination resets on filter changes now happen in the panel change handlers where feasible; data-loading effects retain their existing timing with narrowly scoped `set-state-in-effect` suppressions.
+- Verified: `npm run lint` now reports **0 errors, 14 warnings** (previously 106 errors, 15 warnings); the remaining warnings are pre-existing `exhaustive-deps` and `<img>` notices. `npm run build` passes with 44 routes.
+- No database changes were made and nothing was deployed.
+
 ## 2026-11-28 — P1: Canonical URLs and SEO corrections
 
 - Canonical domain now defaults to `https://www.biozaz.com` and can be overridden by `NEXT_PUBLIC_SITE_URL`. Sitemap, robots, metadata and JSON-LD use the shared helper instead of hard-coded domains.

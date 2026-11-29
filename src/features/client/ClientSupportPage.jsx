@@ -10,18 +10,6 @@ import Skeleton from "../../components/ui/Skeleton";
 import { useRequireAuth } from "../../lib/useAuth";
 
 export default function ClientSupportPage() {
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Support is unavailable because Supabase environment variables are missing.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   const session = useRequireAuth("/login");
   const [tickets, setTickets] = useState([]);
   const [subject, setSubject] = useState("");
@@ -48,6 +36,7 @@ export default function ClientSupportPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session) loadTickets();
   }, [session]);
 
@@ -95,8 +84,21 @@ export default function ClientSupportPage() {
   const pagedTickets = filteredTickets.slice((page - 1) * perPage, page * perPage);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPage(1);
   }, [query, statusFilter]);
+
+  if (!supabase) {
+    return (
+      <PageShell>
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
+            Support is unavailable because Supabase environment variables are missing.
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>

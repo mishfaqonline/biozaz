@@ -8,18 +8,6 @@ import { useRequireAuth } from "../../lib/useAuth";
 import Button from "../../components/ui/Button";
 
 export default function ClientDashboardPage() {
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Client dashboard is unavailable because Supabase environment variables are missing.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   const session = useRequireAuth("/login");
   const [warrantyCount, setWarrantyCount] = useState(0);
   const [ticketCount, setTicketCount] = useState(0);
@@ -41,6 +29,7 @@ export default function ClientDashboardPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session) loadCounts();
   }, [session]);
 
@@ -54,6 +43,7 @@ export default function ClientDashboardPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session) loadProfile();
   }, [session]);
 
@@ -71,6 +61,18 @@ export default function ClientDashboardPage() {
       setNotifStatus("Read notifications cleared.");
     }
   };
+
+  if (!supabase) {
+    return (
+      <PageShell>
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
+            Client dashboard is unavailable because Supabase environment variables are missing.
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>

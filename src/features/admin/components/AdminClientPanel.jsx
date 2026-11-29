@@ -103,7 +103,7 @@ export default function AdminClientPanel({
               <div className="mt-2">
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => handleClientPhotoUpload(e.target.files?.[0])}
                   className={inputClass}
                 />

@@ -6,26 +6,13 @@ import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
 
 export default function ClientResetPage() {
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Password reset is unavailable because Supabase environment variables are missing.
-            Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
-            your deploy environment.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   const [ready, setReady] = useState(false);
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (!supabase) return;
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
         setReady(true);
@@ -50,6 +37,20 @@ export default function ClientResetPage() {
     }
     setLoading(false);
   };
+
+  if (!supabase) {
+    return (
+      <PageShell>
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
+            Password reset is unavailable because Supabase environment variables are missing.
+            Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
+            your deploy environment.
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>

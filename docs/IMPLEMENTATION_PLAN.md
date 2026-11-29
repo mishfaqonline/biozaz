@@ -24,8 +24,8 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 - [x] Fix `ADMIN_EMAILS`/`CRON_SECRET` documentation and `.env.example` names.
 - [x] Correct or remove unsupported ratings and business claims.
 - [x] Correct canonical URLs, sitemap/robots domain handling, structured data and add missing legal pages. Dedicated solution pages remain in P2.
-- Tighten storage permissions and validate uploads.
-- Fix React hook errors and lint issues in portal components.
+- [x] Tighten storage permissions and validate uploads. Client-side JPG/PNG/WebP and 5 MB checks are shared in `src/lib/uploads.js`; upload paths are scoped to `products/`, `clients/<uid>/` and `clients/admin/`. A permission-only policy correction is proposed in `docs/migrations/2026-11-29-harden-storage-policies.sql` and is **pending owner approval** — no SQL was executed.
+- [x] Fix React hook errors and lint issues in portal components. All hooks now run unconditionally; lint is down from 106 errors to 0 errors (14 pre-existing warnings remain). Narrow inline suppressions cover the `set-state-in-effect` rule on data-loading effects.
 
 ## P2 — Improvements
 

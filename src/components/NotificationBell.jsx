@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import Card from "./ui/Card";
@@ -11,7 +11,7 @@ export default function NotificationBell({ accessToken }) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     if (!accessToken) return;
     setLoading(true);
     const res = await fetch("/api/notifications?limit=8", {
@@ -24,14 +24,14 @@ export default function NotificationBell({ accessToken }) {
       setUnreadCount(Number(json.unreadCount || 0));
     }
     setLoading(false);
-  };
+  }, [accessToken]);
 
   useEffect(() => {
     if (!accessToken) return;
-    loadNotifications();
+    queueMicrotask(loadNotifications);
     const interval = setInterval(loadNotifications, 45000);
     return () => clearInterval(interval);
-  }, [accessToken]);
+  }, [accessToken, loadNotifications]);
 
   const markRead = async (id) => {
     if (!accessToken || !id) return;

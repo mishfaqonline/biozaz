@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import AdminSidebar from "./AdminSidebar";
 import Card from "../../../components/ui/Card";
 import Button from "../../../components/ui/Button";
@@ -38,10 +38,6 @@ export default function AdminSupportPanel({
   const totalPages = Math.max(1, Math.ceil(filteredTickets.length / perPage));
   const pagedTickets = filteredTickets.slice((page - 1) * perPage, page * perPage);
 
-  useEffect(() => {
-    setPage(1);
-  }, [query, statusFilter]);
-
   return (
     <OverlayPanel
       title="Support Tickets"
@@ -57,12 +53,18 @@ export default function AdminSupportPanel({
             className={inputClass}
             placeholder="Search tickets"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
           />
           <select
             className={inputClass}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
           >
             <option value="all">All statuses</option>
             <option value="open">Open</option>

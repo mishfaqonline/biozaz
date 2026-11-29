@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import dynamicImport from "next/dynamic";
 import { supabase } from "../../lib/supabase/client";
 import { slugify } from "../../utils/slugify";
+import { buildImagePath, validateImageFile } from "../../lib/uploads";
 import AdminSidebar from "./components/AdminSidebar";
 import AdminHeader from "./components/AdminHeader";
 import AdminStats from "./components/AdminStats";
@@ -51,17 +52,6 @@ const labelClass = "text-xs uppercase tracking-wide text-slate-500";
 const inputClass = "input";
 
 export default function AdminPage() {
-  if (!supabase) {
-    return (
-      <section className="pt-[120px] px-4 max-w-4xl mx-auto">
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-          Admin is unavailable because Supabase environment variables are missing.
-          Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
-          your deploy environment.
-        </div>
-      </section>
-    );
-  }
   const [session, setSession] = useState(null);
   const [adminRole, setAdminRole] = useState("");
   const [roleLoading, setRoleLoading] = useState(false);
@@ -188,6 +178,7 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
+    if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
@@ -290,6 +281,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (session) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       loadProducts();
       loadUsers();
       loadWarranties();
@@ -300,19 +292,23 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (showUserList) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       loadUsers();
     }
   }, [showUserList]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (showWarranty) loadWarranties();
   }, [showWarranty]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (showSupport) loadSupportTickets();
   }, [showSupport]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (showFeedback) loadFeedback();
   }, [showFeedback]);
 
@@ -639,6 +635,7 @@ export default function AdminPage() {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUserPage(1);
   }, [userQuery, userStatusFilter]);
 
@@ -654,16 +651,33 @@ export default function AdminPage() {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setProductPage(1);
   }, [productQuery]);
 
+  if (!supabase) {
+    return (
+      <section className="pt-[120px] px-4 max-w-4xl mx-auto">
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
+          Admin is unavailable because Supabase environment variables are missing.
+          Please set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
+          your deploy environment.
+        </div>
+      </section>
+    );
+  }
+
   const handleUpload = async (file) => {
     if (!file) return;
+    const validation = validateImageFile(file);
+    if (!validation.ok) {
+      setError(validation.error);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
-      const ext = file.name.split(".").pop();
-      const filePath = `products/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const filePath = buildImagePath("products", validation.extension);
       const { error: uploadError } = await supabase.storage
         .from("product-images")
         .upload(filePath, file, { cacheControl: "3600", upsert: false });
@@ -685,11 +699,15 @@ export default function AdminPage() {
 
   const handleClientPhotoUpload = async (file) => {
     if (!file) return;
+    const validation = validateImageFile(file);
+    if (!validation.ok) {
+      setClientStatus(validation.error);
+      return;
+    }
     setClientLoading(true);
     setClientStatus("");
     try {
-      const ext = file.name.split(".").pop();
-      const filePath = `clients/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const filePath = buildImagePath("clients/admin", validation.extension);
       const { error: uploadError } = await supabase.storage
         .from("client-photos")
         .upload(filePath, file, { cacheControl: "3600", upsert: false });

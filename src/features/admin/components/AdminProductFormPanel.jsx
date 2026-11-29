@@ -110,7 +110,7 @@ export default function AdminProductFormPanel({
                   <label className={labelClass}>Upload Product Image</label>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => handleUpload(e.target.files?.[0])}
                     className={inputClass}
                   />

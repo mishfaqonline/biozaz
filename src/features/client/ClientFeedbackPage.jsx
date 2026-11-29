@@ -10,18 +10,6 @@ import Skeleton from "../../components/ui/Skeleton";
 import { useRequireAuth } from "../../lib/useAuth";
 
 export default function ClientFeedbackPage() {
-  if (!supabase) {
-    return (
-      <PageShell>
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
-            Feedback is unavailable because Supabase environment variables are missing.
-          </div>
-        </div>
-      </PageShell>
-    );
-  }
-
   const session = useRequireAuth("/login");
   const [rating, setRating] = useState(5);
   const [message, setMessage] = useState("");
@@ -43,6 +31,7 @@ export default function ClientFeedbackPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (session) loadFeedback();
   }, [session]);
 
@@ -70,6 +59,18 @@ export default function ClientFeedbackPage() {
     }
     setLoading(false);
   };
+
+  if (!supabase) {
+    return (
+      <PageShell>
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-lg">
+            Feedback is unavailable because Supabase environment variables are missing.
+          </div>
+        </div>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>
