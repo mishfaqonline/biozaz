@@ -1,7 +1,7 @@
 # Biozaz.com — Production Security Audit
 
 **Audit date:** 2026-11-29
-**Repository state:** HEAD `8fa2af6`; working tree contains the owner-approved C-1 fix, hardening, UI/UX refinements, and automated smoke tests. Commit/push/deploy was authorized after verification.
+**Repository state:** Deployment commit `5de00dd` on `main` contains the owner-approved C-1 fix, hardening, UI/UX refinements, and automated smoke tests. Production smoke checks passed after Vercel deployment.
 **Stack:** Next.js 16.4.6 (App Router), React 18.3.1, `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.119.2, Vercel, Supabase/PostgreSQL
 **Mode:** Began read-only. The owner approved C-1, temporary test users, then all code fixes and production deployment. No database policy or real customer data was changed. Temporary non-admin and one temporary admin Auth users were created with approval, exercised, and deleted (final cleanup HTTP 200/204). Response bodies from data-returning admin APIs were discarded, not read.
 
@@ -26,7 +26,7 @@ Remaining items are operational or low-risk: M-2 platform-dependent rate-limit i
 ### C-1 — Session cookies were never set on login; logout cleared nothing
 
 **Severity:** CRITICAL
-**Status:** FIXED after owner approval; verified locally; deployment authorized after final checks
+**Status:** FIXED after owner approval; verified locally and deployed in `5de00dd`
 
 #### Affected files and original lines
 
@@ -117,7 +117,7 @@ Regression assertions still recommended for automation:
 ### H-1 — Wildcard Supabase origins in CSP and image configuration
 
 **Severity:** HIGH
-**Status:** FIXED in working tree after owner approval
+**Status:** FIXED and deployed in `5de00dd` after owner approval
 
 #### Original affected files and lines
 
@@ -147,7 +147,7 @@ Local production smoke check `production_headers` passed: nonce present, no `*.s
 ### H-2 — Raw database/error messages returned to API clients
 
 **Severity:** HIGH / MEDIUM (defense in depth)
-**Status:** FIXED in working tree after owner approval
+**Status:** FIXED and deployed in `5de00dd` after owner approval
 
 #### Originally affected handlers
 
@@ -174,7 +174,7 @@ Repository grep confirms no API route returns `{ error: ...message }` from Supab
 ### M-1 — No explicit CSRF origin validation on state-changing route handlers
 
 **Severity:** MEDIUM
-**Status:** FIXED in working tree after owner approval
+**Status:** FIXED and deployed in `5de00dd` after owner approval
 
 #### Original evidence
 
@@ -244,7 +244,7 @@ Owner or provider-admin should confirm env var names/scopes, enable alerts on 4x
 ### M-4 — Public feedback endpoint exposes client identities
 
 **Severity:** LOW / MEDIUM (privacy)
-**Status:** FIXED in working tree after owner approval
+**Status:** FIXED and deployed in `5de00dd` after owner approval
 
 #### Original evidence
 
@@ -318,7 +318,7 @@ Local smoke check `public_feedback_anonymous` passed: every returned row omits `
 - **L-1** — 7 moderate dev-only transitive advisories; production dependencies have 0 vulnerabilities.
 - **L-2** — 14 pre-existing lint warnings, 0 errors.
 
-C-1 and all approved code fixes are in the working tree, verified locally, and authorized for commit/push/deploy.
+C-1 and all approved code fixes were verified locally, committed as `5de00dd`, pushed to `main`, deployed by Vercel, and re-verified with production smoke checks.
 
 ---
 
@@ -359,7 +359,7 @@ C-1 and all approved code fixes are in the working tree, verified locally, and a
 | Responsive/UI checks | 15/15 PASS at 375px, 768px, 1440px for home, products, login, contact, and reset; no horizontal overflow, no broken images |
 | Animation/accessibility | Page entrance animation present on PageShell/admin; `prefers-reduced-motion: reduce` disables it |
 | Google Search Console HTTPS warning | Live HTTP→HTTPS 308, HTTPS non-www→www 307, canonical/sitemap HTTPS; warning is GSC property/indexing, not code |
-| Production deployment | Vercel status success for `8fa2af6`; final hardened build authorized for deploy after verification |
+| Production deployment | Commit `5de00dd` deployed by Vercel; deployment detected by updated CSP and confirmed with 13/13 production smoke checks |
 
 ---
 
