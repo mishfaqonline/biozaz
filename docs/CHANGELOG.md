@@ -2,6 +2,15 @@
 
 All notable changes to Biozaz are documented here. No credentials or secret values are recorded.
 
+## 2026-11-29 — Skincare removal and P2 solution/catalogue work
+
+- Removed the Skincare category, its `/skincare` route, both static skincare products, their images, CSV seed rows, navigation/footer links, metadata keywords, PDF wording and all marketing references. `/skincare` and both old product slugs now return 404; the sitemap has no skincare URLs. The live Supabase catalogue was checked read-only and contains 3 Ultrasound and 2 Healthcare IT rows, so no database change was required.
+- Added URL-shareable catalogue filtering: `/products?category=…&search=…` is parsed server-side, mirrored into the client grid, and reflected in ItemList structured data. Filters expose `aria-pressed`, the search field has a label, and a live result count is shown. Shared logic lives in `src/lib/productSearch.js`.
+- Added `/solutions` plus five fact-based guides: PACS, DICOM viewer, HIS integration, imaging infrastructure and support planning. Content avoids certifications, uptime promises, clinical-outcome claims and unverified partnerships. Pages include metadata, breadcrumb/FAQ JSON-LD and internal links, and are included in the sitemap.
+- Added a Solutions entry to the main navigation and footer, and a solution-guide link on the Healthcare IT category page.
+- Verified: `npm run lint` remains at 0 errors/14 pre-existing warnings; `npm run build` passes; smoke checks confirm all new routes return 200, removed skincare routes return 404, and the sitemap/homepage contain no skincare references.
+- No database changes were made and nothing was deployed.
+
 ## 2026-11-29 — P1: Upload validation and portal hook fixes
 
 - Added `src/lib/uploads.js` with shared JPG/PNG/WebP and 5 MB validation and safe, MIME-derived object paths. Admin product uploads use `products/...`, admin client photos use `clients/admin/...`, and client profile photos use `clients/<user id>/...`. File inputs now advertise the supported types.

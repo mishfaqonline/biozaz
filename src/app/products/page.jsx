@@ -8,13 +8,14 @@ import {
   PUBLIC_PRODUCT_COLUMNS,
   withPublicProductFieldsList
 } from "../../lib/productFields";
+import { filterProducts, getProductCategories, normalizeFilterInput } from "../../lib/productSearch";
 import JsonLd from "../../components/JsonLd";
 import Breadcrumbs from "../../components/Breadcrumbs";
 
 export const metadata = buildMetadata({
   title: "Medical Equipment Products, Ultrasound and Healthcare IT",
   description:
-    "Explore Biozaz medical equipment products including ultrasound systems, healthcare IT, PACS, DICOM viewers, skincare devices, and diagnostic technologies.",
+    "Explore Biozaz medical equipment products including ultrasound systems, healthcare IT, PACS, DICOM viewers, and diagnostic technologies.",
   path: "/products"
 });
 
@@ -50,7 +51,10 @@ const productsItemList = (products) => ({
   }))
 });
 
-export default async function Page() {
+export default async function Page({ searchParams }) {
+  const params = await searchParams;
+  const requestedCategory = normalizeFilterInput(params?.category);
+  const search = normalizeFilterInput(params?.search);
   const supabase = createSupabaseServerClient();
   const products = supabase
     ? (await supabase
@@ -63,6 +67,10 @@ export default async function Page() {
     products.length > 0
       ? withPublicProductFieldsList(products.map(fromDbProduct))
       : withPublicProductFieldsList(allProducts);
+  const category = getProductCategories(normalized).includes(requestedCategory)
+    ? requestedCategory
+    : "All";
+  const visibleProducts = filterProducts(normalized, { category, search });
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products" }
@@ -80,12 +88,16 @@ export default async function Page() {
         </h1>
         <p className="text-slate-700 mt-5 max-w-3xl leading-relaxed">
           Compare ultrasound systems, healthcare IT platforms, PACS and DICOM viewer solutions,
-          skincare devices, and diagnostic technologies selected for practical clinical deployment,
-          serviceability, and long-term value.
+          and diagnostic technologies selected for practical clinical deployment, serviceability,
+          and long-term value.
         </p>
       </section>
-      <ProductsSection products={normalized} />
-      <JsonLd data={productsItemList(normalized)} />
+      <ProductsSection
+        products={normalized}
+        initialCategory={category}
+        initialSearch={search}
+      />
+      <JsonLd data={productsItemList(visibleProducts)} />
       <JsonLd data={breadcrumbJsonLd(breadcrumbs)} />
     </main>
   );

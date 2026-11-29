@@ -21,7 +21,7 @@
 
 ## 2. Architecture
 
-- Public App Router pages: `/`, `/about`, `/products`, `/products/[slug]`, `/ultrasound`, `/healthcare-it`, `/skincare`, `/diagnostic-equipment`, `/blog`, `/blog/[slug]`, `/contact`, `/login`.
+- Public App Router pages (as of the audit date): `/`, `/about`, `/products`, `/products/[slug]`, `/ultrasound`, `/healthcare-it`, `/skincare`, `/diagnostic-equipment`, `/blog`, `/blog/[slug]`, `/contact`, `/login`. The skincare route and category were removed on 2026-11-29.
 - Category content is driven by `src/content/categories.js`; blog articles by `src/content/blog.js`.
 - Products are read from Supabase with a static fallback in `src/assets/products.js` (6 static products; 5 database products observed).
 - Admin and client portals live under `/admin` and `/client/*`.

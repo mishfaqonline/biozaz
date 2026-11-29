@@ -29,11 +29,15 @@ Approved by the project owner on 2026-11-28. Work is performed on branch `biozaz
 
 ## P2 — Improvements
 
-- Design system: tokens, shared components, accessible navigation, responsive layout.
-- Homepage and company content transformation.
-- Product catalogue filtering/search and professional product pages.
-- Healthcare IT solution pages (PACS, DICOM, HIS, infrastructure, imaging workflows, networking, support).
-- Performance and SEO optimization, documentation and final testing.
+- Design system: tokens, shared components, accessible navigation, responsive layout. **Partially addressed**: product filters now expose pressed state and live result counts; full token/component system remains open.
+- Homepage and company content transformation. **Partially addressed**: removed the discontinued skincare category and updated the affected copy; broader rewrite remains open.
+- [x] Product catalogue filtering/search: shared `src/lib/productSearch.js`, URL-synced category/search state on `/products`, accessible filters and result count, and matching structured data. Product detail page layout was not redesigned.
+- [x] Healthcare IT solution pages: `/solutions` index and fact-based guides for PACS, DICOM viewers, HIS integration, imaging infrastructure and support planning, linked from navigation, footer, the healthcare IT page and the sitemap.
+- Performance and SEO optimization, documentation and final testing. **In progress**: new routes are in the sitemap with metadata and FAQ/breadcrumb JSON-LD; final performance pass remains open.
+
+### Content decision — 2026-11-29
+
+- The Skincare category and its two static products were removed from the site, source data, CSV seeds, assets, navigation, metadata and sitemap. The live Supabase catalogue was checked and contains no skincare rows, so no database change was needed. The historical Stage 1 audit retains its original dated observation with a removal note.
 
 ## Database policy
 

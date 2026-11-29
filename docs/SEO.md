@@ -29,5 +29,5 @@ Robots disallows `/admin`, `/client`, `/login` and `/api/`; private portal layou
 
 - Add a dedicated social sharing image instead of using the logo as the default Open Graph image.
 - Add optional GA4 and Search Console verification hooks when measurement IDs are supplied.
-- Improve product catalogue search/filter URLs and internal linking during the P2 catalogue work.
-- Add dedicated healthcare IT solution pages and services/case studies only when verified content is available.
+- Product catalogue category/search parameters are now shareable (`/products?category=…&search=…`) and ItemList JSON-LD reflects the filtered set. Canonical remains `/products` to avoid parameter-based duplicate indexing.
+- Dedicated, fact-based Healthcare IT solution guides now exist under `/solutions` and are included in the sitemap. Services/case-studies pages should only be added when verified content is available.

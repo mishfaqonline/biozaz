@@ -33,7 +33,6 @@ export default function DemoPage() {
               <li>Ultrasound systems and probe selection</li>
               <li>PACS and DICOM viewer workflows</li>
               <li>Diagnostic equipment configuration</li>
-              <li>Skincare treatment devices</li>
             </ul>
             <Link href="/healthcare-it" className="text-sky-700 font-semibold underline mt-4 inline-block">
               Explore healthcare IT

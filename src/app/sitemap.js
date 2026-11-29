@@ -2,6 +2,7 @@ import { getProductSlug } from "../utils/slug";
 import { createSupabaseServerClient } from "../lib/supabase/server";
 import { categoryList } from "../content/categories";
 import { blogPosts } from "../content/blog";
+import { solutionList } from "../content/solutions";
 import { allProducts } from "../assets/products";
 import { siteUrl } from "../lib/site";
 
@@ -25,6 +26,8 @@ export default async function sitemap() {
     "/privacy",
     "/terms",
     "/blog",
+    "/solutions",
+    ...solutionList.map((solution) => solution.path),
     ...categoryList.map((category) => category.path),
     ...blogPosts.map((post) => `/blog/${post.slug}`)
   ].map((route) => ({

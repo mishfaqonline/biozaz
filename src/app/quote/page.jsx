@@ -7,7 +7,7 @@ import JsonLd from "../../components/JsonLd";
 export const metadata = buildMetadata({
   title: "Request a Medical Equipment Quotation",
   description:
-    "Request a quotation for ultrasound systems, diagnostic equipment, skincare devices or healthcare IT solutions from Biozaz.",
+    "Request a quotation for ultrasound systems, diagnostic equipment or healthcare IT solutions from Biozaz.",
   path: "/quote"
 });
 

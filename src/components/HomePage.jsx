@@ -5,18 +5,12 @@ import Slider from "./Slider";
 import ProductsSection from "./ProductsSection";
 import ContactPage from "./ContactPage";
 import { allimages } from "../assets/img";
-import { Users, Award, Sparkles, Monitor, Server, BrainCircuit, Waves } from "lucide-react";
+import { Users, Award, Monitor, Server, BrainCircuit, Waves } from "lucide-react";
 import SectionHeader from "./ui/SectionHeader";
 import Link from "next/link";
 
 const HomePage = () => {
   const services = [
-    {
-      title: "Skincare",
-      desc: "Advanced aesthetic and dermatology devices for skin rejuvenation, laser hair removal, and overall skin health.",
-      href: "/skincare",
-      icon: <Sparkles className="w-12 h-12 text-sky-600 mx-auto mb-4" />
-    },
     {
       title: "Ultrasound",
       desc: "Sharper, faster, clearer — Portable Ultrasound that sets new standards.",
@@ -51,14 +45,14 @@ const HomePage = () => {
             Advanced Medical Equipment & Healthcare Technology Solutions
           </h1>
           <h2 className="text-lg md:text-xl text-slate-700 font-semibold text-center md:text-left">
-            Ultrasound, healthcare IT, skincare, and diagnostic technology for clinical teams.
+            Ultrasound, healthcare IT, and diagnostic technology for clinical teams.
           </h2>
           <p className="text-slate-600 text-base md:text-lg leading-relaxed">
-            Biozaz supplies advanced medical equipment and healthcare technology for hospitals,
-            diagnostic centers, clinics, and aesthetic practices. Our portfolio covers ultrasound
-            systems, healthcare IT platforms, PACS and DICOM viewer workflows, skincare devices,
-            and diagnostic visualization solutions. We help clinical teams select reliable systems,
-            integrate imaging workflows, and keep equipment useful through practical service support.
+            Biozaz supplies medical equipment and healthcare technology for hospitals,
+            diagnostic centers, and clinics. Our portfolio covers ultrasound systems, healthcare IT
+            platforms, PACS and DICOM viewer workflows, and diagnostic visualization solutions. We
+            help clinical teams select suitable systems, integrate imaging workflows, and keep
+            equipment useful through practical service support.
           </p>
           <div className="flex flex-wrap gap-3 justify-center md:justify-start">
             <Link href="/products" className="btn-primary px-5 py-3">
@@ -78,10 +72,10 @@ const HomePage = () => {
       <div id="services" className="py-20">
         <SectionHeader
           title="Our Services"
-          subtitle="Focused solutions for imaging, skincare, and digital healthcare workflows."
+          subtitle="Focused solutions for imaging, diagnostics, and digital healthcare workflows."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {services.map((service, i) => (
             <Link
               key={i}
@@ -134,7 +128,7 @@ const HomePage = () => {
             Our History
           </h3>
           <p className="text-slate-600 leading-relaxed">
-            BIOZAZ (Pvt) Ltd is a Pakistan-based company headquartered in Karachi, working with medical devices and IT solutions for healthcare providers. Our catalogue includes portable ultrasound systems, diagnostic imaging devices, skincare equipment and related technologies. Our IT services cover PACS, web applications and hospital management systems.
+            BIOZAZ (Pvt) Ltd is a Pakistan-based company headquartered in Karachi, working with medical devices and IT solutions for healthcare providers. Our catalogue includes portable ultrasound systems, diagnostic imaging devices and related technologies. Our IT services cover PACS, web applications and hospital management systems.
           </p>
         </div>
 

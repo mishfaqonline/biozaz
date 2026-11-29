@@ -59,8 +59,7 @@ const truncateDescription = (value, max = 155) => {
 const getCategoryPath = (category) => {
   const map = {
     Ultrasound: "/ultrasound",
-    "Healthcare IT": "/healthcare-it",
-    Skincare: "/skincare"
+    "Healthcare IT": "/healthcare-it"
   };
   return map[category] || "/products";
 };
@@ -77,11 +76,6 @@ const getBenefits = (product) => {
       "Reduces manual image handling and supports more efficient reporting workflows.",
       "Strengthens archiving, sharing, and continuity planning for imaging departments."
     ],
-    Skincare: [
-      "Expands professional treatment capability for aesthetic and dermatology clinics.",
-      "Improves operator workflow with treatment-focused device controls.",
-      "Supports consistent patient experiences across recurring skincare services."
-    ]
   };
   return categoryBenefits[product.category] || [
     "Supports reliable clinical operations.",
@@ -102,11 +96,6 @@ const getClinicalApplications = (product) => {
       "Multi-modality image archiving and secure sharing",
       "Tele-radiology, clinical collaboration, and diagnostic workflow management"
     ],
-    Skincare: [
-      "Professional aesthetic treatment programs",
-      "Skin rejuvenation, cleansing, hydration, and hair reduction workflows",
-      "Dermatology and beauty clinic service expansion"
-    ]
   };
   return categoryApplications[product.category] || [
     "Hospital and clinic diagnostic workflows",

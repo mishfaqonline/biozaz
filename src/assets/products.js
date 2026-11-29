@@ -1,9 +1,6 @@
 import canonAplioGo from "./img/ultrasound/canon_aplio_go.jpg";
 import toshibaAplio500 from "./img/ultrasound/toshiba_aplio_500.jpg";
 import xario from "./img/ultrasound/xario.jpg";
-import hydrafacial1 from "./img/skincare/hydrafacial1.jpg";
-import hydrafacial2 from "./img/skincare/hydrafacial2.jpg";
-import shripl from "./img/skincare/shripl.jpg";
 import pacsImg2 from "./img/it/pacs2.png";
 import pacsImg1 from "./img/it/pacs1.png";
 import vitreaImg1 from "./img/it/vitrea1.png";
@@ -146,104 +143,6 @@ export const allProducts = [
     },
     fullDetails:
       "Xario 200 combines high performance with compact portability. Designed for multi-specialty imaging, it offers superior B-mode resolution, fast optimization, and a lightweight chassis for flexible deployment in clinics and hospitals."
-  },
-
-  // -----------------------
-  // SKINCARE PRODUCTS
-  // -----------------------
-  {
-    id: 10,
-    category: "Skincare",
-    name: "Professional Hydrafacial Machine",
-    slug: "professional-hydrafacial-machine",
-    metaTitle: "Professional Hydrafacial Machine | Biozaz",
-    metaDescription:
-      "3-in-1 hydrafacial machine for deep cleansing, exfoliation, and hydration with LED therapy—ideal for salons and clinics.",
-    keywords: [
-      "hydrafacial machine",
-      "hydro-dermabrasion",
-      "skin rejuvenation",
-      "LED therapy",
-      "professional skincare device"
-    ],
-    images: [hydrafacial1, hydrafacial2],
-    imageAlts: [
-      "Professional hydrafacial machine front view",
-      "Hydrafacial device with touchscreen and treatment handles"
-    ],
-    shortSpecs: [
-      "3-in-1 Hydro-Dermabrasion",
-      "Deep Cleansing & Exfoliation",
-      "Hydration Infusion",
-      "All Skin Types"
-    ],
-    features: [
-      "Hydro-dermabrasion technology for deep pore cleansing",
-      "Vacuum suction removes blackheads & impurities",
-      "LED light therapy for skin rejuvenation",
-      "Serum infusion & oxygen hydration system",
-      "User-friendly touchscreen interface",
-      "Quiet, high-efficiency motor"
-    ],
-    specs: {
-      power: "350W High-Performance Motor",
-      suctionPower: "0–90 kPa Adjustable",
-      functions: "Cleansing, Exfoliation, Hydration, Rejuvenation",
-      screen: "7-inch full touch display",
-      waterTank: "Dual 2L tanks (Clean + Waste)",
-      voltage: "110V / 220V, 50-60Hz",
-      weight: "18 kg",
-      warranty: "1 Year Service Warranty"
-    },
-    fullDetails:
-      "This Hydrafacial system provides deep cleansing, exfoliation, and hydration for all skin types. Ideal for salons and dermatology clinics, it combines multi-step skincare technology with LED therapy and infusion systems to achieve radiant skin."
-  },
-  {
-    id: 11,
-    category: "Skincare",
-    name: "SHR IPL OPT Hair Removal with Pico Laser",
-    slug: "shr-ipl-opt-hair-removal-pico-laser",
-    metaTitle: "SHR IPL OPT Hair Removal with Pico Laser | Biozaz",
-    metaDescription:
-      "Multi-mode SHR/IPL/OPT hair removal with Pico laser for pigmentation treatment, fast shots, and cooling comfort.",
-    keywords: [
-      "SHR hair removal",
-      "IPL hair removal machine",
-      "OPT cooling technology",
-      "pico laser",
-      "beauty clinic equipment"
-    ],
-    images: [shripl, shripl],
-    imageAlts: [
-      "SHR IPL OPT hair removal machine with pico laser",
-      "Professional hair removal system with cooling handle"
-    ],
-    shortSpecs: [
-      "SHR Super Hair Removal",
-      "OPT Cooling Technology",
-      "Pico Laser Pigmentation Treatment",
-      "Pain-Free & Safe"
-    ],
-    features: [
-      "SHR + IPL + OPT multi-mode hair removal",
-      "Pico laser for pigmentation, freckles, dark spots",
-      "Auto-ice cooling handle minimizes discomfort",
-      "Fast shooting (10 shots/sec) for efficiency",
-      "Works on full body: face, arms, legs, underarm",
-      "Safe for sensitive skin"
-    ],
-    specs: {
-      power: "2000W OPT",
-      wavelength: "430–1200nm (SHR/IPL), Pico 1064nm & 532nm",
-      spotSize: "15×50 mm large area",
-      cooling: "Sapphire + Water + Semiconductor",
-      laserFrequency: "1–10 Hz adjustable",
-      energy: "1–50 J/cm²",
-      voltage: "110V/220V",
-      warranty: "1 Year Manufacturer Warranty"
-    },
-    fullDetails:
-      "This SHR IPL OPT Hair Removal machine combines SHR, IPL, and Pico laser technologies for painless, effective hair removal and skin rejuvenation. Ideal for beauty clinics and professional dermatology treatments."
   },
 
   // -----------------------

@@ -78,7 +78,7 @@ const ProductPdfButton = ({ product }) => {
       doc.setFontSize(14.5);
       doc.text("BIOZAZ Product Sheet", marginX, 16);
       doc.setFontSize(9);
-      doc.text("Medical Imaging | PACS | Ultrasound | Skincare", marginX, 22);
+      doc.text("Medical Imaging | PACS | Ultrasound | Healthcare IT", marginX, 22);
     };
 
     const drawFooter = () => {

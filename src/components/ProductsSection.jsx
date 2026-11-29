@@ -1,46 +1,71 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { allProducts } from "../assets/products";
 import { getProductSlug } from "../utils/slug";
 import { normalizeImageSrc } from "../utils/image";
+import { filterProducts, getProductCategories } from "../lib/productSearch";
 import ClientPrice from "./ClientPrice";
 import SectionHeader from "./ui/SectionHeader";
 import Badge from "./ui/Badge";
 
-const ProductsSection = ({ products = allProducts }) => {
-  const [filter, setFilter] = useState("All");
-  const [search, setSearch] = useState(() => {
-    if (typeof window === "undefined") return "";
-    return new URLSearchParams(window.location.search).get("search") || "";
-  });
-  const categories = useMemo(
-    () => ["All", ...Array.from(new Set(products.map((product) => product.category).filter(Boolean)))],
-    [products]
+const ProductsSection = ({
+  products = allProducts,
+  initialCategory = "All",
+  initialSearch = ""
+}) => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const urlTimer = useRef(null);
+  const [filter, setFilter] = useState(initialCategory);
+  const [search, setSearch] = useState(initialSearch);
+  const categories = useMemo(() => getProductCategories(products), [products]);
+
+  const filteredProducts = useMemo(
+    () => filterProducts(products, { category: filter, search }),
+    [products, filter, search]
   );
 
-  const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      const matchesFilter = filter === "All" || product.category === filter;
-      const matchesSearch = product.name.toLowerCase().includes(search.toLowerCase());
-      return matchesFilter && matchesSearch;
-    });
-  }, [filter, search, products]);
+  useEffect(() => () => clearTimeout(urlTimer.current), []);
+
+  const syncUrl = (nextCategory, nextSearch) => {
+    clearTimeout(urlTimer.current);
+    urlTimer.current = setTimeout(() => {
+      const params = new URLSearchParams();
+      if (nextCategory && nextCategory !== "All") params.set("category", nextCategory);
+      if (nextSearch.trim()) params.set("search", nextSearch.trim());
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    }, 250);
+  };
+
+  const changeCategory = (category) => {
+    setFilter(category);
+    syncUrl(category, search);
+  };
+
+  const changeSearch = (value) => {
+    setSearch(value);
+    syncUrl(filter, value);
+  };
 
   return (
     <div id="products" className="max-w-6xl mx-auto py-20 px-4">
       <SectionHeader
         title="Our Products"
-        subtitle="Explore imaging, skincare and healthcare IT solutions."
+        subtitle="Explore imaging, diagnostic and healthcare IT solutions."
       />
 
-      <div className="flex flex-wrap gap-3 mb-8 items-center">
+      <div className="flex flex-wrap gap-3 mb-8 items-center" role="group" aria-label="Filter products by category">
         {categories.map((cat) => (
           <button
             key={cat}
-            onClick={() => setFilter(cat)}
+            type="button"
+            aria-pressed={filter === cat}
+            onClick={() => changeCategory(cat)}
             className={`px-4 py-2 rounded-full border transition text-sm font-semibold ${
               filter === cat
                 ? "bg-sky-600 text-white border-sky-600"
@@ -57,15 +82,22 @@ const ProductsSection = ({ products = allProducts }) => {
             aria-label="Search Biozaz products"
             placeholder="Search products..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => changeSearch(e.target.value)}
             className="input w-full md:w-64"
           />
         </div>
       </div>
 
+      <p className="mb-6 text-sm text-slate-600" aria-live="polite">
+        Showing {filteredProducts.length} of {products.length} products
+        {filter !== "All" ? ` in ${filter}` : ""}
+      </p>
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {filteredProducts.length === 0 ? (
-          <p className="col-span-full text-center text-slate-600">No products found.</p>
+          <p className="col-span-full text-center text-slate-600">
+            No products match this search. Try another term or category.
+          </p>
         ) : (
           filteredProducts.map((product, index) => {
             const slug = getProductSlug(product);

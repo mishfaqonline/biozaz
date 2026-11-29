@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { name: "Products", href: "/products" },
   { name: "Ultrasound", href: "/ultrasound" },
   { name: "Healthcare IT", href: "/healthcare-it" },
+  { name: "Solutions", href: "/solutions" },
   { name: "Blog", href: "/blog" },
   { name: "About", href: "/about" },
   { name: "Contact", href: "/contact" }

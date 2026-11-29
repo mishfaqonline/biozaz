@@ -26,9 +26,8 @@ export default function BlogPage() {
           Medical Equipment and Healthcare Technology Guides
         </h1>
         <p className="text-slate-700 mt-5 max-w-3xl leading-relaxed">
-          Practical articles for hospitals, clinics, imaging centers, and aesthetic practices
-          evaluating medical equipment, ultrasound systems, healthcare IT, diagnostic imaging, and
-          maintenance planning.
+          Practical articles for hospitals, clinics, and imaging centers evaluating medical
+          equipment, ultrasound systems, healthcare IT, diagnostic imaging, and maintenance planning.
         </p>
       </section>
 

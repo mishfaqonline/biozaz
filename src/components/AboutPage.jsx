@@ -40,7 +40,7 @@ const AboutPage = () => (
         Our History
       </h2>
       <p className="text-slate-600 leading-relaxed">
-        BIOZAZ (Pvt) Ltd is a Pakistan-based company headquartered in Karachi, working with medical devices and IT solutions for healthcare providers. Our catalogue includes portable ultrasound systems, diagnostic imaging devices, skincare equipment and related technologies. Our IT services cover PACS, web applications and hospital management systems.
+        BIOZAZ (Pvt) Ltd is a Pakistan-based company headquartered in Karachi, working with medical devices and IT solutions for healthcare providers. Our catalogue includes portable ultrasound systems, diagnostic imaging devices and related technologies. Our IT services cover PACS, web applications and hospital management systems.
       </p>
     </div>
   </section>

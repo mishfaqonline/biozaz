@@ -59,6 +59,15 @@ export default function CategoryPage({ category }) {
 
       <section className="mt-12">
         <h2 className="text-3xl font-bold text-slate-900">Related Resources</h2>
+        {category.relatedLinks?.length > 0 && (
+          <div className="flex flex-wrap gap-4 mt-4 text-sm">
+            {category.relatedLinks.map((link) => (
+              <Link key={link.path} href={link.path} className="text-sky-700 font-semibold underline">
+                {link.name}
+              </Link>
+            ))}
+          </div>
+        )}
         <div className="grid md:grid-cols-3 gap-6 mt-6">
           {relatedPosts.slice(0, 3).map((post) => (
             <Link key={post.slug} href={`/blog/${post.slug}`} className="card p-6 hover:shadow-md transition">

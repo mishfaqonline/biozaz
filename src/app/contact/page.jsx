@@ -5,7 +5,7 @@ import { buildMetadata, buildAbsoluteUrl, organization } from "../../lib/site";
 export const metadata = buildMetadata({
   title: "Contact Biozaz for Medical Equipment Quotes",
   description:
-    "Contact Biozaz for ultrasound systems, PACS, DICOM viewer solutions, skincare devices, diagnostic equipment, and healthcare IT support.",
+    "Contact Biozaz for ultrasound systems, PACS, DICOM viewer solutions, diagnostic equipment, and healthcare IT support.",
   path: "/contact"
 });
 

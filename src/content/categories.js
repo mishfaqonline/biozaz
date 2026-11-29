@@ -79,48 +79,8 @@ export const categories = {
         answer:
           "Medical images are critical clinical records. Backup and redundancy planning protects availability, supports continuity, and reduces the risk of data loss."
       }
-    ]
-  },
-  skincare: {
-    name: "Skincare",
-    path: "/skincare",
-    title: "Professional Skincare and Aesthetic Devices | Biozaz",
-    description:
-      "Biozaz supplies professional skincare devices for aesthetic clinics, dermatology practices, and beauty treatment providers.",
-    h1: "Professional Skincare and Aesthetic Devices",
-    productCategory: "Skincare",
-    intro: [
-      "Professional skincare technology supports treatment consistency, patient experience, and clinic productivity. Biozaz supplies skincare and aesthetic devices for clinics that need dependable equipment for cleansing, exfoliation, hydration, rejuvenation, hair reduction, and pigmentation-focused services.",
-      "Selecting aesthetic equipment requires a clear understanding of treatments, patient profiles, operator training, safety controls, consumables, maintenance needs, and expected throughput. A device that looks attractive in a catalog can still be a poor operational fit if it lacks reliable cooling, adjustable parameters, intuitive controls, or service support.",
-      "Biozaz helps skincare and dermatology teams evaluate devices with an emphasis on treatment workflow, safe operation, and practical clinic use. The objective is to support results-driven services while maintaining clear expectations around training, protocols, and ongoing maintenance."
     ],
-    sections: [
-      {
-        title: "Clinic Selection Criteria",
-        body: "Evaluate treatment modes, energy settings, cooling systems, operator interface, accessories, service availability, consumables, and training requirements before purchase."
-      },
-      {
-        title: "Common Applications",
-        body: "Applications include deep cleansing, hydration treatments, hair reduction, pigmentation-focused treatments, skin rejuvenation, exfoliation, and professional aesthetic maintenance programs."
-      }
-    ],
-    faqs: [
-      {
-        question: "Who should operate professional skincare devices?",
-        answer:
-          "Only trained operators should use professional skincare and aesthetic devices, following manufacturer guidance, clinic protocols, and applicable local regulations."
-      },
-      {
-        question: "What should clinics ask before buying aesthetic equipment?",
-        answer:
-          "Clinics should ask about treatment indications, training, safety controls, maintenance, consumables, warranty, and whether the device fits their target services."
-      },
-      {
-        question: "Does Biozaz provide skincare device support?",
-        answer:
-          "Biozaz supports customers with product guidance, service coordination, and practical deployment recommendations for professional skincare equipment."
-      }
-    ]
+    relatedLinks: [{ name: "Solution guides", path: "/solutions" }]
   },
   "diagnostic-equipment": {
     name: "Diagnostic Equipment",

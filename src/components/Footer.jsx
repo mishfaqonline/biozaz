@@ -33,7 +33,7 @@ const Footer = () => {
             <Link href="/products" className="text-slate-400 hover:text-sky-200">Products</Link>
             <Link href="/ultrasound" className="text-slate-400 hover:text-sky-200">Ultrasound</Link>
             <Link href="/healthcare-it" className="text-slate-400 hover:text-sky-200">Healthcare IT</Link>
-            <Link href="/skincare" className="text-slate-400 hover:text-sky-200">Skincare</Link>
+            <Link href="/solutions" className="text-slate-400 hover:text-sky-200">Solution Guides</Link>
             <Link href="/diagnostic-equipment" className="text-slate-400 hover:text-sky-200">Diagnostic Equipment</Link>
             <Link href="/blog" className="text-slate-400 hover:text-sky-200">Blog</Link>
           </div>

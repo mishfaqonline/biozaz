@@ -27,7 +27,7 @@ export const metadata = {
   ...buildMetadata({
     title: "Biozaz | Medical Equipment, Ultrasound Systems & Healthcare Technology",
     description:
-      "Biozaz supplies advanced medical equipment including ultrasound systems, healthcare IT solutions, skincare devices, and diagnostic technologies for hospitals and clinics.",
+      "Biozaz supplies medical equipment including ultrasound systems, healthcare IT solutions, and diagnostic technologies for hospitals and clinics.",
     path: "/"
   }),
   title: {
@@ -42,7 +42,7 @@ export const metadata = {
     "ultrasound systems",
     "medical imaging",
     "radiology workflow",
-    "skincare equipment"
+    "diagnostic imaging"
   ]
 };
 
