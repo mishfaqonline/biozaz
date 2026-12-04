@@ -75,18 +75,18 @@ const EnquiryFormClient = ({ type = "contact", productId = "", productName = "" 
 
   if (status?.kind === "success") {
     return (
-      <Card className="p-6">
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">
-          <h3 className="font-bold">Enquiry saved</h3>
-          <p className="mt-1 text-sm">
-            Reference <strong>{status.reference}</strong>. Our team reviews new enquiries and will
-            follow up using the contact details you provided.
+      <Card className="p-6 sm:p-8">
+        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-4 text-emerald-900" role="status" aria-live="polite">
+          <h3 className="text-base font-semibold">Enquiry received</h3>
+          <p className="mt-2 text-sm leading-6">
+            Reference <strong>{status.reference}</strong>. Your enquiry has been saved. We’ll follow up using the contact
+            details you provided.
           </p>
-          <p className="mt-2 text-xs">
-            {status.notification === "webhook_delivered"
-              ? "A notification was sent to the configured review channel."
-              : "Email notification is not configured; the enquiry is stored for admin review."}
-          </p>
+          {status.notification === "webhook_failed" ? (
+            <p className="mt-2 text-sm leading-6 text-emerald-800">
+              The enquiry was saved, but the internal review notification could not be confirmed.
+            </p>
+          ) : null}
         </div>
         <Button
           variant="secondary"
@@ -103,21 +103,21 @@ const EnquiryFormClient = ({ type = "contact", productId = "", productName = "" 
   }
 
   return (
-    <Card className="p-6">
-      <h3 className="text-xl font-bold mb-1 text-slate-900">{copy.heading}</h3>
-      <p className="text-sm text-slate-600 mb-4">
+    <Card className="p-6 sm:p-8">
+      <h3 className="text-xl font-semibold text-ink">{copy.heading}</h3>
+      <p className="mt-2 text-sm leading-6 text-muted">
         {ENQUIRY_LABELS[type] || ENQUIRY_LABELS.contact}
-        {productName ? ` · ${productName}` : ""}
+        {productName ? ` for ${productName}` : ""}. Fields marked with * are required.
       </p>
 
       {status?.kind === "error" ? (
-        <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+        <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert" aria-live="assertive">
           <p>{status.message}</p>
           {fallbackUrl ? (
             <a
               href={fallbackUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="mt-2 inline-block font-semibold underline"
             >
               Continue on WhatsApp instead
@@ -126,14 +126,15 @@ const EnquiryFormClient = ({ type = "contact", productId = "", productName = "" 
         </div>
       ) : null}
 
-      <form onSubmit={handleSubmit}>
-        <div className="space-y-3">
+
+
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="sr-only">Full name</span>
+            <span className="label">Full name <span className="text-rose-700">*</span></span>
             <input
               type="text"
               name="name"
-              placeholder="Full Name"
               className="input"
               autoComplete="name"
               minLength={2}
@@ -142,64 +143,63 @@ const EnquiryFormClient = ({ type = "contact", productId = "", productName = "" 
             />
           </label>
           <label className="block">
-            <span className="sr-only">Email address</span>
+            <span className="label">Work email <span className="text-rose-700">*</span></span>
             <input
               type="email"
               name="email"
-              placeholder="Email"
               className="input"
               autoComplete="email"
               maxLength={254}
               required
             />
           </label>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="sr-only">Phone or WhatsApp number</span>
+            <span className="label">Phone / WhatsApp</span>
             <input
               type="tel"
               name="phone"
-              placeholder="Phone / WhatsApp"
               className="input"
               autoComplete="tel"
               maxLength={40}
+              placeholder="+92..."
             />
           </label>
           <label className="block">
-            <span className="sr-only">Organization</span>
+            <span className="label">Hospital / organization</span>
             <input
               type="text"
               name="organization"
-              placeholder="Hospital / Organization (optional)"
               className="input"
               autoComplete="organization"
               maxLength={160}
             />
           </label>
-          <label className="block">
-            <span className="sr-only">{copy.messageLabel}</span>
-            <textarea
-              name="message"
-              placeholder={copy.messageLabel}
-              className="input"
-              rows={4}
-              minLength={10}
-              maxLength={5000}
-              required
-            />
-          </label>
-          <div aria-hidden="true" className="absolute -left-[9999px]">
-            <label>
-              Website
-              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-            </label>
-          </div>
-          <Button type="submit" className="w-full" disabled={submitting}>
-            {submitting ? "Saving enquiry…" : copy.button}
-          </Button>
         </div>
+        <label className="block">
+          <span className="label">{copy.messageLabel} <span className="text-rose-700">*</span></span>
+          <textarea
+            name="message"
+            className="input min-h-32"
+            rows={5}
+            minLength={10}
+            maxLength={5000}
+            required
+          />
+        </label>
+        <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+          <label>
+            Website
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+        <Button type="submit" className="w-full sm:w-auto" disabled={submitting}>
+          {submitting ? "Saving enquiry..." : copy.button}
+        </Button>
       </form>
-      <p className="text-xs text-slate-500 mt-3">
-        Submitting saves your enquiry in our system. We do not claim an email has been sent.
+      <p className="mt-4 text-xs leading-5 text-muted">
+        Your enquiry is saved in our system when you submit this form. We’ll use your contact details to respond.
       </p>
     </Card>
   );

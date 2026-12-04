@@ -2,15 +2,18 @@ import React from "react";
 import Link from "next/link";
 import {
   Activity,
+  ArrowRight,
+  Building2,
   ClipboardCheck,
   Monitor,
-  Server,
   Settings2,
+  Stethoscope,
   Waves,
   Wrench
 } from "lucide-react";
 import Slider from "./Slider";
 import ProductsSection from "./ProductsSection";
+import HomeSupportAndRatings from "./HomeSupportAndRatings";
 import { allimages } from "../assets/img";
 import SectionHeader from "./ui/SectionHeader";
 import Button from "./ui/Button";
@@ -19,157 +22,256 @@ import Card from "./ui/Card";
 const services = [
   {
     title: "Ultrasound Systems",
-    desc: "Portable and department systems for general imaging, cardiology, obstetrics and point-of-care workflows.",
+    desc: "Portable and console ultrasound options for general imaging, cardiology, obstetrics, and point-of-care workflows.",
     href: "/ultrasound",
-    icon: <Waves className="w-10 h-10 text-sky-600 mx-auto mb-4" />
+    icon: Waves
   },
   {
     title: "Healthcare IT",
-    desc: "PACS, DICOM viewers and imaging workflow tools for hospitals and diagnostic centres.",
+    desc: "PACS, DICOM viewing, and imaging workflow software for hospitals, clinics, and diagnostic centres.",
     href: "/healthcare-it",
-    icon: <Server className="w-10 h-10 text-sky-600 mx-auto mb-4" />
+    icon: Monitor
   },
   {
     title: "PACS & DICOM",
-    desc: "Archive, viewing and integration planning for diagnostic imaging environments.",
+    desc: "Planning guidance for archive, viewing, access, and imaging workflow integration.",
     href: "/solutions/pacs",
-    icon: <Monitor className="w-10 h-10 text-sky-600 mx-auto mb-4" />
+    icon: Settings2
   },
   {
     title: "Diagnostic Equipment",
-    desc: "Imaging and visualization technology matched to clinical scope and facility needs.",
+    desc: "Imaging and visualization technology selected around clinical scope, site readiness, and support needs.",
     href: "/diagnostic-equipment",
-    icon: <Activity className="w-10 h-10 text-sky-600 mx-auto mb-4" />
+    icon: Activity
   }
 ];
 
 const approach = [
   {
     title: "Assess",
-    body: "Confirm clinical scope, patient volume, connectivity and facility constraints before comparing options.",
-    icon: <ClipboardCheck className="w-8 h-8 text-teal-600 mx-auto mb-3" />
+    body: "Review clinical scope, patient volume, site constraints, and existing systems before comparing options.",
+    icon: ClipboardCheck
   },
   {
     title: "Configure",
-    body: "Match system capability, accessories and IT integration to the workflow your team actually uses.",
-    icon: <Settings2 className="w-8 h-8 text-teal-600 mx-auto mb-3" />
+    body: "Match equipment, software, connectivity, and accessories to the workflow your team plans to use.",
+    icon: Settings2
   },
   {
     title: "Support",
-    body: "Agree training, warranty terms and service contacts as part of procurement, not after delivery.",
-    icon: <Wrench className="w-8 h-8 text-teal-600 mx-auto mb-3" />
+    body: "Confirm training, warranty terms, and service contacts during procurement planning.",
+    icon: Wrench
   }
 ];
 
+const audiences = [
+  { label: "Hospitals", icon: Building2 },
+  { label: "Diagnostic centres", icon: Activity },
+  { label: "Clinics", icon: Stethoscope }
+];
+
+const faqs = [
+  {
+    question: "What does Biozaz supply?",
+    answer:
+      "Biozaz supplies medical equipment and healthcare technology including ultrasound systems, PACS and DICOM viewer solutions, and diagnostic imaging software."
+  },
+  {
+    question: "Who does Biozaz serve?",
+    answer:
+      "Biozaz serves hospitals, clinics, diagnostic centers, mobile imaging providers, and healthcare teams that need practical medical technology."
+  },
+  {
+    question: "Can I request a quote for a specific product?",
+    answer:
+      "Yes. Use the request quote or demo form and include the product or workflow you are evaluating. The Biozaz team can follow up with relevant product details."
+  },
+  {
+    question: "Does Biozaz provide healthcare IT solutions?",
+    answer:
+      "Biozaz offers healthcare IT options including PACS and DICOM viewer workflows designed to support imaging access, review, and clinical operations."
+  }
+]
+
 const HomePage = () => (
-  <section className="pt-24 px-4 max-w-6xl mx-auto">
-    <div className="flex flex-col md:flex-row items-center gap-12 mb-20">
-      <div className="md:w-1/2 space-y-6 order-2 md:order-1 max-w-xl">
-        <p className="eyebrow">Medical Equipment & Healthcare IT</p>
-        <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight text-center md:text-left">
-          Imaging Equipment and Healthcare Technology
-        </h1>
-        <p className="lead text-center md:text-left">
-          Ultrasound systems, PACS and DICOM workflows, and healthcare IT for clinical teams.
-        </p>
-        <p className="text-slate-600 text-base leading-relaxed text-center md:text-left">
-          Biozaz supplies ultrasound and diagnostic imaging equipment alongside healthcare IT tools
-          for PACS and DICOM viewing. We help hospitals, clinics and imaging centres compare systems
-          against clinical scope, integration needs and service expectations.
-        </p>
-        <div className="flex flex-wrap gap-3 justify-center md:justify-start">
-          <Button as={Link} href="/products" variant="primary" className="px-5 py-3">
-            Browse products
-          </Button>
-          <Button as={Link} href="/quote" variant="secondary" className="px-5 py-3">
-            Request a quote
-          </Button>
+  <main id="main-content" className="page-shell">
+    <section className="border-b border-line bg-white">
+      <div className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:items-center lg:py-20">
+        <div className="max-w-2xl">
+          <p className="eyebrow">Medical equipment & healthcare IT</p>
+          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+            Imaging equipment and healthcare technology for clinical teams.
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-8 text-muted">
+            Biozaz helps hospitals, clinics, and diagnostic centres evaluate ultrasound systems, PACS and DICOM
+            workflows, and diagnostic imaging technology.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button as={Link} href="/quote" variant="primary">
+              Request a quote
+            </Button>
+            <Button as={Link} href="/products" variant="secondary">
+              Browse products
+            </Button>
+            <Button as={Link} href="/demo" variant="ghost" className="justify-start sm:justify-center">
+              Book a demo <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {audiences.map(({ label, icon: Icon }) => (
+              <div key={label} className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas px-3 py-2 text-sm text-muted">
+                <Icon className="h-4 w-4 text-brand-teal" aria-hidden="true" />
+                <span>{label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:pl-4">
+          <Slider images={allimages} />
+          <p className="mt-3 text-sm text-muted">
+            Product images shown for reference. Configuration and availability should be confirmed with our team.
+          </p>
         </div>
       </div>
+    </section>
 
-      <div className="md:w-1/2 w-full order-1 md:order-2 p-4 rounded-2xl shadow-lg bg-white/90 border border-slate-200">
-        <Slider images={allimages} />
-      </div>
-    </div>
-
-    <div id="services" className="py-20">
+    <section id="services" className="container-page py-16 sm:py-20">
       <SectionHeader
-        title="What We Supply"
-        subtitle="Equipment and software for imaging, archiving and clinical review workflows."
+        eyebrow="What we supply"
+        title="Solutions for imaging and clinical workflows"
+        subtitle="Explore equipment and healthcare IT categories relevant to diagnostic imaging environments."
+        align="left"
       />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
-        {services.map((service) => (
-          <Link
-            key={service.href}
-            href={service.href}
-            className="card p-6 text-center transition transform hover:-translate-y-1 hover:shadow-md"
-          >
-            {service.icon}
-            <h2 className="text-lg font-bold mb-2 text-slate-900">{service.title}</h2>
-            <p className="text-slate-600 text-sm">{service.desc}</p>
-          </Link>
-        ))}
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+        {services.map((service) => {
+          const Icon = service.icon;
+          return (
+            <Link key={service.href} href={service.href} className="card group block p-6 transition-colors hover:border-brand-teal/40">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-brand-mist text-brand-teal">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 text-lg font-semibold text-ink">{service.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">{service.desc}</p>
+              <span className="mt-4 inline-flex items-center text-sm font-semibold text-brand-teal">
+                Learn more <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </span>
+            </Link>
+          );
+        })}
       </div>
-    </div>
+    </section>
 
-    <ProductsSection />
+    <section className="border-y border-line bg-white">
+      <ProductsSection />
+    </section>
 
-    <div id="approach" className="py-20">
+    <section id="approach" className="container-page py-16 sm:py-20">
       <SectionHeader
-        title="How We Work"
-        subtitle="A practical evaluation process before, during and after deployment."
+        eyebrow="How we work"
+        title="A practical procurement process"
+        subtitle="A clear evaluation path from requirements to deployment planning."
+        align="left"
       />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-        {approach.map((step) => (
-          <Card key={step.title} className="p-6 text-center">
-            {step.icon}
-            <h2 className="text-xl font-bold text-slate-900">{step.title}</h2>
-            <p className="text-slate-600 mt-2 text-sm leading-relaxed">{step.body}</p>
+      <div className="grid gap-5 md:grid-cols-3">
+        {approach.map((step) => {
+          const Icon = step.icon;
+          return (
+            <Card key={step.title} className="p-6">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-md bg-brand-mist text-brand-teal">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 text-xl font-semibold text-ink">{step.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">{step.body}</p>
+            </Card>
+          );
+        })}
+      </div>
+    </section>
+
+    <section className="border-y border-line bg-brand-mist/40">
+      <div className="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:items-start">
+        <div>
+          <SectionHeader
+            eyebrow="About Biozaz"
+            title="Healthcare technology with practical support"
+            subtitle="BIOZAZ (Pvt) Ltd is a Pakistan-based company headquartered in Karachi, supplying medical equipment and healthcare IT solutions."
+            align="left"
+            className="mb-6"
+          />
+          <p className="text-base leading-7 text-muted">
+            Our work spans ultrasound systems, diagnostic imaging equipment, PACS, DICOM viewing, and related
+            healthcare IT planning. We focus on helping teams understand options, fit, and implementation considerations
+            before purchase.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button as={Link} href="/about" variant="secondary">About the company</Button>
+            <Button as={Link} href="/solutions" variant="ghost">View solution guides</Button>
+          </div>
+        </div>
+        <Card className="p-6 sm:p-8">
+          <h2 className="text-xl font-semibold text-ink">Plan your next enquiry</h2>
+          <p className="mt-3 text-sm leading-6 text-muted">
+            Share your clinical use case, site requirements, and any existing systems. We can help you identify suitable
+            products and next steps.
+          </p>
+          <ul className="mt-5 space-y-3 text-sm text-muted">
+            <li className="flex gap-3"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />Product selection and configuration discussion</li>
+            <li className="flex gap-3"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />Healthcare IT workflow and integration planning</li>
+            <li className="flex gap-3"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />Quotation and demo requests</li>
+          </ul>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Button as={Link} href="/quote" variant="primary">Request a quote</Button>
+            <Button as={Link} href="/contact" variant="secondary">Contact Biozaz</Button>
+          </div>
+        </Card>
+      </div>
+    </section>
+
+    <section className="container-page py-16 sm:py-20">
+      <div className="grid gap-10 lg:grid-cols-2">
+        <div>
+          <SectionHeader
+            eyebrow="Support"
+            title="Track support and review feedback"
+            subtitle="Existing clients can check ticket status, and visitors can review feedback submitted through the Biozaz portal."
+            align="left"
+            className="mb-6"
+          />
+          <HomeSupportAndRatings />
+        </div>
+        <div>
+          <SectionHeader
+            eyebrow="Common questions"
+            title="Before you enquire"
+            subtitle="A quick overview for hospitals, clinics, and diagnostic centres."
+            align="left"
+            className="mb-6"
+          />
+          <div className="space-y-4">
+            {faqs.map((faq) => (
+              <Card key={faq.question} as="details" className="group p-5">
+                <summary className="cursor-pointer list-none pr-6 text-base font-semibold text-ink">
+                  {faq.question}
+                </summary>
+                <p className="mt-3 text-sm leading-6 text-muted">{faq.answer}</p>
+              </Card>
+            ))}
+          </div>
+          <Card className="mt-6 p-6">
+            <h2 className="text-lg font-semibold text-ink">Need a product or workflow recommendation?</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              Tell us what you need to evaluate. We’ll respond through the contact details you provide.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Button as={Link} href="/demo" variant="secondary">Book a demo</Button>
+              <Button as={Link} href="/contact" variant="ghost">Contact the team</Button>
+            </div>
           </Card>
-        ))}
-      </div>
-      <div className="mt-6 flex flex-wrap justify-center gap-4 text-sm">
-        <Link href="/solutions" className="link-inline">
-          Read the solution guides
-        </Link>
-        <Link href="/contact" className="link-inline">
-          Discuss a specific requirement
-        </Link>
-      </div>
-    </div>
-
-    <div id="about" className="py-16 border-t border-slate-200">
-      <SectionHeader
-        title="About Biozaz"
-        subtitle="Medical devices and IT solutions for healthcare providers."
-      />
-      <Card className="p-8 md:p-12 mt-8">
-        <p className="text-slate-700 leading-relaxed max-w-3xl">
-          BIOZAZ (Pvt) Ltd is a Pakistan-based company headquartered in Karachi. Our catalogue
-          includes portable ultrasound systems, diagnostic imaging devices and related technology.
-          Our IT work covers PACS, web applications and hospital management systems.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-4 text-sm">
-          <Link href="/about" className="link-inline">About the company</Link>
-          <Link href="/solutions" className="link-inline">Solution guides</Link>
         </div>
-      </Card>
-    </div>
-
-    <Card className="p-8 md:p-10 my-16 text-center">
-      <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
-        Need help choosing an imaging system or IT workflow?
-      </h2>
-      <p className="text-slate-600 mt-3 max-w-2xl mx-auto">
-        Share your clinical scope, existing systems and infrastructure details. We can help map
-        requirements and discuss suitable options.
-      </p>
-      <div className="flex flex-wrap justify-center gap-3 mt-6">
-        <Button as={Link} href="/quote" variant="primary">Request a quote</Button>
-        <Button as={Link} href="/contact" variant="secondary">Contact the team</Button>
       </div>
-    </Card>
-  </section>
+    </section>
+  </main>
 );
 
 export default HomePage;

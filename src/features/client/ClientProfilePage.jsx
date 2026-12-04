@@ -205,7 +205,7 @@ export default function ClientProfilePage() {
               </div>
             </div>
 
-            <Button className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Saving..." : "Save Profile"}
             </Button>
             {status && <p className="text-sm text-slate-600">{status}</p>}

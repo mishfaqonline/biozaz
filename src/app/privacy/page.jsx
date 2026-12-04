@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       <h1 className="section-heading">Privacy Policy</h1>
       <article className="card p-8 md:p-10 mt-8 prose-slate text-slate-700 space-y-7">
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Information we receive</h2>
+          <h2 className="text-2xl font-semibold text-ink">Information we receive</h2>
           <p className="mt-2">
             We receive information you submit through enquiry forms, account registration, support
             tickets, warranty records and feedback. This may include your name, email address, phone
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">How we use it</h2>
+          <h2 className="text-2xl font-semibold text-ink">How we use it</h2>
           <p className="mt-2">
             We use this information to respond to enquiries, provide the client portal, manage
             support and warranty records, and maintain the website. We do not publish client prices
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Storage and access</h2>
+          <h2 className="text-2xl font-semibold text-ink">Storage and access</h2>
           <p className="mt-2">
             Data is stored in our Supabase project. Server-side APIs use authorization checks before
             returning client or admin information. Authorized administrators can review records
@@ -45,14 +45,14 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Your requests</h2>
+          <h2 className="text-2xl font-semibold text-ink">Your requests</h2>
           <p className="mt-2">
             To ask about access, correction or deletion of account information, contact us using the
             details below. We may need to verify your identity before acting on a request.
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Contact</h2>
+          <h2 className="text-2xl font-semibold text-ink">Contact</h2>
           <p className="mt-2">
             {organization.name} · {organization.email} · {organization.telephone}
           </p>

@@ -1,80 +1,68 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import logo from "../assets/images/logotm3.png";
+import logo from "../assets/images/biozaz-logo.png";
 
 const Footer = () => {
+  const year = new Date().getFullYear();
   return (
-    <footer className="bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-800 text-slate-200 py-12 px-4 border-t border-slate-800">
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="border-t border-[#1f3b57] bg-[#102A43] text-slate-200">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-center gap-3 mb-4">
-            <Image src={logo} alt="Biozaz Logo" width={56} height={56} className="rounded-full" />
+          <div className="flex items-center gap-3">
+            <div className="rounded-md bg-white px-3 py-2"><Image src={logo} alt="Biozaz logo" width={150} height={46} className="h-9 w-auto" /></div>
             <div>
-              <h2 className="text-xl font-bold">
-                <span className="text-teal-300">Biozaz</span>
-                <span className="text-xs align-top ml-1 text-slate-400">™</span>
-              </h2>
-              <p className="text-slate-400 text-sm">
-                Medical imaging and healthcare technology.
-              </p>
+              <p className="text-lg font-semibold text-white">Biozaz</p>
+              <p className="text-sm text-slate-300">Medical equipment and healthcare IT</p>
             </div>
           </div>
-          <p className="text-slate-400 text-sm">
-            Medical equipment and healthcare technology solutions.
+          <p className="mt-4 max-w-sm text-sm leading-6 text-slate-300">
+            Biozaz supplies ultrasound systems, diagnostic equipment, and healthcare IT solutions for hospitals,
+            clinics, and diagnostic centres.
           </p>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-300 mb-3">
-            Major Sections
-          </h3>
-          <div className="grid gap-2 text-sm">
-            <Link href="/products" className="text-slate-400 hover:text-sky-200">Products</Link>
-            <Link href="/ultrasound" className="text-slate-400 hover:text-sky-200">Ultrasound</Link>
-            <Link href="/healthcare-it" className="text-slate-400 hover:text-sky-200">Healthcare IT</Link>
-            <Link href="/solutions" className="text-slate-400 hover:text-sky-200">Solution Guides</Link>
-            <Link href="/diagnostic-equipment" className="text-slate-400 hover:text-sky-200">Diagnostic Equipment</Link>
-            <Link href="/blog" className="text-slate-400 hover:text-sky-200">Blog</Link>
-          </div>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-white">Company</h2>
+          <ul className="mt-4 grid gap-2 text-sm">
+            <li><Link href="/about" className="text-slate-300 hover:text-white">About</Link></li>
+            <li><Link href="/products" className="text-slate-300 hover:text-white">Products</Link></li>
+            <li><Link href="/solutions" className="text-slate-300 hover:text-white">Solutions</Link></li>
+            <li><Link href="/blog" className="text-slate-300 hover:text-white">Resources</Link></li>
+            <li><Link href="/contact" className="text-slate-300 hover:text-white">Contact</Link></li>
+          </ul>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-300 mb-3">
-            Contact
-          </h3>
-          <p className="text-slate-400 text-sm">G2 13A-A, SMCHS, Karachi 75400</p>
-          <p className="text-slate-400 text-sm mt-1">+92 336 4446339</p>
-          <p className="text-slate-400 text-sm mt-1">info@biozaz.com</p>
-          <Link href="/contact" className="inline-flex mt-4 text-sky-300 hover:text-sky-200 text-sm font-semibold">
-            Contact us
-          </Link>
-          <div className="grid gap-2 mt-2 text-sm">
-            <Link href="/quote" className="text-slate-400 hover:text-sky-200">Request a quote</Link>
-            <Link href="/demo" className="text-slate-400 hover:text-sky-200">Book a demo</Link>
-          </div>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-white">Solutions</h2>
+          <ul className="mt-4 grid gap-2 text-sm">
+            <li><Link href="/ultrasound" className="text-slate-300 hover:text-white">Ultrasound systems</Link></li>
+            <li><Link href="/healthcare-it" className="text-slate-300 hover:text-white">Healthcare IT</Link></li>
+            <li><Link href="/solutions/pacs" className="text-slate-300 hover:text-white">PACS &amp; DICOM</Link></li>
+            <li><Link href="/diagnostic-equipment" className="text-slate-300 hover:text-white">Diagnostic equipment</Link></li>
+            <li><Link href="/quote" className="text-slate-300 hover:text-white">Request a quote</Link></li>
+            <li><Link href="/demo" className="text-slate-300 hover:text-white">Book a demo</Link></li>
+          </ul>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-300 mb-3">
-            Connect
-          </h3>
-          <a
-            href="https://www.instagram.com/biozazofficial/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center text-sky-300 hover:text-sky-200 text-sm font-semibold"
-          >
-            Instagram: @biozazofficial
-          </a>
-          <div className="grid gap-2 mt-4 text-sm">
-            <Link href="/privacy" className="text-slate-400 hover:text-sky-200">Privacy Policy</Link>
-            <Link href="/terms" className="text-slate-400 hover:text-sky-200">Terms of Use</Link>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-white">Contact</h2>
+          <address className="mt-4 space-y-2 text-sm not-italic leading-6 text-slate-300">
+            <p>G2 13A-A, SMCHS, Karachi 75400, Pakistan</p>
+            <p><a href="tel:+923364446339" className="hover:text-white">+92 336 4446339</a></p>
+            <p><a href="mailto:info@biozaz.com" className="hover:text-white">info@biozaz.com</a></p>
+          </address>
+          <div className="mt-4 grid gap-2 text-sm">
+            <a href="https://www.instagram.com/biozazofficial/" target="_blank" rel="noreferrer" className="text-slate-300 hover:text-white">Instagram</a>
+            <Link href="/privacy" className="text-slate-300 hover:text-white">Privacy policy</Link>
+            <Link href="/terms" className="text-slate-300 hover:text-white">Terms of use</Link>
           </div>
-          <p className="text-slate-500 text-sm mt-4">© 2026 Biozaz.com All rights reserved.</p>
-          <p className="text-sky-300 text-sm font-semibold mt-2">
-            Developed by <span className="text-slate-100">MI-Online</span>
-          </p>
+        </div>
+      </div>
+      <div className="border-t border-[#1f3b57]">
+        <div className="container-page flex flex-col gap-2 py-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {year} BIOZAZ (Pvt) Ltd. All rights reserved.</p>
+          <p>Karachi, Pakistan</p>
         </div>
       </div>
     </footer>

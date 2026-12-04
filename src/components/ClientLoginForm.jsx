@@ -64,9 +64,10 @@ export default function ClientLoginForm({ title = "Login" }) {
       return;
     }
     await refresh();
-    router.refresh();
     const params = new URLSearchParams(window.location.search);
-    router.replace(safeNextPath(params.get("next")));
+    const nextPath = safeNextPath(params.get("next"));
+    // Full navigation ensures the new httpOnly session cookie is applied for middleware/SSR.
+    window.location.assign(nextPath);
   };
 
   return (
@@ -107,7 +108,7 @@ export default function ClientLoginForm({ title = "Login" }) {
             required
           />
         </label>
-        <Button className="w-full disabled:opacity-60" disabled={submitting}>
+        <Button type="submit" className="w-full disabled:opacity-60" disabled={submitting}>
           {submitting ? "Signing in..." : "Sign In"}
         </Button>
         {error ? <p className="text-red-600 text-sm">{error}</p> : null}

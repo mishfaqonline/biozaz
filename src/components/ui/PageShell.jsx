@@ -1,9 +1,9 @@
 import React from "react";
 
-export default function PageShell({ children, className = "" }) {
+export default function PageShell({ children, className = "", as: Tag = "main", id = "main-content" }) {
   return (
-    <section className={`page-enter min-h-screen bg-gradient-to-b from-sky-50 via-white to-teal-50 pt-24 px-4 ${className}`}>
-      <div className="max-w-6xl mx-auto">{children}</div>
-    </section>
+    <Tag id={id} className={`page-enter page-shell pt-28 pb-16 sm:pt-32 sm:pb-20 ${className}`.trim()}>
+      <div className="container-page">{children}</div>
+    </Tag>
   );
 }

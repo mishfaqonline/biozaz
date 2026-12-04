@@ -1,51 +1,30 @@
 "use client";
 
-// File: src/components/WhatsAppButton.jsx
-import React, { useState } from 'react';
-import { MessageCircle } from 'lucide-react';
-
+import React from "react";
+import { usePathname } from "next/navigation";
+import { MessageCircle } from "lucide-react";
 
 const WHATSAPP_CONFIG = {
-number: '923364446339',
-defaultMessage: "Hi! I'm interested in your medical equipment services.",
-position: 'bottom-6 right-6'
+  number: "923364446339",
+  defaultMessage: "Hello Biozaz, I would like to discuss medical equipment or healthcare IT requirements."
 };
 
+export default function WhatsAppButton() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin") || pathname?.startsWith("/client")) return null;
 
-export default React.memo(function WhatsAppButton() {
-const [isHovered, setIsHovered] = useState(false);
+  const href = `https://wa.me/${WHATSAPP_CONFIG.number}?text=${encodeURIComponent(WHATSAPP_CONFIG.defaultMessage)}`;
 
-
-const handleWhatsAppClick = (e) => {
-try {
-const { number, defaultMessage } = WHATSAPP_CONFIG;
-if (!number || !/^92\d{10}$/.test(number)) {
-console.warn('Invalid WhatsApp number format');
-e.preventDefault();
-return;
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat with Biozaz on WhatsApp"
+      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#1f7a4d] px-4 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-[#16613d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:ring-offset-2 sm:bottom-6 sm:right-6"
+    >
+      <MessageCircle className="h-5 w-5" aria-hidden="true" />
+      <span className="hidden sm:inline">WhatsApp</span>
+    </a>
+  );
 }
-const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(defaultMessage)}`;
-window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-e.preventDefault();
-} catch (error) {
-console.error('Error opening WhatsApp:', error);
-}
-};
-
-
-return (
-<button
-onClick={handleWhatsAppClick}
-onMouseEnter={() => setIsHovered(true)}
-onMouseLeave={() => setIsHovered(false)}
-className={`fixed ${WHATSAPP_CONFIG.position} bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-110 flex items-center justify-center group z-50`}
-aria-label="Chat on WhatsApp"
-title="Chat with us on WhatsApp"
->
-<MessageCircle className="w-6 h-6" />
-<span className="absolute right-full mr-3 bg-gray-800 text-white px-3 py-1 rounded-md text-sm whitespace-nowrap transition-opacity duration-200 opacity-100">
-Chat on WhatsApp
-</span>
-</button>
-);
-});

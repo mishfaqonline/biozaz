@@ -77,16 +77,16 @@ export default async function Page({ searchParams }) {
   ];
 
   return (
-    <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+    <main className="container-page pt-28 pb-20">
       <Breadcrumbs items={breadcrumbs} />
-      <section className="card p-8 md:p-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">
+      <section className="card border border-line bg-white p-8 md:p-12">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">
           Medical Equipment Catalog
         </p>
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mt-3">
+        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-ink mt-3">
           Biozaz Medical Equipment Products
         </h1>
-        <p className="text-slate-700 mt-5 max-w-3xl leading-relaxed">
+        <p className="text-muted mt-5 max-w-3xl leading-relaxed">
           Compare ultrasound systems, healthcare IT platforms, PACS and DICOM viewer solutions,
           and diagnostic technologies selected for practical clinical deployment, serviceability,
           and long-term value.

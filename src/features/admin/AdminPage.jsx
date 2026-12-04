@@ -688,7 +688,7 @@ export default function AdminPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
-          <Button className="w-full">
+          <Button type="submit" className="w-full">
             Sign In
           </Button>
           {error && <p className="text-red-600 text-sm">{error}</p>}

@@ -3,7 +3,7 @@ import JsonLd from "../components/JsonLd";
 import { buildMetadata, breadcrumbJsonLd, faqJsonLd } from "../lib/site";
 
 export const metadata = buildMetadata({
-  title: "Biozaz | Medical Equipment, Ultrasound Systems & Healthcare Technology",
+  title: "Medical Equipment, Ultrasound Systems & Healthcare Technology",
   description:
     "Biozaz supplies medical equipment including ultrasound systems, healthcare IT solutions, and diagnostic technologies for hospitals and clinics.",
   path: "/"

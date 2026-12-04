@@ -3,47 +3,52 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import Analytics from "../components/Analytics";
-import { Plus_Jakarta_Sans, Cormorant_Garamond } from "next/font/google";
+import { Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
 import JsonLd from "../components/JsonLd";
 import { buildMetadata, organizationJsonLd, websiteJsonLd, siteUrl } from "../lib/site";
 import { AuthProvider } from "../lib/useAuth";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-plus-jakarta"
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-cormorant"
+  variable: "--font-inter"
 });
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0f172a"
+  themeColor: "#102A43"
 };
 
 const searchConsoleVerification = process.env.NEXT_PUBLIC_SEARCH_CONSOLE_VERIFICATION;
+const defaultTitle = "Medical Equipment, Ultrasound Systems & Healthcare Technology";
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
   ...buildMetadata({
-    title: "Biozaz | Medical Equipment, Ultrasound Systems & Healthcare Technology",
+    title: defaultTitle,
     description:
       "Biozaz supplies medical equipment including ultrasound systems, healthcare IT solutions, and diagnostic technologies for hospitals and clinics.",
     path: "/"
   }),
   title: {
-    default: "Biozaz | Medical Equipment, Ultrasound Systems & Healthcare Technology",
+    default: `Biozaz | ${defaultTitle}`,
     template: "%s | Biozaz"
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" }
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon.ico"]
+  },
+  manifest: "/site.webmanifest",
   keywords: [
     "Biozaz",
     "medical equipment",
@@ -68,7 +73,7 @@ export default async function RootLayout({ children }) {
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
       </head>
-      <body className={`${plusJakarta.variable} ${cormorant.variable}`}>
+      <body className={`${inter.variable} font-sans`}>
         <AuthProvider>
           <Analytics nonce={nonce} />
           {!isProduction && missingPublicEnv.length > 0 ? (

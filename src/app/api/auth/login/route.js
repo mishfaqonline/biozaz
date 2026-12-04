@@ -12,7 +12,7 @@ export async function POST(request) {
     !(await checkRateLimit({
       store: "auth:login",
       key: ip,
-      max: 10,
+      max: 8,
       windowMs: 600_000
     }))
   ) {
@@ -29,11 +29,12 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const email = String(body?.email || "").trim();
+  const email = String(body?.email || "").trim().toLowerCase();
   const password = String(body?.password || "");
-  if (!email || !password) {
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
+  if (!emailOk || !password) {
     return NextResponse.json(
-      { error: "Email and password are required." },
+      { error: "Enter a valid email and password." },
       { status: 400 }
     );
   }

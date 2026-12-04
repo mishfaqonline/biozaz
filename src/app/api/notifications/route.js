@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getRequestToken } from "../../../lib/supabase/ssr";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
 
 const getAuthToken = getRequestToken;
 
@@ -13,6 +14,10 @@ const getUser = async (supabase, token) => {
 };
 
 export async function GET(request) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "notifications:get", key: ip, max: 60 }))) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json(
@@ -46,6 +51,10 @@ export async function GET(request) {
 }
 
 export async function PATCH(request) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "notifications:patch", key: ip, max: 60 }))) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json(
@@ -87,6 +96,10 @@ export async function PATCH(request) {
 }
 
 export async function DELETE(request) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "notifications:delete", key: ip, max: 30 }))) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json(

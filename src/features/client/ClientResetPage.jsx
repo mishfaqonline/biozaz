@@ -100,7 +100,7 @@ export default function ClientResetPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
-              <Button className="w-full" disabled={loading}>
+              <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? "Updating..." : "Update Password"}
               </Button>
             </form>

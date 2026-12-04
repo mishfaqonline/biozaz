@@ -114,7 +114,7 @@ export default function ClientSupportPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                   />
-                  <Button className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Submitting..." : "Submit Ticket"}
                   </Button>
                   {status && <p className="text-sm text-slate-600">{status}</p>}

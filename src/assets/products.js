@@ -14,7 +14,7 @@ export const allProducts = [
     category: "Ultrasound",
     name: "Canon Aplio Go",
     slug: "canon-aplio-go-ultrasound",
-    metaTitle: "Canon Aplio Go Ultrasound System | Biozaz",
+    metaTitle: "Canon Aplio Go Ultrasound System",
     metaDescription:
       "Portable Canon Aplio Go ultrasound with SMI, AI scan assist, and multi-probe support for clinics, hospitals, and mobile imaging.",
     keywords: [
@@ -59,7 +59,7 @@ export const allProducts = [
     category: "Ultrasound",
     name: "Toshiba Aplio 500",
     slug: "toshiba-aplio-500-ultrasound",
-    metaTitle: "Toshiba Aplio 500 Ultrasound | Biozaz",
+    metaTitle: "Toshiba Aplio 500 Ultrasound",
     metaDescription:
       "High-end Toshiba Aplio 500 ultrasound with elastography and advanced Doppler imaging for precise multi-specialty diagnostics.",
     keywords: [
@@ -104,7 +104,7 @@ export const allProducts = [
     category: "Ultrasound",
     name: "Xario 200",
     slug: "xario-200-ultrasound",
-    metaTitle: "Xario 200 Ultrasound System | Biozaz",
+    metaTitle: "Xario 200 Ultrasound System",
     metaDescription:
       "Compact Xario 200 ultrasound with high-resolution B-mode, fast optimization, and versatile probe support for clinics and hospitals.",
     keywords: [
@@ -153,7 +153,7 @@ export const allProducts = [
   category: "Healthcare IT",
   name: "BIOZAZ Web-Based Zero Footprint PACS & DICOM Viewer",
   slug: "biozaz-web-based-pacs-dicom-viewer",
-  metaTitle: "BIOZAZ Web-Based PACS & DICOM Viewer | Biozaz",
+  metaTitle: "BIOZAZ Web-Based PACS & DICOM Viewer",
   metaDescription:
     "Zero-footprint web PACS & DICOM viewer with AI workflows, secure sharing, and hybrid cloud backup for hospitals and clinics.",
   keywords: [
@@ -211,7 +211,7 @@ export const allProducts = [
     category: "Healthcare IT",
     name: "Vitrea 3D Visualization Software",
     slug: "vitrea-3d-visualization-software",
-    metaTitle: "Vitrea 3D/4D Visualization Software | Biozaz",
+    metaTitle: "Vitrea 3D/4D Visualization Software",
     metaDescription:
       "Vitrea 3D/4D visualization with AI-assisted reconstruction and multi-modality support for advanced radiology imaging.",
     keywords: [

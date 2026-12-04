@@ -2,7 +2,7 @@ export const categories = {
   ultrasound: {
     name: "Ultrasound",
     path: "/ultrasound",
-    title: "Ultrasound Systems for Hospitals and Clinics | Biozaz",
+    title: "Ultrasound Systems for Hospitals and Clinics",
     description:
       "Explore portable and advanced ultrasound systems for radiology, cardiology, general imaging, obstetrics, and mobile diagnostic services.",
     h1: "Ultrasound Systems for Clinical Diagnostics",
@@ -43,7 +43,7 @@ export const categories = {
   "healthcare-it": {
     name: "Healthcare IT",
     path: "/healthcare-it",
-    title: "Healthcare IT, PACS and DICOM Viewer Solutions | Biozaz",
+    title: "Healthcare IT, PACS and DICOM Viewer Solutions",
     description:
       "Biozaz healthcare IT solutions include PACS, DICOM viewers, imaging workflow tools, and visualization software for hospitals and diagnostic centers.",
     h1: "Healthcare IT Solutions for Imaging Workflows",
@@ -85,7 +85,7 @@ export const categories = {
   "diagnostic-equipment": {
     name: "Diagnostic Equipment",
     path: "/diagnostic-equipment",
-    title: "Diagnostic Equipment and Imaging Technology | Biozaz",
+    title: "Diagnostic Equipment and Imaging Technology",
     description:
       "Learn how Biozaz supports diagnostic equipment selection, imaging workflow planning, and medical technology deployment for healthcare facilities.",
     h1: "Diagnostic Equipment and Imaging Technology",

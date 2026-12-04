@@ -1,8 +1,11 @@
-export const metadata = {
-  title: "Admin | Biozaz",
+import { buildMetadata } from "../../lib/site";
+
+export const metadata = buildMetadata({
+  title: "Admin",
   description: "Secure Biozaz administration area.",
-  robots: { index: false, follow: false }
-};
+  path: "/admin",
+  index: false
+});
 
 export default function AdminLayout({ children }) {
   return children;

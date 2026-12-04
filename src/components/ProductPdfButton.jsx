@@ -1,11 +1,20 @@
 "use client";
 
-import React from "react";
-import { jsPDF } from "jspdf";
-import logo from "../assets/images/logotm3.png";
+import React, { useState } from "react";
 import { siteUrl } from "../lib/site";
+import logo from "../assets/images/biozaz-logo.png";
 
 const ProductPdfButton = ({ product }) => {
+  const [busy, setBusy] = useState(false);
+
+  const resolveUrl = (url) => {
+    if (!url) return "";
+    if (url.startsWith("http://") || url.startsWith("https://")) return url;
+    const origin = typeof window !== "undefined" ? window.location.origin : siteUrl;
+    if (url.startsWith("/")) return `${origin}${url}`;
+    return `${origin}/${url}`;
+  };
+
   const loadImageAsDataUrl = async (url) => {
     try {
       const res = await fetch(url);
@@ -17,7 +26,7 @@ const ProductPdfButton = ({ product }) => {
         reader.onerror = () => resolve(null);
         reader.readAsDataURL(blob);
       });
-    } catch (e) {
+    } catch {
       return null;
     }
   };
@@ -42,14 +51,6 @@ const ProductPdfButton = ({ product }) => {
       }
     });
 
-  const resolveUrl = (url) => {
-    if (!url) return "";
-    if (url.startsWith("http://") || url.startsWith("https://")) return url;
-    const origin = typeof window !== "undefined" ? window.location.origin : siteUrl;
-    if (url.startsWith("/")) return `${origin}${url}`;
-    return `${origin}/${url}`;
-  };
-
   const getImageType = (dataUrl) => {
     if (!dataUrl) return "JPEG";
     if (dataUrl.startsWith("data:image/png")) return "PNG";
@@ -58,239 +59,133 @@ const ProductPdfButton = ({ product }) => {
   };
 
   const handleDownload = async () => {
-    if (!product) return;
-    const doc = new jsPDF();
-
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const marginX = 14;
-    const bottomMargin = 18;
-    const contentTop = 44;
-    const lineHeight = 4.4;
-
-    const drawHeader = () => {
-      doc.setFillColor(...deepBlue);
-      doc.rect(0, 0, pageWidth, 26, "F");
-      doc.setFillColor(...sky);
-      doc.rect(0, 26, pageWidth, 2.5, "F");
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14.5);
-      doc.text("BIOZAZ Product Sheet", marginX, 16);
-      doc.setFontSize(9);
-      doc.text("Medical Imaging | PACS | Ultrasound | Healthcare IT", marginX, 22);
-    };
-
-    const drawFooter = () => {
-      const footerY = pageHeight - 18;
-      doc.setDrawColor(200, 210, 225);
-      doc.line(marginX, footerY - 6, pageWidth - marginX, footerY - 6);
-      doc.setFontSize(8);
-      doc.setTextColor(90, 105, 125);
-      doc.text("Biozaz | info@biozaz.com | +92 336 4446339", marginX, footerY);
-      doc.text(
-        "G2, 13A, Sindhi Muslim Cooperative Housing Society Block A, SMCHS, Karachi 75400",
-        marginX,
-        footerY + 5
-      );
-    };
-
-    const ensureSpace = (y, needed) => {
-      if (y + needed < pageHeight - bottomMargin) return y;
-      return null;
-    };
-
-    // Color palette
-    const deepBlue = [10, 38, 92];
-    const teal = [14, 165, 164];
-    const sky = [56, 189, 248];
-    const slate = [60, 75, 95];
-
-    // Header band
-    drawHeader();
-
-    // Watermark (multi)
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(26);
-    doc.setTextColor(236, 240, 247);
-    const wmText = "BIOZAZ";
-    const wmSpacingX = 90;
-    const wmSpacingY = 70;
-    for (let x = 10; x < pageWidth + wmSpacingX; x += wmSpacingX) {
-      for (let y = 40; y < pageHeight; y += wmSpacingY) {
-        doc.text(wmText, x, y, { angle: 30 });
-      }
-    }
-
-    let cursorY = contentTop;
-
-    // Hero card
-    doc.setFillColor(247, 249, 252);
-    doc.roundedRect(12, cursorY, pageWidth - 24, 64, 5, 5, "F");
-    doc.setDrawColor(224, 232, 240);
-    doc.roundedRect(12, cursorY, pageWidth - 24, 64, 5, 5, "S");
-
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(17.5);
-    doc.setTextColor(...deepBlue);
-    const titleLines = doc.splitTextToSize(product.name, 110);
-    doc.text(titleLines, 18, cursorY + 16);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(11);
-    doc.setTextColor(...slate);
-    doc.text(`${product.category}`, 18, cursorY + 28);
-
-    const shortSpecs = product.shortSpecs || product.short_specs || [];
-    if (shortSpecs.length) {
-      const shortList = shortSpecs.map((item) => `• ${item}`);
-      const shortLines = doc.splitTextToSize(shortList.join("\n"), 110);
-      doc.setFontSize(9.2);
-      doc.text(shortLines, 18, cursorY + 40);
-    }
-
-    const productUrl = resolveUrl(`/products/${product.slug || `product-${product.id}`}`);
-
-    // Product image
-    const rawImage = product.images?.[0]?.src || product.images?.[0];
-    const imageUrl = resolveUrl(rawImage);
-    const imageDataUrl =
-      imageUrl ? await loadImageAsDataUrl(imageUrl) || await loadImageViaCanvas(imageUrl) : null;
-    if (imageDataUrl) {
-      doc.setFillColor(255, 255, 255);
-      doc.roundedRect(pageWidth - 86, cursorY + 6, 68, 52, 3, 3, "F");
-      const imgType = getImageType(imageDataUrl);
-      doc.addImage(imageDataUrl, imgType, pageWidth - 84, cursorY + 8, 64, 48);
-    } else {
-      doc.setFontSize(8);
-      doc.setTextColor(120, 130, 145);
-      doc.text("Image unavailable", pageWidth - 78, cursorY + 38);
-    }
-
-    const bodyStartY = cursorY + 72;
-    const colGap = 10;
-    const colWidth = (pageWidth - marginX * 2 - colGap) / 2;
-    let leftY = bodyStartY;
-    let rightY = bodyStartY;
-
-    const addSectionToColumn = (title, content) => {
-      if (!content || (Array.isArray(content) && content.length === 0)) return false;
-      const targetLeft = leftY <= rightY;
-      const x = targetLeft ? marginX : marginX + colWidth + colGap;
-      let y = targetLeft ? leftY : rightY;
-
-      const nextY = ensureSpace(y + 6, 10);
-      if (nextY === null) return false;
-      y = nextY;
-
-      doc.setFillColor(240, 245, 251);
-      doc.roundedRect(x - 1, y - 4, colWidth, 8.5, 3, 3, "F");
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(10.2);
-      doc.setTextColor(...deepBlue);
-      doc.text(title, x + 2, y + 1);
-      y += 7.5;
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.3);
-      doc.setTextColor(...slate);
-
-      const text =
-        Array.isArray(content)
-          ? content.map((line) => (line.startsWith("•") ? line : `• ${line}`)).join("\n")
-          : content;
-
-      const lines = doc.splitTextToSize(text, colWidth);
-      for (let i = 0; i < lines.length; i += 1) {
-        const space = ensureSpace(y, lineHeight);
-        if (space === null) break;
-        y = space;
-        doc.text(lines[i], x, y);
-        y += lineHeight;
-      }
-
-      if (targetLeft) leftY = y + 2;
-      else rightY = y + 2;
-      return true;
-    };
-
-    const overview =
-      product.metaDescription || product.fullDetails || product.full_details || "";
-    if (overview) {
-      addSectionToColumn("Overview", overview);
-    }
-
-    if (shortSpecs?.length) {
-      addSectionToColumn("Highlights", shortSpecs);
-    }
-
-    if (product.features?.length) {
-      addSectionToColumn("Key Features", product.features);
-    }
-
-    if (product.specs && Object.keys(product.specs).length) {
-      const specsLines = Object.entries(product.specs).map(
-        ([key, value]) => `${key}: ${value}`
-      );
-      addSectionToColumn("Technical Specs", specsLines);
-    }
-
-    const detailsText = product.fullDetails || product.full_details || "";
-    if (detailsText) {
-      addSectionToColumn("Full Details", detailsText);
-    }
-    // QR code (between name and image)
+    if (!product || busy) return;
+    setBusy(true);
     try {
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(
-        productUrl
-      )}`;
-      const qrDataUrl =
-        (await loadImageAsDataUrl(qrUrl)) || (await loadImageViaCanvas(qrUrl));
-      if (qrDataUrl) {
-        const qrType = getImageType(qrDataUrl);
-        const qrSize = 18;
-        const qrX = pageWidth - 86 - 10 - qrSize;
-        const qrY = cursorY + 10;
-        doc.addImage(qrDataUrl, qrType, qrX, qrY, qrSize, qrSize);
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginX = 14;
+      const bottomMargin = 18;
+      const deepBlue = [16, 42, 67];
+      const slate = [60, 75, 95];
+      const sky = [8, 127, 140];
+
+      const drawHeader = () => {
+        doc.setFillColor(...deepBlue);
+        doc.rect(0, 0, pageWidth, 26, "F");
+        doc.setFillColor(...sky);
+        doc.rect(0, 26, pageWidth, 2.5, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(14.5);
+        doc.text("BIOZAZ Product Sheet", marginX, 16);
+        doc.setFontSize(9);
+        doc.text("Medical Equipment | Ultrasound | Healthcare IT", marginX, 22);
+      };
+      const drawFooter = () => {
+        const footerY = pageHeight - 18;
+        doc.setDrawColor(200, 210, 225);
+        doc.line(marginX, footerY - 6, pageWidth - marginX, footerY - 6);
+        doc.setFontSize(8);
+        doc.setTextColor(90, 105, 125);
+        doc.text("Biozaz | info@biozaz.com | +92 336 4446339", marginX, footerY);
+        doc.text("G2 13A-A, SMCHS, Karachi 75400, Pakistan", marginX, footerY + 5);
+        doc.text("biozaz.com", pageWidth - marginX, footerY, { align: "right" });
+      };
+
+      drawHeader();
+      // Logo in header
+      try {
+        const logoUrl = resolveUrl(logo?.src || logo);
+        const logoData = logoUrl ? (await loadImageAsDataUrl(logoUrl)) || (await loadImageViaCanvas(logoUrl)) : null;
+        if (logoData) {
+          const logoType = getImageType(logoData);
+          doc.addImage(logoData, logoType, pageWidth - 42, 4, 28, 18);
+        }
+      } catch {}
+      let y = 42;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.setTextColor(...deepBlue);
+      const titleLines = doc.splitTextToSize(product.name || "Product", 120);
+      doc.text(titleLines, marginX, y);
+      y += titleLines.length * 7 + 2;
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(...slate);
+      if (product.category) {
+        doc.text(`Category: ${product.category}`, marginX, y);
+        y += 6;
       }
-    } catch {}
 
-    // Logo centered in footer
-    const logoUrl = resolveUrl(logo?.src || logo);
-    const logoDataUrl =
-      logoUrl ? await loadImageAsDataUrl(logoUrl) || await loadImageViaCanvas(logoUrl) : null;
-    if (logoDataUrl) {
-      const logoType = getImageType(logoDataUrl);
-      const logoWidth = 28;
-      const logoHeight = 16;
-      const logoX = pageWidth / 2 - logoWidth / 2;
-      const logoY = pageHeight - bottomMargin + 2;
-      doc.addImage(logoDataUrl, logoType, logoX, logoY, logoWidth, logoHeight);
+      const rawImage = product.images?.[0]?.src || product.images?.[0];
+      const imageUrl = resolveUrl(rawImage);
+      const imageDataUrl = imageUrl ? (await loadImageAsDataUrl(imageUrl)) || (await loadImageViaCanvas(imageUrl)) : null;
+      if (imageDataUrl) {
+        const imgType = getImageType(imageDataUrl);
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(pageWidth - 82, 34, 68, 52, 2, 2, "F");
+        doc.addImage(imageDataUrl, imgType, pageWidth - 80, 36, 64, 48);
+      }
+
+      const addSection = (title, content) => {
+        if (!content || (Array.isArray(content) && !content.length)) return;
+        if (y > pageHeight - 36) {
+          drawFooter();
+          doc.addPage();
+          drawHeader();
+          y = 42;
+        }
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(...deepBlue);
+        doc.text(title, marginX, y);
+        y += 6;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        doc.setTextColor(...slate);
+        const lines = Array.isArray(content) ? content.flatMap((item) => doc.splitTextToSize(`- ${item}`, pageWidth - marginX * 2)) : doc.splitTextToSize(String(content), pageWidth - marginX * 2);
+        for (const line of lines) {
+          if (y > pageHeight - 24) {
+            drawFooter();
+            doc.addPage();
+            drawHeader();
+            y = 42;
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9.5);
+            doc.setTextColor(...slate);
+          }
+          doc.text(line, marginX, y);
+          y += 4.8;
+        }
+        y += 2;
+      };
+
+      const overview = product.metaDescription || product.fullDetails || product.full_details || "";
+      addSection("Overview", overview);
+      const shortSpecs = product.shortSpecs || product.short_specs || [];
+      addSection("Highlights", shortSpecs);
+      addSection("Key Features", product.features || []);
+      if (product.specs && Object.keys(product.specs).length) {
+        addSection("Technical Specifications", Object.entries(product.specs).map(([k, v]) => `${k}: ${v}`));
+      }
+      addSection("Full Details", product.fullDetails || product.full_details || "");
+      drawFooter();
+      doc.save(`${product.slug || `product-${product.id}`}-biozaz.pdf`);
+    } finally {
+      setBusy(false);
     }
-
-    // Logo in header top-right
-    if (logoDataUrl) {
-      const logoType = getImageType(logoDataUrl);
-      doc.addImage(logoDataUrl, logoType, pageWidth - 40, 4, 28, 18);
-    }
-
-    // Replace footer-right URL with text behind QR
-    doc.setFontSize(7);
-    doc.setTextColor(150, 160, 175);
-    doc.text("biozaz.com", pageWidth - marginX - 1, pageHeight - 16, { align: "right" });
-
-    drawFooter();
-
-    const filename = `${product.slug || `product-${product.id}`}-biozaz.pdf`;
-    doc.save(filename);
   };
 
   return (
     <button
+      type="button"
       onClick={handleDownload}
-      className="mt-3 inline-flex items-center justify-center bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-700 hover:to-sky-700 text-white px-6 py-3 rounded-xl font-semibold shadow-sm transition"
+      disabled={busy}
+      className="inline-flex items-center justify-center rounded-md border border-line bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-brand-mist disabled:opacity-60"
     >
-      Download Product PDF
+      {busy ? "Preparing PDF..." : "Download product PDF"}
     </button>
   );
 };

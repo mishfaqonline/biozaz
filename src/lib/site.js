@@ -6,7 +6,7 @@ export const organization = {
   name: "Biozaz",
   legalName: "BIOZAZ (Pvt) Ltd",
   url: siteUrl,
-  logo: `${canonicalBase}/logotm2.svg`,
+  logo: `${canonicalBase}/images/biozaz-logo.png`,
   email: "info@biozaz.com",
   telephone: "+92 336 4446339",
   address: {
@@ -35,6 +35,7 @@ export const buildMetadata = ({
   index = true
 }) => {
   const url = buildAbsoluteUrl(path);
+  const ogTitle = title.includes("Biozaz") ? title : `${title} | Biozaz`;
   return {
     title,
     description,
@@ -51,16 +52,16 @@ export const buildMetadata = ({
       }
     },
     openGraph: {
-      title,
+      title: ogTitle,
       description,
       url,
       siteName: "Biozaz",
-      images: [{ url: image, alt: title }],
+      images: [{ url: image, alt: ogTitle }],
       type
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: ogTitle,
       description,
       images: [image]
     }

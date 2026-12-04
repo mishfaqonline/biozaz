@@ -64,7 +64,7 @@ export const AuthProvider = ({ children }) => {
 
 export const useAuthUser = () => useContext(AuthContext);
 
-export const useRequireAuth = (redirectTo = "/") => {
+export const useRequireAuth = (redirectTo = "/login") => {
   const { user, loading } = useAuthUser();
 
   useEffect(() => {
@@ -79,13 +79,16 @@ export const signIn = async (email, password) => {
   const response = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password })
+    credentials: "same-origin",
+    cache: "no-store",
+    body: JSON.stringify({ email: String(email || "").trim().toLowerCase(), password })
   });
-  const json = await response.json();
+  let json = {};
+  try { json = await response.json(); } catch {}
   const result = {
-    ok: response.ok && !json.error,
+    ok: response.ok && !json?.error,
     user: json?.data || null,
-    error: json?.error || ""
+    error: json?.error || (response.ok ? "" : "Sign in failed. Please try again.")
   };
   if (result.ok) notifyAuthChange();
   return result;

@@ -16,6 +16,10 @@ const getUser = async (supabase, token) => {
 };
 
 export async function GET(request) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "feedback:list", key: ip, max: 60 }))) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json(
@@ -48,6 +52,10 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "feedback:create", key: ip, max: 10, windowMs: 600_000 }))) {
+    return NextResponse.json({ error: "Rate limit exceeded. Please try again later." }, { status: 429 });
+  }
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json(
@@ -67,7 +75,7 @@ export async function POST(request) {
   }
 
   const rating = Number(body?.rating);
-  const message = String(body?.message || "").trim();
+  const message = String(body?.message || "").trim().slice(0, 2000);
   if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
     return NextResponse.json({ error: "Rating must be between 1 and 5." }, { status: 400 });
   }

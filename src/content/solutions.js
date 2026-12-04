@@ -7,7 +7,7 @@ export const solutions = [
     slug: "pacs",
     name: "PACS",
     path: "/solutions/pacs",
-    title: "PACS Planning and Imaging Archives | Biozaz",
+    title: "PACS Planning and Imaging Archives",
     description:
       "Understand how PACS supports image storage and retrieval, and what facilities should confirm before deployment.",
     h1: "PACS for Diagnostic Imaging Workflows",
@@ -43,7 +43,7 @@ export const solutions = [
     slug: "dicom-viewer",
     name: "DICOM Viewer",
     path: "/solutions/dicom-viewer",
-    title: "DICOM Viewer and Zero-Footprint Access | Biozaz",
+    title: "DICOM Viewer and Zero-Footprint Access",
     description:
       "Learn how DICOM viewers support image review and what to check for browser-based, zero-footprint access.",
     h1: "DICOM Viewing for Clinical Review",
@@ -79,7 +79,7 @@ export const solutions = [
     slug: "his-integration",
     name: "HIS Integration",
     path: "/solutions/his-integration",
-    title: "HIS, RIS and EMR Integration Planning | Biozaz",
+    title: "HIS, RIS and EMR Integration Planning",
     description:
       "A practical overview of connecting imaging systems with hospital information systems and clinical workflows.",
     h1: "Connecting Imaging with Hospital Systems",
@@ -115,7 +115,7 @@ export const solutions = [
     slug: "imaging-infrastructure",
     name: "Imaging Infrastructure",
     path: "/solutions/imaging-infrastructure",
-    title: "Imaging Storage and Network Planning | Biozaz",
+    title: "Imaging Storage and Network Planning",
     description:
       "Plan storage capacity, network throughput and backup for diagnostic imaging environments.",
     h1: "Infrastructure for Imaging Workflows",
@@ -151,7 +151,7 @@ export const solutions = [
     slug: "support",
     name: "Support Planning",
     path: "/solutions/support",
-    title: "Equipment and Imaging Support Planning | Biozaz",
+    title: "Equipment and Imaging Support Planning",
     description:
       "How to plan training, maintenance and service coordination for medical equipment and imaging IT.",
     h1: "Practical Support for Equipment and Imaging IT",

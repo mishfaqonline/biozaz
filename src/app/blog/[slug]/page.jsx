@@ -54,16 +54,16 @@ export default async function BlogPostPage({ params }) {
   return (
     <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
       <Breadcrumbs items={breadcrumbs} />
-      <article className="card p-8 md:p-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">
+      <article className="card border border-line bg-white p-8 md:p-12">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">
           {post.category}
         </p>
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mt-3">{post.title}</h1>
-        <p className="text-slate-600 mt-4">{post.description}</p>
+        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-ink mt-3">{post.title}</h1>
+        <p className="text-muted mt-4">{post.description}</p>
         <div className="mt-8 space-y-8">
           {post.sections.map((section) => (
             <section key={section.heading}>
-              <h2 className="text-2xl font-bold text-slate-900">{section.heading}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{section.heading}</h2>
               <p className="text-slate-700 mt-3 leading-relaxed">{section.body}</p>
             </section>
           ))}
@@ -79,11 +79,11 @@ export default async function BlogPostPage({ params }) {
       </article>
 
       <section className="card p-8 md:p-10 mt-10">
-        <h2 className="text-3xl font-bold text-slate-900">Article FAQs</h2>
+        <h2 className="text-3xl font-semibold text-ink">Article FAQs</h2>
         <div className="mt-6 space-y-5">
           {post.faqs.map((faq) => (
             <div key={faq.question}>
-              <h3 className="text-lg font-bold text-slate-900">{faq.question}</h3>
+              <h3 className="text-lg font-semibold text-ink">{faq.question}</h3>
               <p className="text-slate-700 mt-2">{faq.answer}</p>
             </div>
           ))}
@@ -93,13 +93,13 @@ export default async function BlogPostPage({ params }) {
       <ProductsSection products={relatedProducts} />
 
       <section className="mt-12">
-        <h2 className="text-3xl font-bold text-slate-900">Related Articles</h2>
+        <h2 className="text-3xl font-semibold text-ink">Related Articles</h2>
         <div className="grid md:grid-cols-3 gap-6 mt-6">
           {relatedPosts.map((related) => (
             <Link key={related.slug} href={`/blog/${related.slug}`} className="card p-6 hover:shadow-md transition">
-              <p className="text-sm font-semibold text-sky-700">{related.category}</p>
-              <h3 className="text-xl font-bold text-slate-900 mt-2">{related.title}</h3>
-              <p className="text-slate-600 mt-3 text-sm">{related.description}</p>
+              <p className="text-sm font-semibold text-brand-teal">{related.category}</p>
+              <h3 className="text-xl font-semibold text-ink mt-2">{related.title}</h3>
+              <p className="text-muted mt-3 text-sm">{related.description}</p>
             </Link>
           ))}
         </div>

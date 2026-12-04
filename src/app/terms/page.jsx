@@ -21,7 +21,7 @@ export default function TermsPage() {
       <h1 className="section-heading">Terms of Use</h1>
       <article className="card p-8 md:p-10 mt-8 prose-slate text-slate-700 space-y-7">
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Website information</h2>
+          <h2 className="text-2xl font-semibold text-ink">Website information</h2>
           <p className="mt-2">
             Product descriptions and specifications on this website are provided for guidance.
             Configuration, availability, pricing and warranty terms should be confirmed with Biozaz
@@ -29,7 +29,7 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Not medical advice</h2>
+          <h2 className="text-2xl font-semibold text-ink">Not medical advice</h2>
           <p className="mt-2">
             Website content and articles are general information. Clinical decisions and equipment
             selection should be made by qualified healthcare professionals according to local
@@ -37,21 +37,21 @@ export default function TermsPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Enquiries and quotations</h2>
+          <h2 className="text-2xl font-semibold text-ink">Enquiries and quotations</h2>
           <p className="mt-2">
             Submitting an enquiry does not create a contract. Commercial terms are agreed separately
             after requirements have been reviewed.
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Client portal</h2>
+          <h2 className="text-2xl font-semibold text-ink">Client portal</h2>
           <p className="mt-2">
             Account credentials must be kept secure. Access to warranty, support and feedback
             records is restricted to authorized users and administrators.
           </p>
         </section>
         <section>
-          <h2 className="text-2xl font-bold text-slate-900">Contact</h2>
+          <h2 className="text-2xl font-semibold text-ink">Contact</h2>
           <p className="mt-2">
             {organization.name} · {organization.email} · {organization.telephone}
           </p>

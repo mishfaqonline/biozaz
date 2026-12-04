@@ -3,7 +3,7 @@ import React from "react";
 const styles = {
   primary: "btn-primary",
   secondary: "btn-secondary",
-  ghost: "text-sky-700 hover:text-sky-800"
+  ghost: "btn-ghost"
 };
 
 export default function Button({
@@ -11,11 +11,14 @@ export default function Button({
   className = "",
   variant = "primary",
   as: Tag = "button",
+  type,
   ...props
 }) {
   const base = styles[variant] || styles.primary;
+  // Preserve native button behavior. Defaulting to "button" breaks form submits.
+  const resolvedType = Tag === "button" ? type : undefined;
   return (
-    <Tag className={`${base} ${className}`.trim()} {...props}>
+    <Tag className={`${base} ${className}`.trim()} {...(resolvedType ? { type: resolvedType } : {})} {...props}>
       {children}
     </Tag>
   );

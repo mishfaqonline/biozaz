@@ -206,7 +206,7 @@ export async function PATCH(request) {
   if (body?.email) updates.email = String(body.email).trim().toLowerCase();
   if (body?.password) updates.password = String(body.password);
 
-  updates.user_metadata = { role: "client" };
+  // Preserve role; this admin endpoint manages client account records.
 
   if (typeof body?.suspended === "boolean") {
     updates.ban_duration = body.suspended ? "876000h" : "none";

@@ -18,14 +18,14 @@ export default function BlogPage() {
   ];
 
   return (
-    <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+    <main className="container-page pt-28 pb-20">
       <Breadcrumbs items={breadcrumbs} />
-      <section className="card p-8 md:p-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">Biozaz Blog</p>
-        <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mt-3">
+      <section className="card border border-line bg-white p-8 md:p-12">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">Biozaz Blog</p>
+        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-ink mt-3">
           Medical Equipment and Healthcare Technology Guides
         </h1>
-        <p className="text-slate-700 mt-5 max-w-3xl leading-relaxed">
+        <p className="text-muted mt-5 max-w-3xl leading-relaxed">
           Practical articles for hospitals, clinics, and imaging centers evaluating medical
           equipment, ultrasound systems, healthcare IT, diagnostic imaging, and maintenance planning.
         </p>
@@ -33,11 +33,11 @@ export default function BlogPage() {
 
       <section className="grid md:grid-cols-2 gap-6 mt-10">
         {blogPosts.map((post) => (
-          <Link key={post.slug} href={`/blog/${post.slug}`} className="card p-6 hover:shadow-md transition">
-            <p className="text-sm font-semibold text-sky-700">{post.category}</p>
-            <h2 className="text-2xl font-bold text-slate-900 mt-2">{post.title}</h2>
-            <p className="text-slate-600 mt-3">{post.description}</p>
-            <span className="inline-flex mt-5 text-sky-700 font-semibold">Read article</span>
+          <Link key={post.slug} href={`/blog/${post.slug}`} className="card border border-line bg-white p-6 transition hover:shadow-md">
+            <p className="text-sm font-semibold text-brand-teal">{post.category}</p>
+            <h2 className="text-2xl font-semibold text-ink mt-2">{post.title}</h2>
+            <p className="text-muted mt-3">{post.description}</p>
+            <span className="inline-flex mt-5 text-brand-teal font-semibold">Read article</span>
           </Link>
         ))}
       </section>

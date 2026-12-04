@@ -82,7 +82,7 @@ export default function ClientFeedbackPage() {
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                   />
-                  <Button className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Sending..." : "Submit Feedback"}
                   </Button>
                   {status && <p className="text-sm text-slate-600">{status}</p>}
