@@ -1,31 +1,59 @@
 "use client";
 
 import React from "react";
-import Card from "../../../components/ui/Card";
+import { LifeBuoy, Package, ShieldCheck, UsersRound } from "lucide-react";
+import AdminStatCard from "./AdminStatCard";
 
-const labelClass = "text-xs uppercase tracking-wide text-slate-500";
+export default function AdminStats({
+  productsCount = 0,
+  clientsCount = 0,
+  activeWarranties = 0,
+  pendingTickets = 0,
+  pendingWarranties = 0,
+  expiredWarranties = 0,
+  openTickets = 0,
+  inProgressTickets = 0,
+  categoriesCount = 0,
+  adminCount = 0,
+  suspendedCount = 0,
+  loading = false
+}) {
+  const cards = [
+    {
+      label: "Total products",
+      value: productsCount,
+      hint: `${categoriesCount} categor${categoriesCount === 1 ? "y" : "ies"} in the catalogue`,
+      icon: Package,
+      tone: "blue"
+    },
+    {
+      label: "Total clients",
+      value: clientsCount,
+      hint: `${adminCount} admin${adminCount === 1 ? "" : "s"} · ${suspendedCount} suspended`,
+      icon: UsersRound,
+      tone: "teal"
+    },
+    {
+      label: "Active warranties",
+      value: activeWarranties,
+      hint: `${pendingWarranties} pending · ${expiredWarranties} expired`,
+      icon: ShieldCheck,
+      tone: "emerald"
+    },
+    {
+      label: "Pending support",
+      value: pendingTickets,
+      hint: `${openTickets} open · ${inProgressTickets} in progress`,
+      icon: LifeBuoy,
+      tone: "amber"
+    }
+  ];
 
-export default function AdminStats({ email, usersCount, productsCount }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
-      <Card className="p-4 border-l-4 border-slate-900">
-        <p className={labelClass}>Signed In</p>
-        <p className="text-slate-900 font-semibold truncate">{email}</p>
-      </Card>
-      <Card className="p-4 border-l-4 border-emerald-500">
-        <p className={labelClass}>Registered Users</p>
-        <p className="text-slate-900 font-semibold">{usersCount}</p>
-      </Card>
-      <Card className="p-4 border-l-4 border-sky-500">
-        <p className={labelClass}>Products</p>
-        <p className="text-slate-900 font-semibold">{productsCount}</p>
-      </Card>
-      <Card className="p-4 border-l-4 border-amber-500">
-        <p className={labelClass}>Environment</p>
-        <p className="text-slate-900 font-semibold">
-          {process.env.NODE_ENV === "production" ? "Production" : "Development"}
-        </p>
-      </Card>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map((card) => (
+        <AdminStatCard key={card.label} {...card} loading={loading} />
+      ))}
     </div>
   );
 }
