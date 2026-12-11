@@ -16,21 +16,16 @@ test("admin login fails closed when DB limiter/store is unavailable", async () =
   assert.ok(res.retryAfter >= 1);
 });
 
-test("client login uses in-memory fallback when DB limiter/store is unavailable", async () => {
+test("client login also fails closed when DB limiter/store is unavailable", async () => {
   const res = await getLoginThrottle({ ip: "2.2.3.4", email: "client@example.com", portal: "client" });
-  assert.equal(res.blocked, false);
-  assert.equal(res.captchaRequired, false);
+  assert.equal(res.blocked, true);
+  assert.ok(res.retryAfter >= 1);
 });
 
-test("progressive delay increases after threshold failures (client memory fallback)", async () => {
-  const ip = "3.3.3.3";
-  const email = "person@example.com";
-  for (let i = 0; i < LOGIN_RATE_LIMITS.ipEmail.maxFailures; i++) {
-    await recordLoginFailure({ ip, email, portal: "client" });
-  }
-  const res = await getLoginThrottle({ ip, email, portal: "client" });
-  assert.equal(res.blocked, false);
-  assert.ok(res.delayMs >= LOGIN_RATE_LIMITS.ipEmail.blockBaseMs);
+test("login failure recording returns fail-closed state when store unavailable", async () => {
+  const res = await recordLoginFailure({ ip: "3.3.3.3", email: "person@example.com", portal: "client" });
+  // When store is unavailable the limiter returns MAX count (fail closed).
+  assert.ok(res.ipEmailCount >= LOGIN_RATE_LIMITS.ipEmail.maxFailures);
 });
 
 test("applyLoginDelay waits at least requested time", async () => {

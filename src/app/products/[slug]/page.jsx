@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import { getProductSlug, normalizeSlug } from "../../../utils/slug";
 import ProductPdfButton from "../../../components/ProductPdfButton";
@@ -25,9 +25,19 @@ import {
 
 export const revalidate = 60;
 
+const PRODUCT_SLUG_ALIASES = {
+  // Canon Aplio Go: legacy/alternate slug -> canonical slug
+  "canon-aplio-go-ultrasound": "canon-aplio-go"
+};
+
+const resolveCanonicalSlug = (slug) => {
+  const normalized = normalizeSlug(slug);
+  return PRODUCT_SLUG_ALIASES[normalized] || normalized;
+};
+
 const findProduct = async (slug) => {
   const supabase = createSupabaseServerClient();
-  const target = normalizeSlug(slug);
+  const target = resolveCanonicalSlug(slug);
   if (supabase) {
     const { data } = await supabase
       .from("products")
@@ -88,6 +98,12 @@ export async function generateMetadata({ params }) {
   const product = await findProduct(slug);
   if (!product) return {};
 
+  const canonicalSlug = getProductSlug(product);
+  const requested = normalizeSlug(slug);
+  if (requested && requested !== normalizeSlug(canonicalSlug)) {
+    permanentRedirect(`/products/${canonicalSlug}`);
+  }
+
   const title = product.metaTitle || product.name;
   const description = truncateDescription(product.metaDescription || product.fullDetails);
   const image = normalizeUrl(product.images?.[0]) || normalizeUrl("/icon-512.png");
@@ -95,7 +111,7 @@ export async function generateMetadata({ params }) {
   return buildMetadata({
     title,
     description,
-    path: `/products/${getProductSlug(product)}`,
+    path: `/products/${canonicalSlug}`,
     image,
     type: "website"
   });
@@ -105,6 +121,12 @@ export default async function ProductPage({ params }) {
   const { slug } = await params;
   const product = await findProduct(slug);
   if (!product) notFound();
+
+  const canonicalSlug = getProductSlug(product);
+  const requested = normalizeSlug(slug);
+  if (requested && requested !== normalizeSlug(canonicalSlug)) {
+    permanentRedirect(`/products/${canonicalSlug}`);
+  }
 
   const productUrl = buildAbsoluteUrl(`/products/${getProductSlug(product)}`);
   const relatedProducts = allProducts

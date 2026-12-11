@@ -101,7 +101,18 @@ const isProtectedPath = (pathname) => {
   );
 };
 
+const LEGACY_PRODUCT_REDIRECTS = {
+  "/products/canon-aplio-go-ultrasound": "/products/canon-aplio-go"
+};
+
 export async function middleware(request) {
+  const legacyRedirectTarget = LEGACY_PRODUCT_REDIRECTS[request.nextUrl.pathname];
+  if (legacyRedirectTarget) {
+    const url = request.nextUrl.clone();
+    url.pathname = legacyRedirectTarget;
+    return NextResponse.redirect(url, 301);
+  }
+
   const nonce = btoa(crypto.randomUUID());
   // Trust the proxy header when present, otherwise the request URL protocol.
   const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();

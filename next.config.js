@@ -56,6 +56,16 @@ const nextConfig = {
       ? [{ protocol: "https", hostname: supabaseHost }]
       : []
   },
+  async redirects() {
+    return [
+      {
+        source: "/products/canon-aplio-go-ultrasound",
+        destination: "/products/canon-aplio-go",
+        permanent: true,
+        statusCode: 301
+      }
+    ];
+  },
   async headers() {
     return [
       {

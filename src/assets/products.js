@@ -13,7 +13,7 @@ export const allProducts = [
     id: 1,
     category: "Ultrasound",
     name: "Canon Aplio Go",
-    slug: "canon-aplio-go-ultrasound",
+    slug: "canon-aplio-go",
     metaTitle: "Canon Aplio Go Ultrasound System",
     metaDescription:
       "Portable Canon Aplio Go ultrasound with SMI, AI scan assist, and multi-probe support for clinics, hospitals, and mobile imaging.",

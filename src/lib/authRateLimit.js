@@ -41,14 +41,8 @@ const saveMem = (scope, keyHash, entry) => memory.set(memKey(scope, keyHash), en
 const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = true, failClosedOnMissingStore = false }) => {
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
-    if (failClosedOnMissingStore) {
-      return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
-    }
-    const entry = getMem(scope, keyHash, windowMs);
-    if (increment) entry.count += 1;
-    if (blockMs > 0) entry.blockedUntil = Math.max(entry.blockedUntil || 0, now() + blockMs);
-    saveMem(scope, keyHash, entry);
-    return { count: entry.count, blockedUntil: entry.blockedUntil ? asIso(entry.blockedUntil) : null, store: "memory" };
+    // No shared store configured: fail closed for login safety.
+    return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
   }
 
   const { data, error } = await supabase.rpc("check_and_record_login_attempt", {
@@ -66,16 +60,9 @@ const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = 
     const msg = String(error?.message || "").toLowerCase();
     const missing = error?.code === "42P01" || error?.code === "42883" || msg.includes("does not exist") || msg.includes("function") || msg.includes("relation");
     if (missing) {
-      if (failClosedOnMissingStore) {
-        console.warn("[authRateLimit] shared store missing; fail-closed for privileged login");
-        return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
-      }
-      const entry = getMem(scope, keyHash, windowMs);
-      if (increment) entry.count += 1;
-      if (blockMs > 0) entry.blockedUntil = Math.max(entry.blockedUntil || 0, now() + blockMs);
-      saveMem(scope, keyHash, entry);
-      console.warn("[authRateLimit] shared store missing; using stricter memory fallback");
-      return { count: entry.count, blockedUntil: entry.blockedUntil ? asIso(entry.blockedUntil) : null, store: "memory_fallback" };
+      // Required security store unavailable (migration not applied): fail closed.
+      console.warn("[authRateLimit] shared store missing; fail-closed");
+      return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
     }
     return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "error" };
   }
