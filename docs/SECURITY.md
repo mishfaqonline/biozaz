@@ -34,6 +34,14 @@ Public product queries use a column allowlist that excludes `client_price`. The 
 
 Public enquiry submissions are validated, rate limited and stored only after confirmation from Supabase. No email delivery is claimed. See `docs/ENQUIRIES.md`.
 
+## Public feedback
+
+- `/api/feedback/public` returns only an anonymous aggregate: `averageRating` and `count`. It never returns free-text messages, names, email addresses, hospital names, client IDs, ticket IDs or other internal fields.
+- The endpoint remains rate limited, and empty or invalid ratings produce `{ averageRating: null, count: 0 }`.
+- Free-text feedback stays private. It is available to authenticated administrators through the protected `/api/feedback` route, and clients can only read their own records.
+- There is no verified consent, moderation or publication-approval record in the database schema. Public testimonial publication requires a future verified consent and moderation process.
+- No database migration has been performed for this change.
+
 ## Resolved storage controls
 
 - The additive storage-policy migration in `docs/migrations/2026-11-29-harden-storage-policies.sql` was approved by the owner and executed on 2026-11-29.

@@ -1,4 +1,33 @@
 /** @type {import('next').NextConfig} */
+const os = require("node:os");
+
+// Development-only: phones and tablets on the same network open the dev server
+// by its LAN address. Next.js blocks dev-only chunks and HMR for hosts that are
+// not listed here, which leaves those devices with an unhydrated page (menus
+// and forms do nothing). Auto-allow this machine's LAN addresses; set
+// ALLOWED_DEV_ORIGINS (comma separated) for a custom hostname.
+const devLanOrigins =
+  process.env.NODE_ENV === "development"
+    ? Object.values(os.networkInterfaces())
+        .flat()
+        .filter((entry) => entry && entry.family === "IPv4" && !entry.internal)
+        .map((entry) => entry.address)
+    : [];
+const allowedDevOrigins =
+  process.env.NODE_ENV === "development"
+    ? Array.from(
+        new Set([
+          "localhost",
+          "127.0.0.1",
+          ...devLanOrigins,
+          ...(process.env.ALLOWED_DEV_ORIGINS || "")
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean)
+        ])
+      )
+    : undefined;
+
 const supabaseHost = (() => {
   const configured =
     process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
@@ -14,6 +43,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  ...(allowedDevOrigins ? { allowedDevOrigins } : {}),
   devIndicators: {
     buildActivity: false
   },

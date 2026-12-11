@@ -4,20 +4,22 @@
 **Audit type:** Read-only Stage 1 audit (no source files modified)  
 **Repository state during audit:** clean `main` at `861600c15c11bedfe58558153b75151f25263717`
 
+> **Update — 2026-12-06:** Sections 4–5 below are historical findings from the original audit. Several P0/P1 items have since been resolved. Current local status: `npm run lint` reports **0 errors, 14 warnings**; `npm run build` succeeds; the security smoke test passes 15/15 against a local production server. Blog routes, enquiry storage, server-side portal protection and public pricing protection are implemented. Product pages now emit truthful `ItemPage` JSON-LD instead of ineligible `Product` rich results. See `docs/SEO.md` and `docs/FINAL_VERIFICATION.md` for current detail.
+
 ## 1. Technology stack
 
 | Area | Finding |
 | --- | --- |
-| Framework | Next.js 16.1.6 App Router (Turbopack) |
-| UI runtime | React 18.3.1 / React DOM 18.3.1 |
+| Framework | Next.js 16.4.6 App Router (Turbopack) |
+| UI runtime | React 18.3.1 / React DOM 18.3.1 (Next.js 16 warns that React 18 is deprecated) |
 | Language | JavaScript/JSX; no TypeScript configuration present |
 | Styling | Tailwind CSS 3.4 with global component classes |
-| Fonts | `Plus_Jakarta_Sans` and `Cormorant_Garamond` via `next/font/google` |
+| Fonts | `Inter` via `next/font/google` |
 | Database | Supabase (`@supabase/supabase-js` 2.95.3) |
 | Other dependencies | `lucide-react`, `jspdf`, `react-hook-form` (unused in audited source) |
 | Missing dependency | `src/utils/mailer.js` imports `nodemailer`, which is not installed. The file is currently unreferenced |
 | Runtime | Node 22.21.0 locally; Next.js requires Node >= 20.9.0 |
-| Deployment | `netlify.toml` present. No Vercel configuration found |
+| Deployment | Production responds from Vercel (`server: Vercel`); no deployment was performed during this audit |
 
 ## 2. Architecture
 
