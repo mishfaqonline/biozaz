@@ -17,7 +17,7 @@ export default function CategoryPage({ category }) {
   ];
 
   return (
-    <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+    <main id="main-content" className="max-w-6xl mx-auto pt-24 pb-20 px-4">
       <Breadcrumbs items={breadcrumbs} />
 
       <section className="card p-8 md:p-12">

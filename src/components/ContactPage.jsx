@@ -5,7 +5,7 @@ import HomeSupportAndRatings from "./HomeSupportAndRatings";
 
 const ContactPage = () => {
   return (
-    <section id="contact" className="py-20 px-4 max-w-6xl mx-auto">
+    <main id="main-content" className="py-20 px-4 max-w-6xl mx-auto">
       <div className="text-center mb-12">
         <h1 className="section-heading">Contact Biozaz</h1>
         <p className="section-subtitle">
@@ -83,7 +83,7 @@ const ContactPage = () => {
           </div>
         </div>
       </div>
-    </section>
+    </main>
   );
 };
 

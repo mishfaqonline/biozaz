@@ -20,7 +20,7 @@ const focusAreas = [
 ];
 
 const AboutPage = () => (
-  <section id="about" className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+  <main id="main-content" className="max-w-6xl mx-auto pt-24 pb-20 px-4">
     <div className="text-center mb-12">
       <p className="eyebrow">About Biozaz</p>
       <h1 className="section-heading mt-3">Medical Equipment and Healthcare Technology</h1>
@@ -78,7 +78,7 @@ const AboutPage = () => (
         <Button as={Link} href="/contact" variant="secondary">Contact the team</Button>
       </div>
     </Card>
-  </section>
+  </main>
 );
 
 export default AboutPage;

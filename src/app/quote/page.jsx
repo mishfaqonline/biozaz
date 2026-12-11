@@ -20,7 +20,7 @@ export default async function QuotePage({ searchParams }) {
   ];
 
   return (
-    <main className="container-page max-w-5xl pt-28 pb-20">
+    <main id="main-content" className="container-page max-w-5xl pt-28 pb-20">
       <Breadcrumbs items={breadcrumbs} />
       <div className="grid md:grid-cols-2 gap-10 items-start">
         <div>

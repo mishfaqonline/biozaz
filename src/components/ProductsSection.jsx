@@ -108,12 +108,12 @@ const ProductsSection = ({
               id={slug}
               className="relative bg-white border border-slate-200 rounded-2xl shadow-sm transition-transform hover:-translate-y-1 hover:shadow-md"
             >
-              <div className="overflow-hidden rounded-t-2xl h-64 group relative">
-                <Link href={`/products/${slug}`}>
+              <div className="overflow-hidden rounded-t-2xl h-64 group">
+                <Link href={`/products/${slug}`} className="relative block h-full w-full">
                   <Image
                     src={imageSrc}
                     alt={product.imageAlts?.[0] || product.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
                     priority={index < 3}

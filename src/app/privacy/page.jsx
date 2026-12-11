@@ -16,7 +16,7 @@ export default function PrivacyPage() {
   ];
 
   return (
-    <main className="max-w-4xl mx-auto pt-24 pb-20 px-4">
+    <main id="main-content" className="max-w-4xl mx-auto pt-24 pb-20 px-4">
       <Breadcrumbs items={breadcrumbs} />
       <h1 className="section-heading">Privacy Policy</h1>
       <article className="card p-8 md:p-10 mt-8 prose-slate text-slate-700 space-y-7">
