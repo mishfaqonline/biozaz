@@ -21,26 +21,32 @@ const getSupabaseOrigin = () => {
   }
 };
 
-const buildContentSecurityPolicy = (nonce) => {
+const buildContentSecurityPolicy = (nonce, { secure = false } = {}) => {
   const supabaseOrigin = getSupabaseOrigin();
   const devEval = isDev ? " 'unsafe-eval'" : "";
-  return [
+  const directives = [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval} https://www.googletagmanager.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval} https://www.googletagmanager.com https://challenges.cloudflare.com`,
     `style-src 'self' 'nonce-${nonce}'`,
     // Inline style attributes are used by the UI; inline style elements need a nonce.
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self' data: https:",
-    `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""} https://www.google-analytics.com https://region1.google-analytics.com`,
-    "frame-src https://www.google.com https://www.google.com/maps https://maps.google.com",
-    "worker-src 'self' blob:",
-    "upgrade-insecure-requests"
-  ].join("; ");
+    `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""} https://www.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com`,
+    "frame-src https://www.google.com https://www.google.com/maps https://maps.google.com https://challenges.cloudflare.com",
+    "worker-src 'self' blob:"
+  ];
+  // Only upgrade subresource requests when the document itself was served over
+  // HTTPS. On a plain-HTTP origin (for example a phone previewing the LAN
+  // address http://192.168.x.x:3000) this directive would rewrite every
+  // same-origin stylesheet, script and image to https:// and fail with
+  // ERR_SSL_PROTOCOL_ERROR, leaving the page unstyled and unhydrated.
+  if (secure) directives.push("upgrade-insecure-requests");
+  return directives.join("; ");
 };
 
 const isAdmin = async (userId, url, serviceKey) => {
@@ -94,13 +100,20 @@ const isProtectedPath = (pathname) => {
 
 export async function middleware(request) {
   const nonce = btoa(crypto.randomUUID());
-  const csp = buildContentSecurityPolicy(nonce);
+  // Trust the proxy header when present, otherwise the request URL protocol.
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const secure =
+    (forwardedProto || request.nextUrl.protocol.replace(/:$/, "")) === "https";
+  const csp = buildContentSecurityPolicy(nonce, { secure });
   const requestHeaders = new Headers(request.headers);
 
   // This header is internal: never accept one supplied by a browser.
   requestHeaders.delete(ACCESS_TOKEN_HEADER);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set(CSP_HEADER, csp);
+  // Lets the root layout render the administration area without the public
+  // marketing header/footer while keeping every route on one App Router tree.
+  requestHeaders.set("x-pathname", request.nextUrl.pathname);
 
   const nextRequest = new NextRequest(request.url, { headers: requestHeaders });
   const { cookies: pendingCookies, response: cookieTarget } = createCookieTarget();

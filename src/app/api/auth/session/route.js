@@ -1,29 +1,29 @@
 import { NextResponse } from "next/server";
-import {
-  applyPendingCookies,
-  createCookieTarget,
-  createServerSupabase
-} from "../../../../lib/supabase/ssr";
+import { getRequestToken } from "../../../../lib/supabase/ssr";
+
+const decodeJwtPayload = (token) => {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    return JSON.parse(Buffer.from(padded, "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+};
 
 export async function GET(request) {
-  const { cookies: pendingCookies, response: cookieTarget } = createCookieTarget();
-  const supabase = createServerSupabase({ request, response: cookieTarget });
-  if (!supabase) {
-    return NextResponse.json({ user: null });
-  }
+  // Middleware strips any client-supplied internal header and only injects it
+  // after resolving the server-side cookie session. Decode locally to avoid
+  // extra Supabase Auth network calls (which can trigger rate limits).
+  const token = getRequestToken(request);
+  if (!token) return NextResponse.json({ user: null });
 
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) {
-    return NextResponse.json({ user: null });
-  }
+  const payload = decodeJwtPayload(token);
+  const id = payload?.sub || null;
+  const email = payload?.email || null;
+  if (!id) return NextResponse.json({ user: null });
 
-  return applyPendingCookies(
-    pendingCookies,
-    NextResponse.json({
-      user: {
-        id: data.user.id,
-        email: data.user.email || null
-      }
-    })
-  );
+  return NextResponse.json({ user: { id, email } });
 }

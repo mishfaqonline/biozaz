@@ -23,24 +23,42 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const requestRef = useRef(0);
+  const lastRefreshRef = useRef(0);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async ({ force = false } = {}) => {
+    const now = Date.now();
+    // Avoid refetch storms from focus/visibility/scroll-adjacent browser events.
+    if (!force && now - lastRefreshRef.current < 15000) return;
+    lastRefreshRef.current = now;
+
     const request = ++requestRef.current;
     try {
       const response = await fetch("/api/auth/session", { cache: "no-store" });
+      if (!response.ok) {
+        // Transient server/network failure: keep current auth state to prevent UI flicker.
+        return;
+      }
       const json = await response.json();
-      if (request === requestRef.current) setUser(json?.user || null);
+      if (request === requestRef.current) {
+        const nextUser = json?.user || null;
+        setUser((prev) => {
+          // Background refresh: don't drop an existing session on ambiguous null.
+          if (!force && !nextUser && prev) return prev;
+          if (prev?.id === nextUser?.id && (prev?.email || null) === (nextUser?.email || null)) return prev;
+          return nextUser;
+        });
+      }
     } catch {
-      if (request === requestRef.current) setUser(null);
+      // Transient network failure: keep current auth state to prevent UI flicker.
     } finally {
       if (request === requestRef.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    refresh();
+    refresh({ force: true });
 
-    const handleAuthChange = () => refresh();
+    const handleAuthChange = () => refresh({ force: true });
     const handleFocus = () => refresh();
     const handleVisibility = () => {
       if (document.visibilityState === "visible") refresh();
@@ -75,20 +93,25 @@ export const useRequireAuth = (redirectTo = "/login") => {
   return user;
 };
 
-export const signIn = async (email, password) => {
+export const signIn = async (email, password, turnstileToken = "") => {
   const response = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
     cache: "no-store",
-    body: JSON.stringify({ email: String(email || "").trim().toLowerCase(), password })
+    body: JSON.stringify({
+      email: String(email || "").trim().toLowerCase(),
+      password,
+      turnstileToken: String(turnstileToken || "")
+    })
   });
   let json = {};
   try { json = await response.json(); } catch {}
   const result = {
     ok: response.ok && !json?.error,
     user: json?.data || null,
-    error: json?.error || (response.ok ? "" : "Sign in failed. Please try again.")
+    error: json?.error || (response.ok ? "" : "Sign in failed. Please try again."),
+    captchaRequired: Boolean(json?.captchaRequired)
   };
   if (result.ok) notifyAuthChange();
   return result;

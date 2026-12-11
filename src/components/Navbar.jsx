@@ -144,7 +144,7 @@ const Navbar = () => {
                 </>
               ) : (
                 <Link href="/login" aria-current={accountActive ? "page" : undefined} className={navLinkClass(accountActive)}>
-                  Login
+                  Client portal
                 </Link>
               )}
             </div>
@@ -202,7 +202,7 @@ const Navbar = () => {
                   </>
                 ) : (
                   <Link href="/login" onClick={closeMenu} className="rounded-md px-3 py-3 text-sm font-semibold text-muted hover:bg-canvas hover:text-ink">
-                    Login
+                    Client portal
                   </Link>
                 )}
               </div>
