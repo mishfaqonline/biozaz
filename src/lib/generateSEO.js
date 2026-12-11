@@ -1,13 +1,19 @@
 export const generateMetaTitle = (product) => {
-  if (!product.name || !product.category) return "";
-  return `${product.name} | ${product.category} – Biozaz`;
+  if (!product?.name) return "";
+  // The root layout applies the "| Biozaz" suffix once. Do not store the brand
+  // inside generated titles or it will render twice.
+  return product.category ? `${product.name} | ${product.category}` : product.name;
 };
 
 export const generateMetaDescription = (product, maxChars = 155) => {
   const source = product.full_details?.trim() || product.short_specs?.join(", ") || "";
   if (!source) return "";
-  let desc = `${product.name}: ${source}`;
-  if (desc.length > maxChars) desc = desc.slice(0, maxChars - 3) + "...";
+  let desc = `${product.name}: ${source}`.replace(/\s+/g, " ").trim();
+  if (desc.length > maxChars) {
+    const trimmed = desc.slice(0, maxChars).trimEnd();
+    const lastSpace = trimmed.lastIndexOf(" ");
+    desc = (lastSpace > 60 ? trimmed.slice(0, lastSpace) : trimmed).trimEnd();
+  }
   return desc;
 };
 
@@ -41,12 +47,13 @@ export const generateImageAlts = (product) => {
   });
 };
 
-export const generateSEO = (product) => {
-  return {
+export const generateSEO = (product, { includeSlug = true } = {}) => {
+  const seo = {
     meta_title: generateMetaTitle(product),
     meta_description: generateMetaDescription(product),
     keywords: generateKeywords(product),
-    slug: generateSlug(product.name),
     image_alts: generateImageAlts(product)
   };
+  if (includeSlug) seo.slug = generateSlug(product.name);
+  return seo;
 };

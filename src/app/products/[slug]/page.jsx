@@ -16,8 +16,7 @@ import {
   buildMetadata,
   breadcrumbJsonLd as buildBreadcrumbJsonLd,
   faqJsonLd,
-  buildAbsoluteUrl,
-  organization
+  buildAbsoluteUrl
 } from "../../../lib/site";
 import {
   PUBLIC_PRODUCT_COLUMNS,
@@ -42,12 +41,16 @@ const findProduct = async (slug) => {
   return fallback ? withPublicProductFields(fallback) : null;
 };
 
-const normalizeUrl = (url) => {
-  if (!url) return undefined;
+const normalizeUrl = (value) => {
+  const url = typeof value === "string" ? value : value?.src;
+  if (!url || typeof url !== "string") return undefined;
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
   if (url.startsWith("/")) return buildAbsoluteUrl(url);
   return buildAbsoluteUrl(`/${url}`);
 };
+
+const normalizeProductImages = (images = []) =>
+  [...new Set((images || []).map((image) => normalizeUrl(image)).filter(Boolean))];
 
 const truncateDescription = (value, max = 155) => {
   const text = String(value || "").replace(/\s+/g, " ").trim();
@@ -87,14 +90,14 @@ export async function generateMetadata({ params }) {
 
   const title = product.metaTitle || product.name;
   const description = truncateDescription(product.metaDescription || product.fullDetails);
-  const image = normalizeUrl(product.images?.[0]?.src || product.images?.[0] || "/icon-512.png");
+  const image = normalizeUrl(product.images?.[0]) || normalizeUrl("/icon-512.png");
 
   return buildMetadata({
     title,
     description,
     path: `/products/${getProductSlug(product)}`,
     image,
-    type: "article"
+    type: "website"
   });
 }
 
@@ -117,17 +120,23 @@ export default async function ProductPage({ params }) {
   const specs = product.specs && typeof product.specs === "object" ? Object.entries(product.specs) : [];
   const features = Array.isArray(product.features) ? product.features : [];
 
-  const productJsonLd = {
+  // Products are quotation-only: no verified public price, product-specific
+  // review or rating exists, so Product rich-result markup is intentionally
+  // not emitted. ItemPage describes the page truthfully instead.
+  const productImages = normalizeProductImages(product.images);
+  const productPageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
+    "@type": "ItemPage",
     name: product.name,
     description: product.metaDescription || product.fullDetails,
-    image: (product.images || []).map((img) => normalizeUrl(img?.src || img)).filter(Boolean),
-    brand: { "@type": "Brand", name: organization.name },
-    seller: { "@type": "Organization", name: organization.name, url: organization.url },
-    category: product.category,
-    sku: String(product.id),
-    url: productUrl
+    url: productUrl,
+    isPartOf: { "@type": "WebSite", name: "Biozaz", url: buildAbsoluteUrl("/") },
+    ...(productImages.length
+      ? {
+          image: productImages,
+          primaryImageOfPage: { "@type": "ImageObject", url: productImages[0] }
+        }
+      : {})
   };
 
   return (
@@ -280,7 +289,7 @@ export default async function ProductPage({ params }) {
           </div>
         </section>
 
-        <JsonLd data={productJsonLd} />
+        <JsonLd data={productPageJsonLd} />
         <JsonLd data={buildBreadcrumbJsonLd(breadcrumbs)} />
         <JsonLd data={faqJsonLd(faqs)} />
       </div>

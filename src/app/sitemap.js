@@ -27,6 +27,7 @@ export default async function sitemap() {
     "/terms",
     "/blog",
     "/solutions",
+    "/resources/glossary",
     ...solutionList.map((solution) => solution.path),
     ...categoryList.map((category) => category.path),
     ...blogPosts.map((post) => `/blog/${post.slug}`)
@@ -35,6 +36,13 @@ export default async function sitemap() {
     changeFrequency: "weekly",
     priority: route === "" ? 1.0 : 0.8
   }));
+
+  // Use known publish dates for blog posts when available (no guessed "last updated" dates).
+  const postDateByPath = new Map(blogPosts.map((post) => [`/blog/${post.slug}`, post.date]));
+  for (const route of staticRoutes) {
+    const postDate = postDateByPath.get(new URL(route.url).pathname);
+    if (postDate) route.lastModified = new Date(`${postDate}T00:00:00Z`).toISOString();
+  }
 
   const productRoutes = sitemapProducts.map((product) => {
     const updatedAt = product.updated_at || product.updatedAt;

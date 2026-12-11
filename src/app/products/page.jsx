@@ -3,7 +3,7 @@ import { getProductSlug } from "../../utils/slug";
 import { fromDbProduct } from "../../utils/productMap";
 import { createSupabaseServerClient } from "../../lib/supabase/server";
 import { allProducts } from "../../assets/products";
-import { buildMetadata, breadcrumbJsonLd, buildAbsoluteUrl, organization } from "../../lib/site";
+import { buildMetadata, breadcrumbJsonLd, buildAbsoluteUrl } from "../../lib/site";
 import {
   PUBLIC_PRODUCT_COLUMNS,
   withPublicProductFieldsList
@@ -21,34 +21,23 @@ export const metadata = buildMetadata({
 
 export const revalidate = 60;
 
-const normalizeUrl = (url) => {
-  if (!url) return undefined;
-  if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  if (url.startsWith("/")) return buildAbsoluteUrl(url);
-  return buildAbsoluteUrl(`/${url}`);
-};
-
-const productsItemList = (products) => ({
+// Products are quotation-only with no verified offers, reviews or ratings.
+// Emit a truthful, URL-based collection instead of ineligible Product markup.
+const productsCollectionJsonLd = (products) => ({
   "@context": "https://schema.org",
-  "@type": "ItemList",
+  "@type": "CollectionPage",
   name: "Biozaz Products",
-  itemListElement: products.map((product, index) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    url: buildAbsoluteUrl(`/products/${getProductSlug(product)}`),
-    item: {
-      "@type": "Product",
+  url: buildAbsoluteUrl("/products"),
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: products.length,
+    itemListElement: products.map((product, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
       name: product.name,
-      description: product.metaDescription || product.fullDetails,
-      image: normalizeUrl(product.images?.[0]),
-      seller: {
-        "@type": "Organization",
-        name: organization.name,
-        url: organization.url
-      },
-      category: product.category
-    }
-  }))
+      url: buildAbsoluteUrl(`/products/${getProductSlug(product)}`)
+    }))
+  }
 });
 
 export default async function Page({ searchParams }) {
@@ -77,7 +66,7 @@ export default async function Page({ searchParams }) {
   ];
 
   return (
-    <main className="container-page pt-28 pb-20">
+    <main id="main-content" className="container-page pt-28 pb-20">
       <Breadcrumbs items={breadcrumbs} />
       <section className="card border border-line bg-white p-8 md:p-12">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">
@@ -97,7 +86,7 @@ export default async function Page({ searchParams }) {
         initialCategory={category}
         initialSearch={search}
       />
-      <JsonLd data={productsItemList(visibleProducts)} />
+      <JsonLd data={productsCollectionJsonLd(visibleProducts)} />
       <JsonLd data={breadcrumbJsonLd(breadcrumbs)} />
     </main>
   );

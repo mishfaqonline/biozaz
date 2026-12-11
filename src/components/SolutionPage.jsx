@@ -14,7 +14,7 @@ export default function SolutionPage({ solution }) {
   const related = solutionList.filter((item) => item.slug !== solution.slug).slice(0, 3);
 
   return (
-    <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+    <main id="main-content" className="max-w-6xl mx-auto pt-24 pb-20 px-4">
       <Breadcrumbs items={breadcrumbs} />
 
       <section className="card p-8 md:p-12">
@@ -22,6 +22,11 @@ export default function SolutionPage({ solution }) {
           {solution.eyebrow}
         </p>
         <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mt-3">{solution.h1}</h1>
+        {solution.directAnswer ? (
+          <p className="mt-5 max-w-3xl text-base md:text-lg text-slate-700 leading-relaxed">
+            {solution.directAnswer}
+          </p>
+        ) : null}
         <div className="mt-6 space-y-5 text-slate-700 leading-relaxed">
           {solution.intro.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>

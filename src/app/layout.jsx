@@ -7,7 +7,7 @@ import { Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
 import JsonLd from "../components/JsonLd";
-import { buildMetadata, organizationJsonLd, websiteJsonLd, siteUrl } from "../lib/site";
+import { buildMetadata, organizationJsonLd, websiteJsonLd, siteUrl, brand } from "../lib/site";
 import { AuthProvider } from "../lib/useAuth";
 
 const inter = Inter({
@@ -35,8 +35,8 @@ export const metadata = {
     path: "/"
   }),
   title: {
-    default: `Biozaz | ${defaultTitle}`,
-    template: "%s | Biozaz"
+    default: `${brand.displayName} | ${defaultTitle}`,
+    template: `%s | ${brand.displayName}`
   },
   icons: {
     icon: [
@@ -63,7 +63,10 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const missingPublicEnv = getMissingPublicEnv();
-  const nonce = (await headers()).get("x-nonce") || undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") || undefined;
+  const pathname = requestHeaders.get("x-pathname") || "";
+  const isAdminArea = pathname === "/admin" || pathname.startsWith("/admin/");
   return (
     <html lang="en">
       <head>
@@ -81,10 +84,10 @@ export default async function RootLayout({ children }) {
               Missing public env vars: {missingPublicEnv.join(", ")}
             </div>
           ) : null}
-          <Navbar />
-          <WhatsAppButton />
+          {isAdminArea ? null : <Navbar />}
+          {isAdminArea ? null : <WhatsAppButton />}
           {children}
-          <Footer />
+          {isAdminArea ? null : <Footer />}
         </AuthProvider>
       </body>
     </html>

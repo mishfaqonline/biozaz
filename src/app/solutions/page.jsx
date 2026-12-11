@@ -18,7 +18,7 @@ const breadcrumbs = [
 
 export default function Page() {
   return (
-    <main className="container-page pt-28 pb-20">
+    <main id="main-content" className="container-page pt-28 pb-20">
       <Breadcrumbs items={breadcrumbs} />
       <section className="card border border-line bg-white p-8 md:p-12">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">
@@ -55,6 +55,7 @@ export default function Page() {
           <Link href="/quote" className="text-brand-teal font-semibold underline underline-offset-4">Request a quote</Link>
           <Link href="/contact" className="text-brand-teal font-semibold underline underline-offset-4">Contact the team</Link>
           <Link href="/healthcare-it" className="text-brand-teal font-semibold underline underline-offset-4">Healthcare IT overview</Link>
+          <Link href="/resources/glossary" className="text-brand-teal font-semibold underline underline-offset-4">Imaging glossary</Link>
         </div>
       </section>
 

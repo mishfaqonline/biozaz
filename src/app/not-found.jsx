@@ -1,14 +1,15 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Page Not Found | Biozaz",
+  // The root layout template appends "| Biozaz" once.
+  title: "Page Not Found",
   description: "The requested Biozaz page could not be found.",
   robots: { index: false, follow: true }
 };
 
 export default function NotFound() {
   return (
-    <main className="max-w-4xl mx-auto pt-32 pb-24 px-4 text-center">
+    <main id="main-content" className="max-w-4xl mx-auto pt-32 pb-24 px-4 text-center">
       <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">404</p>
       <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mt-3">Page not found</h1>
       <p className="text-slate-600 mt-4 max-w-2xl mx-auto">

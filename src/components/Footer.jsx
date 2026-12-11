@@ -2,6 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import logo from "../assets/images/biozaz-logo.png";
+import { brand, organization } from "../lib/site";
 
 const Footer = () => {
   const year = new Date().getFullYear();
@@ -10,14 +11,14 @@ const Footer = () => {
       <div className="container-page grid gap-10 py-12 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-3">
-            <div className="rounded-md bg-white px-3 py-2"><Image src={logo} alt="Biozaz logo" width={150} height={46} className="h-9 w-auto" /></div>
+            <div className="rounded-md bg-white px-3 py-2"><Image src={logo} alt={`${brand.displayName} logo`} width={150} height={46} className="h-9 w-auto" /></div>
             <div>
-              <p className="text-lg font-semibold text-white">Biozaz</p>
+              <p className="text-lg font-semibold text-white">{brand.displayName}</p>
               <p className="text-sm text-slate-300">Medical equipment and healthcare IT</p>
             </div>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-6 text-slate-300">
-            Biozaz supplies ultrasound systems, diagnostic equipment, and healthcare IT solutions for hospitals,
+            {brand.displayName} supplies ultrasound systems, diagnostic equipment, and healthcare IT solutions for hospitals,
             clinics, and diagnostic centres.
           </p>
         </div>
@@ -48,12 +49,14 @@ const Footer = () => {
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-white">Contact</h2>
           <address className="mt-4 space-y-2 text-sm not-italic leading-6 text-slate-300">
-            <p>G2 13A-A, SMCHS, Karachi 75400, Pakistan</p>
-            <p><a href="tel:+923364446339" className="hover:text-white">+92 336 4446339</a></p>
-            <p><a href="mailto:info@biozaz.com" className="hover:text-white">info@biozaz.com</a></p>
+            <p>{organization.address.streetAddress}, {organization.address.addressLocality} {organization.address.postalCode}, Pakistan</p>
+            <p><a href={`tel:${organization.telephone.replace(/[^+\d]/g, "")}`} className="hover:text-white">{organization.telephone}</a></p>
+            <p><a href={`mailto:${organization.email}`} className="hover:text-white">{organization.email}</a></p>
           </address>
           <div className="mt-4 grid gap-2 text-sm">
-            <a href="https://www.instagram.com/biozazofficial/" target="_blank" rel="noreferrer" className="text-slate-300 hover:text-white">Instagram</a>
+            {organization.sameAs?.[0] ? (
+              <a href={organization.sameAs[0]} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-white">Instagram</a>
+            ) : null}
             <Link href="/privacy" className="text-slate-300 hover:text-white">Privacy policy</Link>
             <Link href="/terms" className="text-slate-300 hover:text-white">Terms of use</Link>
           </div>

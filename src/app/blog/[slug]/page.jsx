@@ -5,7 +5,15 @@ import JsonLd from "../../../components/JsonLd";
 import ProductsSection from "../../../components/ProductsSection";
 import { allProducts } from "../../../assets/products";
 import { blogPosts, getBlogPost } from "../../../content/blog";
-import { buildMetadata, breadcrumbJsonLd, faqJsonLd, buildAbsoluteUrl } from "../../../lib/site";
+import {
+  buildMetadata,
+  breadcrumbJsonLd,
+  faqJsonLd,
+  buildAbsoluteUrl,
+  defaultOpenGraphImage,
+  brand,
+  organization
+} from "../../../lib/site";
 
 export const generateStaticParams = () => blogPosts.map((post) => ({ slug: post.slug }));
 
@@ -35,24 +43,33 @@ export default async function BlogPostPage({ params }) {
     { name: "Blog", path: "/blog" },
     { name: post.title, path: `/blog/${post.slug}` }
   ];
+  const articleUrl = buildAbsoluteUrl(`/blog/${post.slug}`);
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
     description: post.description,
+    image: [post.image ? buildAbsoluteUrl(post.image) : defaultOpenGraphImage],
     datePublished: post.date,
-    dateModified: post.date,
-    author: { "@type": "Organization", name: "Biozaz" },
+    // No verified revision date exists for these posts, so dateModified is intentionally omitted.
+    author: { "@type": "Organization", name: organization.legalName, url: buildAbsoluteUrl("/") },
     publisher: {
       "@type": "Organization",
-      name: "Biozaz",
-      logo: { "@type": "ImageObject", url: buildAbsoluteUrl("/logotm2.svg") }
+      name: organization.legalName,
+      url: buildAbsoluteUrl("/"),
+      logo: {
+        "@type": "ImageObject",
+        url: buildAbsoluteUrl("/icon-512.png"),
+        width: 512,
+        height: 512
+      }
     },
-    mainEntityOfPage: buildAbsoluteUrl(`/blog/${post.slug}`)
+    url: articleUrl,
+    mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl }
   };
 
   return (
-    <main className="max-w-6xl mx-auto pt-24 pb-20 px-4">
+    <main id="main-content" className="max-w-6xl mx-auto pt-24 pb-20 px-4">
       <Breadcrumbs items={breadcrumbs} />
       <article className="card border border-line bg-white p-8 md:p-12">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">
@@ -60,6 +77,21 @@ export default async function BlogPostPage({ params }) {
         </p>
         <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-ink mt-3">{post.title}</h1>
         <p className="text-muted mt-4">{post.description}</p>
+        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+          <span>By {brand.displayName} Editorial Team</span>
+          <span>
+            Published{" "}
+            <time dateTime={post.date}>
+              {new Date(`${post.date}T00:00:00Z`).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+                timeZone: "UTC"
+              })}
+            </time>
+          </span>
+          {/* No verified last-updated date recorded for this article. */}
+        </div>
         <div className="mt-8 space-y-8">
           {post.sections.map((section) => (
             <section key={section.heading}>

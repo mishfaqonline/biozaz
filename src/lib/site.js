@@ -2,9 +2,21 @@
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.biozaz.com";
 const canonicalBase = siteUrl.replace(/\/$/, "");
 
-export const organization = {
-  name: "Biozaz",
+// Single source of truth for entity naming (F-11). Do not invent facts.
+export const brand = {
+  // Display/marketing name used across the site UI.
+  displayName: "Biozaz",
+  // Legal/registered name used in legal/footer/schema contexts where appropriate.
   legalName: "BIOZAZ (Pvt) Ltd",
+  shortLegalName: "BIOZAZ (Pvt) Ltd",
+  // TODO(owner): confirm preferred public trademark styling (e.g. "Biozaz" vs "Biozaz™").
+  trademarkName: "Biozaz"
+};
+
+export const organization = {
+  name: brand.legalName,
+  displayName: brand.displayName,
+  legalName: brand.legalName,
   url: siteUrl,
   logo: `${canonicalBase}/images/biozaz-logo.png`,
   email: "info@biozaz.com",
@@ -26,6 +38,10 @@ export const buildAbsoluteUrl = (path = "/") => {
 
 export const defaultOpenGraphImage = buildAbsoluteUrl("/opengraph-image");
 
+const BRAND_PATTERN = /\bBiozaz\b/i;
+
+const hasBrand = (value) => BRAND_PATTERN.test(String(value || "").trim());
+
 export const buildMetadata = ({
   title,
   description,
@@ -35,9 +51,17 @@ export const buildMetadata = ({
   index = true
 }) => {
   const url = buildAbsoluteUrl(path);
-  const ogTitle = title.includes("Biozaz") ? title : `${title} | Biozaz`;
+  const resolvedTitle = String(title || "").trim();
+  // The root layout appends the brand suffix once. When a title already
+  // contains the brand, render it verbatim to avoid double branding.
+  const metadataTitle = hasBrand(resolvedTitle)
+    ? { absolute: resolvedTitle }
+    : resolvedTitle;
+  const ogTitle = hasBrand(resolvedTitle)
+    ? resolvedTitle
+    : `${resolvedTitle} | ${brand.displayName}`;
   return {
-    title,
+    title: metadataTitle,
     description,
     alternates: { canonical: url },
     robots: {
@@ -55,7 +79,7 @@ export const buildMetadata = ({
       title: ogTitle,
       description,
       url,
-      siteName: "Biozaz",
+      siteName: brand.displayName,
       images: [{ url: image, alt: ogTitle }],
       type
     },
@@ -87,7 +111,7 @@ export const organizationJsonLd = {
 export const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Biozaz",
+  name: brand.displayName,
   url: canonicalBase,
   potentialAction: {
     "@type": "SearchAction",

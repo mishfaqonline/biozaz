@@ -18,7 +18,7 @@ export default function BlogPage() {
   ];
 
   return (
-    <main className="container-page pt-28 pb-20">
+    <main id="main-content" className="container-page pt-28 pb-20">
       <Breadcrumbs items={breadcrumbs} />
       <section className="card border border-line bg-white p-8 md:p-12">
         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">Biozaz Blog</p>
@@ -37,7 +37,18 @@ export default function BlogPage() {
             <p className="text-sm font-semibold text-brand-teal">{post.category}</p>
             <h2 className="text-2xl font-semibold text-ink mt-2">{post.title}</h2>
             <p className="text-muted mt-3">{post.description}</p>
-            <span className="inline-flex mt-5 text-brand-teal font-semibold">Read article</span>
+            <p className="mt-4 text-xs text-slate-500">
+              Published{" "}
+              <time dateTime={post.date}>
+                {new Date(`${post.date}T00:00:00Z`).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  timeZone: "UTC"
+                })}
+              </time>
+            </p>
+            <span className="inline-flex mt-4 text-brand-teal font-semibold">Read article</span>
           </Link>
         ))}
       </section>

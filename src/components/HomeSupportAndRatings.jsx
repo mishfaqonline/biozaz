@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { Star } from "lucide-react";
 import Card from "./ui/Card";
 import Button from "./ui/Button";
@@ -11,16 +11,25 @@ export default function HomeSupportAndRatings() {
   const [ticketStatus, setTicketStatus] = useState(null);
   const [ticketError, setTicketError] = useState("");
   const [ticketLoading, setTicketLoading] = useState(false);
-  const [ratings, setRatings] = useState([]);
+  const [ratingSummary, setRatingSummary] = useState({ averageRating: null, count: 0 });
+  const ticketNumberId = useId();
+  const ticketEmailId = useId();
 
   useEffect(() => {
     const loadRatings = async () => {
       try {
         const res = await fetch("/api/feedback/public", { cache: "no-store" });
         const json = await res.json();
-        setRatings(json.data || []);
+        const summary = json?.data;
+        const average = Number(summary?.averageRating);
+        const count = Number(summary?.count);
+        setRatingSummary({
+          averageRating:
+            Number.isFinite(average) && average >= 1 && average <= 5 ? average : null,
+          count: Number.isInteger(count) && count >= 0 ? count : 0
+        });
       } catch {
-        setRatings([]);
+        setRatingSummary({ averageRating: null, count: 0 });
       }
     };
     loadRatings();
@@ -53,12 +62,7 @@ export default function HomeSupportAndRatings() {
     setTicketLoading(false);
   };
 
-  const numericRatings = ratings
-    .map((item) => Number(item.rating))
-    .filter((value) => Number.isFinite(value));
-  const averageRating = numericRatings.length
-    ? numericRatings.reduce((sum, value) => sum + value, 0) / numericRatings.length
-    : null;
+  const { averageRating, count } = ratingSummary;
 
   return (
     <div className="space-y-6">
@@ -68,41 +72,57 @@ export default function HomeSupportAndRatings() {
           Enter your ticket number and email to see the current status.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-          <input
-            type="text"
-            placeholder="Ticket number"
-            className="input"
-            value={ticketNumber}
-            onChange={(e) => setTicketNumber(e.target.value)}
-          />
-          <input
-            type="email"
-            placeholder="Email used for the ticket"
-            className="input"
-            value={ticketEmail}
-            onChange={(e) => setTicketEmail(e.target.value)}
-          />
+          <div>
+            <label htmlFor={ticketNumberId} className="sr-only">
+              Ticket number
+            </label>
+            <input
+              id={ticketNumberId}
+              type="text"
+              placeholder="Ticket number"
+              className="input"
+              value={ticketNumber}
+              onChange={(e) => setTicketNumber(e.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor={ticketEmailId} className="sr-only">
+              Email used for the ticket
+            </label>
+            <input
+              id={ticketEmailId}
+              type="email"
+              placeholder="Email used for the ticket"
+              className="input"
+              value={ticketEmail}
+              onChange={(e) => setTicketEmail(e.target.value)}
+            />
+          </div>
         </div>
         <div className="flex w-full gap-2 mt-3">
           <Button onClick={trackTicket} className="px-4" disabled={ticketLoading}>
             {ticketLoading ? "Checking..." : "Track"}
           </Button>
         </div>
-        {ticketError && <p className="text-red-600 text-sm mt-3">{ticketError}</p>}
+        {ticketError && (
+          <p role="alert" className="text-red-600 text-sm mt-3">
+            {ticketError}
+          </p>
+        )}
         {ticketStatus && (
-          <div className="mt-3 text-sm text-slate-700">
+          <div role="status" aria-live="polite" className="mt-3 text-sm text-slate-700">
             <strong>{ticketStatus.ticket_number}</strong> · {ticketStatus.subject} ·{" "}
             {ticketStatus.status}
           </div>
         )}
       </Card>
 
-      <Card className="p-5">
-        <h3 className="text-lg font-semibold text-slate-900">Client Ratings</h3>
-        <p className="text-slate-600 text-sm mt-1">
-          Feedback submitted through the Biozaz client portal.
-        </p>
-        {averageRating !== null ? (
+      {count > 0 && averageRating !== null ? (
+        <Card className="p-5">
+          <h3 className="text-lg font-semibold text-slate-900">Client Rating Summary</h3>
+          <p className="text-slate-600 text-sm mt-1">
+            Anonymous average of ratings submitted through the Biozaz client portal.
+          </p>
           <div className="flex items-center gap-2 mt-4">
             {[1, 2, 3, 4, 5].map((i) => (
               <Star
@@ -115,30 +135,11 @@ export default function HomeSupportAndRatings() {
               />
             ))}
             <span className="text-sm font-semibold text-slate-700">
-              {averageRating.toFixed(1)}/5 from {numericRatings.length} submission
-              {numericRatings.length === 1 ? "" : "s"}
+              {averageRating.toFixed(1)}/5 from {count} rating{count === 1 ? "" : "s"}
             </span>
           </div>
-        ) : (
-          <p className="text-sm text-slate-600 mt-4">No client ratings have been submitted yet.</p>
-        )}
-        <div className="mt-4 space-y-3">
-          {ratings.length === 0 ? null : (
-            ratings.map((r) => (
-              <Card key={r.id} className="p-3">
-                <div className="text-sm font-semibold text-slate-900">
-                  {r.client_name || "Verified client"}
-                  {r.hospital_name ? ` · ${r.hospital_name}` : ""}
-                </div>
-                <div className="text-xs text-slate-500 mt-1">Rating: {r.rating}/5</div>
-                {r.message ? (
-                  <p className="text-sm text-slate-700 mt-2">{r.message}</p>
-                ) : null}
-              </Card>
-            ))
-          )}
-        </div>
-      </Card>
+        </Card>
+      ) : null}
     </div>
   );
 }

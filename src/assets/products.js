@@ -36,10 +36,11 @@ export const allProducts = [
       "Lightweight & Portable"
     ],
     features: [
-      "Superb Micro-Vascular Imaging (SMI) for precise blood flow visualization",
+      "Superb Micro-Vascular Imaging (SMI) for blood flow visualization",
       "Wide transducer compatibility for multiple clinical applications",
-      "Wireless data transfer & cloud integration",
-      "Ergonomic and lightweight design for portability"
+      // TODO(owner): confirm cloud integration capability and approved wording before publishing.
+      "Wireless data transfer and network connectivity (confirm available options for your configuration)",
+      "Lightweight design intended to support portable use"
     ],
     specs: {
       display: "17-inch Full HD Touchscreen",
@@ -52,7 +53,8 @@ export const allProducts = [
       warranty: "1 Year Manufacturer Warranty"
     },
     fullDetails:
-      "Canon Aplio Go is a portable ultrasound system designed for rapid, high-quality imaging in clinical settings. With AI-powered scan assist, SMI technology, and broad transducer compatibility, it ensures precision diagnostics. Ideal for hospitals, clinics, and mobile imaging services."
+      // TODO(owner): review/approve manufacturer-sourced clinical claims and deployment wording.
+      "Canon Aplio Go is a portable ultrasound system designed for imaging in clinical settings. It includes scan-assist features, SMI technology, and broad transducer compatibility. Confirm suitability, configuration, and clinical use with Biozaz and the manufacturer documentation."
   },
   {
     id: 2,
