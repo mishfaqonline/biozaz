@@ -4,6 +4,10 @@ import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
 import { getRequestToken } from "../../../lib/supabase/ssr";
 import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
+import {
+  insertNotificationSafely,
+  isAllowedWarrantyStatus
+} from "../../../lib/supportWarranty";
 
 const getAuthToken = getRequestToken;
 
@@ -99,7 +103,6 @@ export async function POST(request) {
   const status = String(body?.status || "active").trim().toLowerCase();
   const ticketNumber = String(body?.ticketNumber || "").trim();
   const notes = String(body?.notes || "").trim();
-  const allowedStatus = new Set(["active", "expiring", "expired", "pending", "claimed"]);
   const idOk = /^[A-Za-z0-9_-]{1,64}$/.test(clientId) || /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(clientId);
   const dateOk = (v) => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
 
@@ -115,7 +118,7 @@ export async function POST(request) {
   if (!dateOk(purchaseDate) || !dateOk(warrantyStart) || !dateOk(warrantyEnd)) {
     return NextResponse.json({ error: "Dates must use YYYY-MM-DD format." }, { status: 400 });
   }
-  if (!allowedStatus.has(status)) {
+  if (!isAllowedWarrantyStatus(status)) {
     return NextResponse.json({ error: "Invalid warranty status." }, { status: 400 });
   }
 
@@ -142,7 +145,9 @@ export async function POST(request) {
   if (client) {
     const settings = await getNotificationSettings(supabase, client.id);
     if (settings.in_app) {
-      await supabase.from("notifications").insert({
+      // The warranty is already stored. A failed in-app notification is logged
+      // safely and must not turn the successful write into an error response.
+      await insertNotificationSafely(supabase, {
         user_id: client.id,
         title: "New Warranty Added",
         message: `${payload.product_name} · Status: ${payload.status}`,

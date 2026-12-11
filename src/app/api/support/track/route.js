@@ -5,6 +5,7 @@ import {
   getClientIp,
   recordRateLimitFailure
 } from "../../../../lib/rateLimit";
+import { escapeLikePattern } from "../../../../lib/supportWarranty";
 
 const FAIL_WINDOW_MS = 600_000;
 const FAIL_MAX = 10;
@@ -50,7 +51,7 @@ export async function GET(request) {
   const { data, error } = await supabase
     .from("support_tickets")
     .select("ticket_number, subject, status, priority, created_at, client_id")
-    .ilike("ticket_number", ticket)
+    .ilike("ticket_number", escapeLikePattern(ticket))
     .maybeSingle();
 
   if (error || !data) {

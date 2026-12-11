@@ -3,6 +3,7 @@ import { serverError } from "../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
 import { getRequestToken } from "../../../lib/supabase/ssr";
+import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
 
 const getAuthToken = getRequestToken;
 

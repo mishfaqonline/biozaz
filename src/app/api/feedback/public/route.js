@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/server";
 import { serverError } from "../../../../lib/apiErrors";
+import { checkRateLimit, getClientIp } from "../../../../lib/rateLimit";
+import { summarizePublicRatings } from "../../../../lib/feedbackPrivacy";
 
-export async function GET() {
+export async function GET(request) {
+  const ip = getClientIp(request);
+  if (!(await checkRateLimit({ store: "feedback:public", key: ip, max: 60 }))) {
+    return NextResponse.json({ error: "Rate limit exceeded" }, { status: 429 });
+  }
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return NextResponse.json(
@@ -11,21 +17,18 @@ export async function GET() {
     );
   }
 
-  const { data: feedback, error } = await supabase
-    .from("feedback")
-    .select("id, rating, message, created_at")
-    .order("created_at", { ascending: false })
-    .limit(5);
+  // Only ratings are read. Messages and client details never leave the server.
+  const { data: feedback, error } = await supabase.from("feedback").select("rating");
 
   if (error) return serverError(error, "feedback:public");
 
-  // Public testimonials are anonymous by design. Client identifiers and
-  // hospital names are never exposed to unauthenticated visitors.
-  const enriched = (feedback || []).map((f) => ({
-    ...f,
-    client_name: "Verified client",
-    hospital_name: ""
-  }));
+  const { averageRating, count } = summarizePublicRatings(feedback);
 
-  return NextResponse.json({ data: enriched });
+  // Explicit shape: no identifiers, messages or internal database fields.
+  return NextResponse.json({
+    data: {
+      averageRating,
+      count
+    }
+  });
 }

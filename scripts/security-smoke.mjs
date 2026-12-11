@@ -65,14 +65,24 @@ const get = (path, init = {}) =>
 
     const publicFeedback = await get("/api/feedback/public");
     const feedbackJson = await publicFeedback.json();
-    const anonymousFeedback = Array.isArray(feedbackJson.data)
-      ? feedbackJson.data.every(
-          (row) => !("client_id" in row) && row.client_name === "Verified client" && !row.hospital_name
-        )
-      : false;
+    const summary = feedbackJson?.data;
+    const aggregateOnly =
+      summary &&
+      typeof summary === "object" &&
+      !Array.isArray(summary) &&
+      Object.keys(summary).sort().join(",") === "averageRating,count" &&
+      (summary.averageRating === null ||
+        (typeof summary.averageRating === "number" &&
+          summary.averageRating >= 1 &&
+          summary.averageRating <= 5)) &&
+      Number.isInteger(summary.count) &&
+      summary.count >= 0 &&
+      !/client_id|client_name|hospital_name|message|email|ticket/i.test(
+        JSON.stringify(feedbackJson)
+      );
     check(
-      "public_feedback_anonymous",
-      publicFeedback.status === 200 && anonymousFeedback,
+      "public_feedback_aggregate_only",
+      publicFeedback.status === 200 && Boolean(aggregateOnly),
       `status=${publicFeedback.status}`
     );
 

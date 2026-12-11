@@ -4,6 +4,10 @@ import { createSupabaseServiceClient } from "../../../lib/supabase/server";
 import { getAdminUserByRole } from "../../../lib/adminAuth";
 import { getRequestToken } from "../../../lib/supabase/ssr";
 import { checkRateLimit, getClientIp } from "../../../lib/rateLimit";
+import {
+  buildSupportTicketUpdate,
+  insertTicketWithNumber
+} from "../../../lib/supportWarranty";
 
 const getAuthToken = getRequestToken;
 
@@ -50,20 +54,26 @@ const recordAudit = async (supabase, adminId, action, targetUserId, metadata, re
 };
 
 const createNotification = async (supabase, userId, payload) => {
-  if (!userId) return;
+  if (!userId) return { ok: true };
   const settings = await getNotificationSettings(supabase, userId);
-  if (!settings.in_app) return;
-  await supabase.from("notifications").insert({
+  if (!settings.in_app) return { ok: true };
+  // The documented notifications table has message/link columns, not
+  // body/metadata. Never ignore a failed write silently.
+  const { error } = await supabase.from("notifications").insert({
     user_id: userId,
     title: payload.title,
-    body: payload.body,
-    type: payload.type,
-    metadata: payload.metadata || {}
+    message: payload.message,
+    link: payload.link || null,
+    type: payload.type || "info"
   });
+  if (error) {
+    console.error("support notification insert failed", error.message);
+    return { ok: false };
+  }
+  return { ok: true };
 };
 
 const ALLOWED_PRIORITIES = new Set(["normal", "urgent"]);
-const ALLOWED_STATUSES = new Set(["open", "in_progress", "resolved"]);
 
 export async function GET(request) {
   const ip = getClientIp(request);
@@ -127,11 +137,12 @@ export async function POST(request) {
     return NextResponse.json({ error: "Message must be between 5 and 5000 characters." }, { status: 400 });
   }
 
-  const { data, error } = await supabase
-    .from("support_tickets")
-    .insert({ client_id: user.id, subject, message, priority })
-    .select("*")
-    .single();
+  const { data, error } = await insertTicketWithNumber(supabase, {
+    client_id: user.id,
+    subject,
+    message,
+    priority
+  });
   if (error) return serverError(error, "support");
 
   const admins = await getAdminUsers(supabase);
@@ -139,9 +150,9 @@ export async function POST(request) {
     admins.map((admin) =>
       createNotification(supabase, admin.id, {
         title: "New support ticket",
-        body: subject,
-        type: "support",
-        metadata: { ticket_id: data?.id || null, client_id: user.id }
+        message: subject,
+        link: "/client/support",
+        type: "support"
       })
     )
   );
@@ -173,16 +184,13 @@ export async function PATCH(request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const id = String(body?.id || "").trim();
-  const status = String(body?.status || "").trim().toLowerCase();
-  const notes = body?.notes === undefined || body?.notes === null ? null : String(body.notes).slice(0, 2000);
-  if (!id) return NextResponse.json({ error: "Ticket id is required." }, { status: 400 });
-  if (!ALLOWED_STATUSES.has(status)) {
-    return NextResponse.json({ error: "Invalid status." }, { status: 400 });
+  const parsed = buildSupportTicketUpdate(body);
+  if (parsed.error) {
+    return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
+  const { id, status } = parsed;
 
   const update = { status, updated_at: new Date().toISOString() };
-  if (notes !== null) update.notes = notes;
 
   const { data, error } = await supabase
     .from("support_tickets")
@@ -204,9 +212,9 @@ export async function PATCH(request) {
 
   await createNotification(supabase, data.client_id, {
     title: "Support ticket updated",
-    body: `Your ticket "${data.subject}" is now ${status}.`,
-    type: "support",
-    metadata: { ticket_id: data.id, status }
+    message: `Your ticket "${data.subject}" is now ${status}.`,
+    link: "/client/support",
+    type: "support"
   });
 
   return NextResponse.json({ data });

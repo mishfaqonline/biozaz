@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { serverError } from "../../../../lib/apiErrors";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/server";
 import { checkRateLimit, getClientIp } from "../../../../lib/rateLimit";
+import { deliverWarrantyReminder } from "../../../../lib/supportWarranty";
 
 const getCronSecret = (request) => {
   const header = request.headers.get("x-cron-secret");
@@ -63,7 +64,7 @@ export async function POST(request) {
 
   const { data, error } = await supabase
     .from("warranties")
-    .select("id, client_id, product_name, warranty_end, reminder_sent_at, clients (email, name)")
+    .select("id, client_id, product_name, warranty_end, reminder_sent_at")
     .is("reminder_sent_at", null)
     .not("warranty_end", "is", null)
     .gte("warranty_end", nowIso)
@@ -71,26 +72,24 @@ export async function POST(request) {
 
   if (error) return serverError(error, "warranty-reminders");
 
-  let sent = 0;
+  const counts = { sent: 0, duplicates: 0, skipped: 0, failed: 0 };
+
   for (const warranty of data || []) {
-    const client = warranty.clients;
-    if (!client?.email) continue;
     const settings = await getNotificationSettings(supabase, warranty.client_id);
-    if (settings.in_app) {
-      await supabase.from("notifications").insert({
-        user_id: warranty.client_id,
-        title: "Warranty Ending Soon",
-        message: `${warranty.product_name} ends on ${warranty.warranty_end}.`,
-        link: "/client/warranty",
-        type: "warning"
-      });
-    }
-    await supabase
-      .from("warranties")
-      .update({ reminder_sent_at: nowIso })
-      .eq("id", warranty.id);
-    sent += 1;
+    const result = await deliverWarrantyReminder({
+      supabase,
+      warranty,
+      settings,
+      nowIso
+    });
+    if (result.status === "sent") counts.sent += 1;
+    else if (result.status === "duplicate") counts.duplicates += 1;
+    else if (result.status === "skipped") counts.skipped += 1;
+    else counts.failed += 1;
   }
 
-  return NextResponse.json({ success: true, sent });
+  // Counts distinguish in-app notification delivery from email, which is not
+  // implemented. A reminder is only counted as sent after the notification
+  // exists and reminder_sent_at was stored.
+  return NextResponse.json({ success: counts.failed === 0, ...counts });
 }
