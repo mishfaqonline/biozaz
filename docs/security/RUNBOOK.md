@@ -58,9 +58,14 @@ select public.admin_unlock_login('<HASH>');
 - Confirm no secret values were logged.
 - If abuse persists: tighten thresholds, enable Turnstile keys, block offending IP ranges at edge/WAF (owner action).
 
+## CSP / HSTS rollout (Phase B)
+- CSP is now **report-only by default** (`Content-Security-Policy-Report-Only`) for safe preview/staging rollout.
+- Set `CSP_MODE=enforce` (environment variable) in production only after verifying no required resources are blocked in browser console.
+- HSTS keeps `preload` (owner-approved). Risk: preload is difficult to roll back and requires HTTPS on all subdomains.
+- HSTS rollback: remove `preload` and/or `includeSubDomains`, lower `max-age` (e.g. `300`) for recovery, redeploy, then request preload removal only if the domain was submitted to preload lists.
+
 ## Known gaps / TODO
 - No public forgot-password email endpoint currently implemented; add throttled reset flow if/when added.
 - Distinct-email-per-IP counting is best-effort in memory unless promoted to durable storage schema.
-- CSP is currently enforced with nonce in middleware; prompt requested report-only rollout first. Any CSP mode change requires explicit approval and production observation.
-- HSTS preload is already enabled in `next.config.js` (kept per approval).
+- Login limiter: when DB limiter store is unavailable/missing, **admin login fails closed** (generic error + log). Client login may use stricter in-memory fallback (process-local; weaker than shared DB).
 - Run dependency updates for dev-tooling audit findings in a separate reviewed change.

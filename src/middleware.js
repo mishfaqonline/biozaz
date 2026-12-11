@@ -7,7 +7,10 @@ import {
   createServerSupabase
 } from "./lib/supabase/ssr";
 
-const CSP_HEADER = "Content-Security-Policy";
+// CSP rollout default is report-only for safe preview/staging verification.
+// Set CSP_MODE=enforce in production only after confirming no blocked resources.
+const CSP_ENFORCE = String(process.env.CSP_MODE || "report-only").trim().toLowerCase() === "enforce";
+const CSP_HEADER = CSP_ENFORCE ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only";
 const isDev = process.env.NODE_ENV !== "production";
 
 const getSupabaseOrigin = () => {
