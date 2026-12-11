@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { createSupabaseServiceClient } from "./supabase/server";
+import { createSupabaseServiceClient } from "./supabase/server.js";
 
 export const LOGIN_RATE_LIMITS = {
   ipEmail: { maxFailures: 5, windowMs: 15 * 60 * 1000, blockBaseMs: 2000, blockMaxMs: 16_000 },
@@ -38,9 +38,12 @@ const getMem = (scope, keyHash, windowMs) => {
 };
 const saveMem = (scope, keyHash, entry) => memory.set(memKey(scope, keyHash), entry);
 
-const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = true }) => {
+const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = true, failClosedOnMissingStore = false }) => {
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
+    if (failClosedOnMissingStore) {
+      return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
+    }
     const entry = getMem(scope, keyHash, windowMs);
     if (increment) entry.count += 1;
     if (blockMs > 0) entry.blockedUntil = Math.max(entry.blockedUntil || 0, now() + blockMs);
@@ -63,11 +66,15 @@ const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = 
     const msg = String(error?.message || "").toLowerCase();
     const missing = error?.code === "42P01" || error?.code === "42883" || msg.includes("does not exist") || msg.includes("function") || msg.includes("relation");
     if (missing) {
+      if (failClosedOnMissingStore) {
+        console.warn("[authRateLimit] shared store missing; fail-closed for privileged login");
+        return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
+      }
       const entry = getMem(scope, keyHash, windowMs);
       if (increment) entry.count += 1;
       if (blockMs > 0) entry.blockedUntil = Math.max(entry.blockedUntil || 0, now() + blockMs);
       saveMem(scope, keyHash, entry);
-      console.warn("[authRateLimit] shared store missing; using memory fallback");
+      console.warn("[authRateLimit] shared store missing; using stricter memory fallback");
       return { count: entry.count, blockedUntil: entry.blockedUntil ? asIso(entry.blockedUntil) : null, store: "memory_fallback" };
     }
     return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "error" };
@@ -90,20 +97,21 @@ const retryAfterSeconds = (blockedUntil) => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const getLoginThrottle = async ({ ip, email }) => {
+export const getLoginThrottle = async ({ ip, email, portal = "client" }) => {
+  const failClosedOnMissingStore = portal === "admin";
   const ipHash = hashIdentifier(ip || "unknown-ip");
   const emailHash = hashIdentifier(email || "unknown-email");
   const ipEmailHash = hashIdentifier(`${ip || "unknown-ip"}::${email || "unknown-email"}`);
 
   const checks = [];
   if (ipHash) {
-    checks.push(upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: false }));
+    checks.push(upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: false, failClosedOnMissingStore }));
   }
   if (ipEmailHash) {
-    checks.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: false }));
+    checks.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: false, failClosedOnMissingStore }));
   }
   if (emailHash) {
-    checks.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: false }));
+    checks.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: false, failClosedOnMissingStore }));
   }
 
   const [ipBlock, ipEmail, account] = await Promise.all(checks);
@@ -123,16 +131,17 @@ export const getLoginThrottle = async ({ ip, email }) => {
   };
 };
 
-export const recordLoginFailure = async ({ ip, email }) => {
+export const recordLoginFailure = async ({ ip, email, portal = "client" }) => {
+  const failClosedOnMissingStore = portal === "admin";
   const ipHash = hashIdentifier(ip || "unknown-ip");
   const emailHash = hashIdentifier(email || "unknown-email");
   const ipEmailHash = hashIdentifier(`${ip || "unknown-ip"}::${email || "unknown-email"}`);
   const distinctKey = ipHash ? `login:ip-distinct:${ipHash}` : null;
 
   const results = [];
-  if (ipEmailHash) results.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: true }));
-  if (emailHash) results.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: true }));
-  if (ipHash) results.push(upsertLimit({ scope: "login:ip", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: true }));
+  if (ipEmailHash) results.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: true, failClosedOnMissingStore }));
+  if (emailHash) results.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: true, failClosedOnMissingStore }));
+  if (ipHash) results.push(upsertLimit({ scope: "login:ip", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: true, failClosedOnMissingStore }));
 
   const [ipEmail, account, ipCount] = await Promise.all(results);
 
@@ -147,10 +156,10 @@ export const recordLoginFailure = async ({ ip, email }) => {
   }
 
   if (ipHash && ipCount && ipCount.count >= LOGIN_RATE_LIMITS.ip.maxAttempts) {
-    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false });
+    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false, failClosedOnMissingStore });
   }
   if (ipHash && distinctCount >= LOGIN_RATE_LIMITS.ip.distinctEmails) {
-    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.distinctWindowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false });
+    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.distinctWindowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false, failClosedOnMissingStore });
   }
 
   return { ipEmailCount: ipEmail?.count || 0, accountCount: account?.count || 0, ipCount: ipCount?.count || 0, distinctCount };

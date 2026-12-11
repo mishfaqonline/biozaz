@@ -419,7 +419,7 @@ export default function AdminPage() {
   const login = async (event) => {
     event.preventDefault();
     setError("");
-    const result = await signIn(email, password);
+    const result = await signIn(email, password, "", "admin");
     if (!result.ok) {
       setError(result.error || "Sign in failed.");
       return;

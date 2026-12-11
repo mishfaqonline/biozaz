@@ -89,7 +89,7 @@ export default function ClientLoginForm({ title = "Login" }) {
     setError("");
     setNotice("");
     setSubmitting(true);
-    const result = await signIn(email, password, turnstileToken);
+    const result = await signIn(email, password, turnstileToken, "client");
     if (result?.captchaRequired) setCaptchaRequired(true);
     if (!result.ok) {
       setError(result.error || "Sign in failed.");

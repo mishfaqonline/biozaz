@@ -93,7 +93,7 @@ export const useRequireAuth = (redirectTo = "/login") => {
   return user;
 };
 
-export const signIn = async (email, password, turnstileToken = "") => {
+export const signIn = async (email, password, turnstileToken = "", portal = "client") => {
   const response = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -102,7 +102,8 @@ export const signIn = async (email, password, turnstileToken = "") => {
     body: JSON.stringify({
       email: String(email || "").trim().toLowerCase(),
       password,
-      turnstileToken: String(turnstileToken || "")
+      turnstileToken: String(turnstileToken || ""),
+      portal: portal === "admin" ? "admin" : "client"
     })
   });
   let json = {};

@@ -39,6 +39,7 @@ export async function POST(request) {
   const email = String(body?.email || "").trim().toLowerCase();
   const password = String(body?.password || "");
   const turnstileToken = String(body?.turnstileToken || "");
+  const portal = body?.portal === "admin" ? "admin" : "client";
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
 
   const throttle = await getLoginThrottle({ ip, email: emailOk ? email : "" });
@@ -75,7 +76,7 @@ export async function POST(request) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data?.session) {
     await applyLoginDelay(throttle.delayMs);
-    await recordLoginFailure({ ip, email });
+    await recordLoginFailure({ ip, email, portal });
     await logAuthEvent({ eventType: "login_failure", scope: "auth.login", identifier: email, ip, path: "/api/auth/login", userAgent: request.headers.get("user-agent"), metadata: { reason: "invalid_credentials" } });
     return NextResponse.json({ error: GENERIC_LOGIN_ERROR, captchaRequired: throttle.captchaRequired }, { status: 401 });
   }
