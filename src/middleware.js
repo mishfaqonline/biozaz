@@ -6,11 +6,12 @@ import {
   createCookieTarget,
   createServerSupabase
 } from "./lib/supabase/ssr";
+import { isCspEnforced, getCspHeaderName } from "./lib/csp.js";
 
-// CSP rollout default is report-only for safe preview/staging verification.
-// Set CSP_MODE=enforce in production only after confirming no blocked resources.
-const CSP_ENFORCE = String(process.env.CSP_MODE || "report-only").trim().toLowerCase() === "enforce";
-const CSP_HEADER = CSP_ENFORCE ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only";
+// CSP rollout default is report-only when unset.
+// Set CSP_ENFORCE=1 to enforce. Same nonce and directives in both modes.
+const CSP_ENFORCE = isCspEnforced();
+const CSP_HEADER = getCspHeaderName();
 const isDev = process.env.NODE_ENV !== "production";
 
 const getSupabaseOrigin = () => {
