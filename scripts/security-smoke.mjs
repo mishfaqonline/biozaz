@@ -1,5 +1,8 @@
 const base = (process.env.SMOKE_BASE_URL || "https://www.biozaz.com").replace(/\/$/, "");
 const origin = new URL(base).origin;
+const requireEnforcingCsp =
+  process.argv.includes("--require-enforcing-csp") ||
+  process.env.SMOKE_REQUIRE_ENFORCING_CSP === "1";
 
 const results = [];
 const check = (name, ok, detail = "") => {
@@ -107,10 +110,11 @@ const get = (path, init = {}) =>
     const loginPage = await get("/login");
     const cspEnforce = loginPage.headers.get("content-security-policy") || "";
     const cspReportOnly = loginPage.headers.get("content-security-policy-report-only") || "";
-    // Accept enforcing CSP or report-only CSP (rollout mode), but require a nonce-bearing policy.
-    const csp = cspEnforce || cspReportOnly;
+    // Default is rollout-tolerant (report-only accepted). Release gate can require enforcing CSP.
+    const csp = requireEnforcingCsp ? cspEnforce : (cspEnforce || cspReportOnly);
     const cspMode = cspEnforce ? "enforce" : (cspReportOnly ? "report-only" : "missing");
     const headersOk =
+      (!requireEnforcingCsp || Boolean(cspEnforce)) &&
       csp.includes("nonce-") &&
       csp.includes("strict-dynamic") &&
       !csp.includes("*.supabase.co") &&
@@ -120,7 +124,7 @@ const get = (path, init = {}) =>
       loginPage.headers.get("x-content-type-options") === "nosniff" &&
       loginPage.headers.get("referrer-policy") === "strict-origin-when-cross-origin" &&
       !loginPage.headers.get("access-control-allow-origin");
-    check("production_headers", headersOk, `csp_mode=${cspMode} nonce=${csp.includes("nonce-")}`);
+    check("production_headers", headersOk, `csp_mode=${cspMode} nonce=${csp.includes("nonce-")} require_enforcing=${requireEnforcingCsp}`);
 
     const sitemap = await get("/sitemap.xml");
     const sitemapText = await sitemap.text();
