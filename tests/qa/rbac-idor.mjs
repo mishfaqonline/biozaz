@@ -23,9 +23,19 @@ if (!allowed) {
   process.exit(2);
 }
 
+const bypassSecret = process.env.VERCEL_BYPASS_SECRET || "";
+const withBypass = (headers = {}) =>
+  bypassSecret ? { ...headers, "x-vercel-protection-bypass": bypassSecret } : { ...headers };
+
 const check = (name, ok, detail = "") => console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` - ${detail}` : ""}`);
 
-const get = async (path, init = {}) => fetch(`${baseUrl}${path}`, { redirect: "manual", cache: "no-store", ...init });
+const get = async (path, init = {}) =>
+  fetch(`${baseUrl}${path}`, {
+    redirect: "manual",
+    cache: "no-store",
+    ...init,
+    headers: withBypass({ ...(init.headers || {}) })
+  });
 
 (async () => {
   const session = await get("/api/auth/session");

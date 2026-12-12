@@ -20,8 +20,10 @@
 
 ## 4) Deploy + smoke re-run (after approval)
 - Deploy approved commit(s) to Vercel production.
+- CSP mode is controlled by env `CSP_ENFORCE` (`1` = enforcing, unset = report-only). Same nonce/directives in both modes.
 - Re-run read-only smoke (rollout-tolerant): `node scripts/security-smoke.mjs`
 - **Release gate (CSP enforcing required):** `node scripts/security-smoke.mjs --require-enforcing-csp` (or `SMOKE_REQUIRE_ENFORCING_CSP=1 node scripts/security-smoke.mjs`). With this flag/env, report-only CSP **FAILS**.
+- For Vercel Deployment Protection on preview: set `VERCEL_BYPASS_SECRET` in process env only (never in files/logs). Smoke/QA scripts send `x-vercel-protection-bypass` header when set; they never print/write the value.
 - Expect `production_headers` PASS and `anon_session_fail_closed` PASS.
 
 ## 5) Authenticated QA execution

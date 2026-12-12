@@ -10,12 +10,16 @@ const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
 };
 
+const bypassSecret = process.env.VERCEL_BYPASS_SECRET || "";
+const withBypass = (headers = {}) =>
+  bypassSecret ? { ...headers, "x-vercel-protection-bypass": bypassSecret } : { ...headers };
+
 const get = (path, init = {}) =>
   fetch(`${base}${path}`, {
     ...init,
     cache: "no-store",
     redirect: "manual",
-    headers: { ...(init.headers || {}) }
+    headers: withBypass({ ...(init.headers || {}) })
   });
 
 (async () => {
