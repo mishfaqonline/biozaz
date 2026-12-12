@@ -67,6 +67,9 @@ export default async function RootLayout({ children }) {
   const nonce = requestHeaders.get("x-nonce") || undefined;
   const pathname = requestHeaders.get("x-pathname") || "";
   const isAdminArea = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isClientArea = pathname === "/client" || pathname.startsWith("/client/");
+  const isLoginArea = pathname === "/login";
+  const allowAnalytics = !isAdminArea && !isClientArea && !isLoginArea;
   return (
     <html lang="en">
       <head>
@@ -78,7 +81,7 @@ export default async function RootLayout({ children }) {
       </head>
       <body className={`${inter.variable} font-sans`}>
         <AuthProvider>
-          <Analytics nonce={nonce} />
+          {allowAnalytics ? <Analytics nonce={nonce} /> : null}
           {!isProduction && missingPublicEnv.length > 0 ? (
             <div className="bg-amber-50 border-b border-amber-200 text-amber-800 text-sm px-4 py-2">
               Missing public env vars: {missingPublicEnv.join(", ")}

@@ -24,7 +24,7 @@ const getSupabaseOrigin = () => {
   }
 };
 
-const buildContentSecurityPolicy = (nonce, { secure = false } = {}) => {
+export const buildContentSecurityPolicy = (nonce, { secure = false } = {}) => {
   const supabaseOrigin = getSupabaseOrigin();
   const devEval = isDev ? " 'unsafe-eval'" : "";
   const directives = [
@@ -33,13 +33,13 @@ const buildContentSecurityPolicy = (nonce, { secure = false } = {}) => {
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval} https://www.googletagmanager.com https://challenges.cloudflare.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval} https://www.googletagmanager.com https://challenges.cloudflare.com https://www.clarity.ms https://scripts.clarity.ms`,
     `style-src 'self' 'nonce-${nonce}'`,
     // Inline style attributes are used by the UI; inline style elements need a nonce.
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self' data: https:",
-    `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""} https://www.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com`,
+    `connect-src 'self'${supabaseOrigin ? ` ${supabaseOrigin}` : ""} https://www.google-analytics.com https://region1.google-analytics.com https://challenges.cloudflare.com https://www.clarity.ms https://scripts.clarity.ms https://c.bing.com`,
     "frame-src https://www.google.com https://www.google.com/maps https://maps.google.com https://challenges.cloudflare.com",
     "worker-src 'self' blob:"
   ];
