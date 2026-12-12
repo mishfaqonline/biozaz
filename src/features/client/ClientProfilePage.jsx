@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
@@ -21,7 +21,7 @@ export default function ClientProfilePage() {
   const [status, setStatus] = useState("");
   const [settings, setSettings] = useState({ in_app: true, email: false });
 
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
     if (!session?.id) return;
     setLoading(true);
     setStatus("");
@@ -40,26 +40,26 @@ export default function ClientProfilePage() {
       });
     }
     setLoading(false);
-  };
+  }, [session?.id]);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (session) loadProfile();
-  }, [session]);
-
-  const loadSettings = async () => {
+  const loadSettings = useCallback(async () => {
     if (!session?.id) return;
     const res = await fetch("/api/notification-settings", { cache: "no-store" });
     const json = await res.json();
     if (res.ok && !json.error) {
       setSettings(json.data || { in_app: true, email: false });
     }
-  };
+  }, [session?.id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (session) loadSettings();
-  }, [session]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional initial profile fetch when authenticated session is available
+    if (session?.id) loadProfile();
+  }, [session?.id, loadProfile]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional initial settings fetch when authenticated session is available
+    if (session?.id) loadSettings();
+  }, [session?.id, loadSettings]);
 
   const updateSettings = async (nextSettings) => {
     if (!session?.id) return;

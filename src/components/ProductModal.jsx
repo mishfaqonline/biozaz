@@ -64,6 +64,7 @@ return (
       {/* Image */}
       {currentProduct.images?.length > 0 && (
         <div className="relative w-full h-[35vh] md:h-[50%] flex items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+          {/* eslint-disable-next-line @next/next/no-img-element -- dynamic local/remote product image in fixed container; next/image would require layout/size changes */}
           <img
             src={currentProduct.images?.[currentImage]?.src || currentProduct.images?.[currentImage]}
             alt={currentProduct.imageAlts?.[currentImage] || currentProduct.name}

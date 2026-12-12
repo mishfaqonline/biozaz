@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
@@ -126,7 +126,7 @@ export default function ClientDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [notifStatus, setNotifStatus] = useState("");
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     if (!session?.id) return;
     setLoading(true);
     try {
@@ -141,18 +141,18 @@ export default function ClientDashboardPage() {
     } catch {
       // Keep empty arrays; the UI shows empty states gracefully.
     }
-    const res = await fetch("/api/client-profile", { cache: "no-store" }).catch(() => ({ ok: false, json: {} }));
+    const res = await fetch("/api/client-profile", { cache: "no-store" }).catch(() => ({ ok: false, json: async () => ({}) }));
     const json = await res.json().catch(() => ({}));
     if (res.ok && !json.error) {
       setProfile(json.data || null);
     }
     setLoading(false);
-  };
+  }, [session?.id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (session) loadData();
-  }, [session]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional initial data fetch when authenticated session is available
+    if (session?.id) loadData();
+  }, [session?.id, loadData]);
 
   const metrics = useMemo(() => {
     const activeWarranties = warranties.filter((item) => item.status === "active").length;

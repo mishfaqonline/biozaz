@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
@@ -17,19 +17,19 @@ export default function ClientFeedbackPage() {
   const [loading, setLoading] = useState(false);
   const [listLoading, setListLoading] = useState(false);
 
-  const loadFeedback = async () => {
+  const loadFeedback = useCallback(async () => {
     if (!session?.id) return;
     setListLoading(true);
     const res = await fetch("/api/feedback", { cache: "no-store" });
     const json = await res.json();
     setItems(json.data || []);
     setListLoading(false);
-  };
+  }, [session?.id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (session) loadFeedback();
-  }, [session]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional initial data fetch when authenticated session is available
+    if (session?.id) loadFeedback();
+  }, [session?.id, loadFeedback]);
 
   const submitFeedback = async (e) => {
     e.preventDefault();

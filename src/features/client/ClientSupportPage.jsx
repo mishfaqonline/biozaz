@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import Button from "../../components/ui/Button";
@@ -22,19 +22,19 @@ export default function ClientSupportPage() {
   const [page, setPage] = useState(1);
   const perPage = 6;
 
-  const loadTickets = async () => {
+  const loadTickets = useCallback(async () => {
     if (!session?.id) return;
     setListLoading(true);
     const res = await fetch("/api/support", { cache: "no-store" });
     const json = await res.json();
     setTickets(json.data || []);
     setListLoading(false);
-  };
+  }, [session?.id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (session) loadTickets();
-  }, [session]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional initial data fetch when authenticated session is available
+    if (session?.id) loadTickets();
+  }, [session?.id, loadTickets]);
 
   const submitTicket = async (e) => {
     e.preventDefault();

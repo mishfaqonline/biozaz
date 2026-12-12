@@ -11,6 +11,7 @@ const ProductQrCode = ({ url }) => {
 
   return (
     <Card className="mt-6 flex items-center gap-4 p-4">
+      {/* eslint-disable-next-line @next/next/no-img-element -- external QR API image (fixed size); next/image would require remotePatterns/layout changes */}
       <img src={qrUrl} alt="Product QR code" className="w-20 h-20" />
       <div>
         <p className="text-sm text-slate-600">Scan for product page</p>

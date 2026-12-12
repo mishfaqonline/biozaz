@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ClientSidebar from "../../components/ClientSidebar";
 import PageShell from "../../components/ui/PageShell";
 import EmptyState from "../../components/ui/EmptyState";
@@ -16,19 +16,19 @@ export default function ClientWarrantyPage() {
   const [page, setPage] = useState(1);
   const perPage = 6;
 
-  const loadItems = async () => {
+  const loadItems = useCallback(async () => {
     if (!session?.id) return;
     setLoading(true);
     const res = await fetch("/api/warranties", { cache: "no-store" });
     const json = await res.json();
     setItems(json.data || []);
     setLoading(false);
-  };
+  }, [session?.id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (session) loadItems();
-  }, [session]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional initial data fetch when authenticated session is available
+    if (session?.id) loadItems();
+  }, [session?.id, loadItems]);
 
   const filteredItems = useMemo(() => {
     return items.filter((w) => {
