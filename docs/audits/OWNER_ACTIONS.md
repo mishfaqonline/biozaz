@@ -1,0 +1,35 @@
+# BIOZAZ Owner Actions (Exact)
+
+**Status:** NOT READY — BLOCKED (local fixes/tests/build done; external/privileged items remain)
+
+## 1) P1A DB execution (privileged path required)
+- **Why blocked:** CLI DB role is not a member of `supabase_admin`; cannot ALTER DEFAULT PRIVILEGES for `supabase_admin`.
+- **What to do:** Execute `docs/audits/sql/P1A_supabase_admin_default_acl_public.sql` via Supabase Dashboard SQL editor / Support-approved privileged path.
+- **Do not:** run partially, do not run as `postgres` only, do not run on staging, do not execute other SQL.
+- **Post-check:** run the file's post-verification query; expected **0 rows**.
+
+## 2) DB hardening approvals (P2/P3/P4)
+- Review and approve per-object SQL in `docs/audits/sql/` (P2, P3, P4).
+- Run read-only pre-check queries first; confirm intended app access; then approve exact SQL.
+- **Do not execute:** `docs/migrations/2026-11-29-restrict-product-price-column.sql` (wrong premise).
+
+## 3) Vercel apex redirect (dashboard/config)
+- No `vercel.json` apex rule found; apex->www appears dashboard/domain-managed.
+- In Vercel Domains for `biozaz.com` / `www.biozaz.com`: set apex to redirect permanently to `https://www.biozaz.com` (308/301 permanent). Ensure single-hop.
+- Verify: `curl -I https://biozaz.com/` shows permanent redirect to `https://www.biozaz.com/`.
+
+## 4) Deploy + smoke re-run (after approval)
+- Deploy approved commit(s) to Vercel production.
+- Re-run read-only smoke (rollout-tolerant): `node scripts/security-smoke.mjs`
+- **Release gate (CSP enforcing required):** `node scripts/security-smoke.mjs --require-enforcing-csp` (or `SMOKE_REQUIRE_ENFORCING_CSP=1 node scripts/security-smoke.mjs`). With this flag/env, report-only CSP **FAILS**.
+- Expect `production_headers` PASS and `anon_session_fail_closed` PASS.
+
+## 5) Authenticated QA execution
+- Run manual checklist: `tests/qa/rbac-idor.md` with authorized admin + 2 client test accounts.
+- Optional local helper: `node tests/qa/rbac-idor.mjs --base-url=http://localhost:3000` (reads QA_* creds from env; refuses non-local unless explicit override).
+
+## 6) Content/evidence (owner-provided only)
+- Manufacturer-approved Canon Aplio Go wording/trademark styling.
+- Founding year/team/leadership facts.
+- Publishable client names/counts (with permission).
+- Certifications/accreditations (only if verifiable).
