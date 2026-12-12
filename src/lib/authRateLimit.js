@@ -38,10 +38,11 @@ const getMem = (scope, keyHash, windowMs) => {
 };
 const saveMem = (scope, keyHash, entry) => memory.set(memKey(scope, keyHash), entry);
 
-const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = true, failClosedOnMissingStore = false }) => {
+const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = true }) => {
   const supabase = createSupabaseServiceClient();
   if (!supabase) {
     // No shared store configured: fail closed for login safety.
+    console.warn("[authRateLimit] shared store unavailable; fail-closed");
     return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
   }
 
@@ -54,17 +55,15 @@ const upsertLimit = async ({ scope, keyHash, windowMs, blockMs = 0, increment = 
   });
 
   if (error || !Array.isArray(data) || !data[0]) {
-    // If the shared table/function is not installed yet (migration not run), fall back to
-    // process-local counters so login is not bricked; this is weaker than shared storage.
-    // Any other store error fails closed.
+    // Missing migration/table/function or any store error: fail closed.
     const msg = String(error?.message || "").toLowerCase();
     const missing = error?.code === "42P01" || error?.code === "42883" || msg.includes("does not exist") || msg.includes("function") || msg.includes("relation");
-    if (missing) {
-      // Required security store unavailable (migration not applied): fail closed.
-      console.warn("[authRateLimit] shared store missing; fail-closed");
-      return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "missing_store_fail_closed" };
-    }
-    return { count: Number.MAX_SAFE_INTEGER, blockedUntil: asIso(now() + 60_000), store: "error" };
+    console.warn("[authRateLimit] shared store error; fail-closed");
+    return {
+      count: Number.MAX_SAFE_INTEGER,
+      blockedUntil: asIso(now() + 60_000),
+      store: missing ? "missing_store_fail_closed" : "error_fail_closed"
+    };
   }
   return { count: Number(data[0].attempt_count || 0), blockedUntil: data[0].blocked_until || null, store: "db" };
 };
@@ -84,21 +83,20 @@ const retryAfterSeconds = (blockedUntil) => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const getLoginThrottle = async ({ ip, email, portal = "client" }) => {
-  const failClosedOnMissingStore = portal === "admin";
+export const getLoginThrottle = async ({ ip, email }) => {
   const ipHash = hashIdentifier(ip || "unknown-ip");
   const emailHash = hashIdentifier(email || "unknown-email");
   const ipEmailHash = hashIdentifier(`${ip || "unknown-ip"}::${email || "unknown-email"}`);
 
   const checks = [];
   if (ipHash) {
-    checks.push(upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: false, failClosedOnMissingStore }));
+    checks.push(upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: false }));
   }
   if (ipEmailHash) {
-    checks.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: false, failClosedOnMissingStore }));
+    checks.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: false }));
   }
   if (emailHash) {
-    checks.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: false, failClosedOnMissingStore }));
+    checks.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: false }));
   }
 
   const [ipBlock, ipEmail, account] = await Promise.all(checks);
@@ -118,17 +116,15 @@ export const getLoginThrottle = async ({ ip, email, portal = "client" }) => {
   };
 };
 
-export const recordLoginFailure = async ({ ip, email, portal = "client" }) => {
-  const failClosedOnMissingStore = portal === "admin";
+export const recordLoginFailure = async ({ ip, email }) => {
   const ipHash = hashIdentifier(ip || "unknown-ip");
   const emailHash = hashIdentifier(email || "unknown-email");
   const ipEmailHash = hashIdentifier(`${ip || "unknown-ip"}::${email || "unknown-email"}`);
-  const distinctKey = ipHash ? `login:ip-distinct:${ipHash}` : null;
 
   const results = [];
-  if (ipEmailHash) results.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: true, failClosedOnMissingStore }));
-  if (emailHash) results.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: true, failClosedOnMissingStore }));
-  if (ipHash) results.push(upsertLimit({ scope: "login:ip", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: true, failClosedOnMissingStore }));
+  if (ipEmailHash) results.push(upsertLimit({ scope: "login:ip-email", keyHash: ipEmailHash, windowMs: LOGIN_RATE_LIMITS.ipEmail.windowMs, increment: true }));
+  if (emailHash) results.push(upsertLimit({ scope: "login:account", keyHash: emailHash, windowMs: LOGIN_RATE_LIMITS.account.windowMs, increment: true }));
+  if (ipHash) results.push(upsertLimit({ scope: "login:ip", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, increment: true }));
 
   const [ipEmail, account, ipCount] = await Promise.all(results);
 
@@ -143,10 +139,10 @@ export const recordLoginFailure = async ({ ip, email, portal = "client" }) => {
   }
 
   if (ipHash && ipCount && ipCount.count >= LOGIN_RATE_LIMITS.ip.maxAttempts) {
-    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false, failClosedOnMissingStore });
+    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.windowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false });
   }
   if (ipHash && distinctCount >= LOGIN_RATE_LIMITS.ip.distinctEmails) {
-    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.distinctWindowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false, failClosedOnMissingStore });
+    await upsertLimit({ scope: "login:ip:block", keyHash: ipHash, windowMs: LOGIN_RATE_LIMITS.ip.distinctWindowMs, blockMs: LOGIN_RATE_LIMITS.ip.blockMs, increment: false });
   }
 
   return { ipEmailCount: ipEmail?.count || 0, accountCount: account?.count || 0, ipCount: ipCount?.count || 0, distinctCount };
