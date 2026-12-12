@@ -47,7 +47,11 @@ const get = (path, init = {}) =>
 
     const session = await get("/api/auth/session");
     const sessionJson = await session.json();
-    check("anon_session", session.status === 200 && !sessionJson.user, `status=${session.status}`);
+    check(
+      "anon_session_fail_closed",
+      session.status === 401 && sessionJson?.user === null,
+      `status=${session.status}`
+    );
 
     const sdk = await get("/api/auth/sdk-session");
     check("removed_sdk_session", sdk.status === 404, `status=${sdk.status}`);
