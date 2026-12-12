@@ -105,16 +105,22 @@ const get = (path, init = {}) =>
     check("valid_origin_reaches_validation", allowedOrigin.status === 400, `status=${allowedOrigin.status}`);
 
     const loginPage = await get("/login");
-    const csp = loginPage.headers.get("content-security-policy") || "";
+    const cspEnforce = loginPage.headers.get("content-security-policy") || "";
+    const cspReportOnly = loginPage.headers.get("content-security-policy-report-only") || "";
+    // Accept enforcing CSP or report-only CSP (rollout mode), but require a nonce-bearing policy.
+    const csp = cspEnforce || cspReportOnly;
+    const cspMode = cspEnforce ? "enforce" : (cspReportOnly ? "report-only" : "missing");
     const headersOk =
       csp.includes("nonce-") &&
+      csp.includes("strict-dynamic") &&
       !csp.includes("*.supabase.co") &&
       !csp.includes("'unsafe-eval'") &&
       loginPage.headers.get("strict-transport-security")?.includes("max-age=") &&
       loginPage.headers.get("x-frame-options") === "DENY" &&
       loginPage.headers.get("x-content-type-options") === "nosniff" &&
+      loginPage.headers.get("referrer-policy") === "strict-origin-when-cross-origin" &&
       !loginPage.headers.get("access-control-allow-origin");
-    check("production_headers", headersOk, `csp_nonce=${csp.includes("nonce-")}`);
+    check("production_headers", headersOk, `csp_mode=${cspMode} nonce=${csp.includes("nonce-")}`);
 
     const sitemap = await get("/sitemap.xml");
     const sitemapText = await sitemap.text();
