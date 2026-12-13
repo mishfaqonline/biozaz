@@ -5,10 +5,19 @@ import Image from "next/image";
 import { normalizeImageSrc } from "../utils/image";
 
 export default function ProductGallery({ images = [], alts = [], name = "Product" }) {
-  const normalized = (images || []).map((img) => normalizeImageSrc(img)).filter(Boolean);
+  const entries = (images || [])
+    .map((img, i) => ({ src: normalizeImageSrc(img), alt: alts?.[i] || `${name} image ${i + 1}` }))
+    .filter((entry) => Boolean(entry.src));
+  const seen = new Set();
+  const deduped = entries.filter((entry) => {
+    if (seen.has(entry.src)) return false;
+    seen.add(entry.src);
+    return true;
+  });
+  const normalized = deduped.map((entry) => entry.src);
   const [index, setIndex] = useState(0);
   const active = normalized[index] || normalized[0] || "";
-  const activeAlt = alts?.[index] || alts?.[0] || name;
+  const activeAlt = deduped[index]?.alt || deduped[0]?.alt || name;
 
   if (!active) {
     return (
@@ -43,7 +52,7 @@ export default function ProductGallery({ images = [], alts = [], name = "Product
                 i === index ? "border-brand-teal ring-2 ring-brand-teal/20" : "border-line hover:border-slate-300"
               }`}
             >
-              <Image src={src} alt={alts?.[i] || `${name} image ${i + 1}`} fill sizes="96px" className="object-contain p-1.5" />
+              <Image src={src} alt={deduped[i]?.alt || `${name} image ${i + 1}`} fill sizes="96px" className="object-contain p-1.5" />
             </button>
           ))}
         </div>

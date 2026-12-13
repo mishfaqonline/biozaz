@@ -11,7 +11,10 @@ export const metadata = buildMetadata({
   path: "/demo"
 });
 
-export default function DemoPage() {
+export default async function DemoPage({ searchParams }) {
+  const params = await searchParams;
+  const product = params?.product;
+  const productId = typeof product === "string" ? product.slice(0, 64) : "";
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: "Book a Demo", path: "/demo" }
@@ -39,7 +42,7 @@ export default function DemoPage() {
             </Link>
           </div>
         </div>
-        <EnquiryFormClient type="demo" />
+        <EnquiryFormClient type="demo" productId={productId} />
       </div>
       <JsonLd data={breadcrumbJsonLd(breadcrumbs)} />
     </main>

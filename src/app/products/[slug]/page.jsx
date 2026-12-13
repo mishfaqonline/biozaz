@@ -62,10 +62,66 @@ const normalizeUrl = (value) => {
 const normalizeProductImages = (images = []) =>
   [...new Set((images || []).map((image) => normalizeUrl(image)).filter(Boolean))];
 
-const truncateDescription = (value, max = 155) => {
+const escapeRegExp = (value) => String(value || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const toSentenceDescription = (value, min = 120, max = 155) => {
   const text = String(value || "").replace(/\s+/g, " ").trim();
-  if (text.length <= max) return text;
-  return `${text.slice(0, max - 1).trim()}…`;
+  if (!text) return "";
+  if (text.length <= max) return /[.!?]$/.test(text) ? text : `${text}.`;
+  const slice = text.slice(0, max + 1);
+  const lastSentence = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
+  if (lastSentence >= min - 1) return slice.slice(0, lastSentence + 1).trim();
+  const lastSpace = slice.slice(0, max - 1).lastIndexOf(" ");
+  const clipped = (lastSpace > 60 ? slice.slice(0, lastSpace) : slice.slice(0, max - 1)).trim().replace(/[,:;\-]+$/, "");
+  return `${clipped}.`;
+};
+
+const cleanProductText = (value, productName) => {
+  let text = String(value || "").replace(/\s+/g, " ").trim();
+  const name = String(productName || "").trim();
+  if (!name) return text;
+  const namePattern = escapeRegExp(name);
+  text = text.replace(new RegExp(`^${namePattern}\\s*[:\\-–]\\s*`, "i"), "").trim();
+  text = text.replace(new RegExp(`^${namePattern}\\s+(?=${namePattern}\\b)`, "i"), "").trim();
+  text = text.replace(new RegExp(`^${namePattern}\\s*[:\\-–]\\s*`, "i"), "").trim();
+  return text;
+};
+
+const buildProductDescription = (product, max = 155) => {
+  const name = String(product?.name || "Product").trim();
+  const category = String(product?.category || "Medical equipment").trim();
+  const raw = cleanProductText(product?.metaDescription || product?.fullDetails || "", name);
+  const candidate = toSentenceDescription(raw, 90, max);
+  const looksBroken = !candidate || candidate.length < 60 || /\b(assis|imag|configur|clinica|with|and|for|to|the)$/i.test(candidate.replace(/\.$/, ""));
+  if (!looksBroken) return candidate;
+  const fallback = `${name} ${category.toLowerCase()} solution from Biozaz. Request configuration details, availability, and a quotation.`;
+  return toSentenceDescription(fallback, 60, max);
+};
+
+const SPEC_LABELS = {
+  display: "Display",
+  doppler: "Doppler",
+  probes: "Probes",
+  imagingModes: "Imaging modes",
+  storage: "Storage",
+  connectivity: "Connectivity",
+  weight: "Weight",
+  warranty: "Warranty",
+  dimensions: "Dimensions",
+  power: "Power",
+  frequency: "Frequency",
+  channels: "Channels",
+  battery: "Battery",
+  operatingConditions: "Operating conditions",
+  regulatoryClearances: "Regulatory clearances"
+};
+
+const formatSpecLabel = (key) => {
+  const raw = String(key || "").trim();
+  if (!raw) return "Specification";
+  if (SPEC_LABELS[raw]) return SPEC_LABELS[raw];
+  const normalized = raw.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 };
 
 const getCategoryPath = (category) => {
@@ -76,22 +132,26 @@ const getCategoryPath = (category) => {
   return map[category] || "/products";
 };
 
-const getProductFaqs = (product) => [
-  {
-    question: `Who is ${product.name} suitable for?`,
-    answer: `${product.name} may be suitable for healthcare teams evaluating ${String(product.category || "medical equipment").toLowerCase()} for their clinical workflow. Final suitability depends on your use case, site requirements, and configuration.`
-  },
-  {
-    question: `Can Biozaz provide a quote for ${product.name}?`,
-    answer:
-      "Yes. Biozaz can provide a quotation after confirming your required configuration, quantity, site requirements, and any deployment or integration needs."
-  },
-  {
-    question: `What should be confirmed before purchase?`,
-    answer:
-      "Confirm the intended clinical application, required specifications, compatibility with existing systems, training needs, warranty terms, and service/support expectations with our team before procurement."
-  }
-];
+const getProductFaqs = (product) => {
+  const name = String(product?.name || "this product").trim();
+  const category = String(product?.category || "medical equipment").trim().toLowerCase();
+  return [
+    {
+      question: `What is ${name} used for?`,
+      answer: `${name} is a ${category} product listed by Biozaz for healthcare teams evaluating this workflow. Review the listed features and specifications to confirm fit for your clinical use case. Final suitability depends on your site requirements and configuration.`
+    },
+    {
+      question: `Can I request a quote for ${name}?`,
+      answer:
+        `Yes. Biozaz can provide a quotation for ${name} after confirming required configuration, quantity, site requirements, and any deployment or integration needs. Request a quote to receive details specific to your requirement.`
+    },
+    {
+      question: `What should I confirm before buying ${name}?`,
+      answer:
+        `Before procurement, confirm the intended application, required specifications, compatibility with existing systems, training, warranty, and support expectations for ${name}. Final configuration and availability should be confirmed with Biozaz.`
+    }
+  ];
+};
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -105,14 +165,17 @@ export async function generateMetadata({ params }) {
   }
 
   const title = product.metaTitle || product.name;
-  const description = truncateDescription(product.metaDescription || product.fullDetails);
+  const description = buildProductDescription(product, 155);
+  const socialDescription = buildProductDescription(product, 200);
   const image = normalizeUrl(product.images?.[0]) || normalizeUrl("/icon-512.png");
 
+  const imageAlt = `${product.name} ${product.category ? `- ${product.category}` : ""} product image`.trim();
   return buildMetadata({
     title,
     description,
     path: `/products/${canonicalSlug}`,
     image,
+    imageAlt,
     type: "website"
   });
 }
@@ -150,7 +213,7 @@ export default async function ProductPage({ params }) {
     "@context": "https://schema.org",
     "@type": "ItemPage",
     name: product.name,
-    description: product.metaDescription || product.fullDetails,
+    description: buildProductDescription(product, 220),
     url: productUrl,
     isPartOf: { "@type": "WebSite", name: "Biozaz", url: buildAbsoluteUrl("/") },
     ...(productImages.length
@@ -178,26 +241,18 @@ export default async function ProductPage({ params }) {
             <Badge variant="brand">{product.category}</Badge>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{product.name}</h1>
             <ClientPrice productId={product.id} className="mt-4" />
-            <p className="mt-4 text-base leading-7 text-muted">{product.metaDescription || product.fullDetails}</p>
+            <p className="mt-4 text-base leading-7 text-muted">{buildProductDescription(product, 220)}</p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button as={Link} href={`/quote?product=${encodeURIComponent(product.id)}`} variant="primary">
+              <Button as={Link} href={`/quote?product=${encodeURIComponent(canonicalSlug)}`} variant="primary">
                 Request a quote
               </Button>
-              <Button as={Link} href="/demo" variant="secondary">
+              <Button as={Link} href={`/demo?product=${encodeURIComponent(canonicalSlug)}`} variant="secondary">
                 Book a demo
               </Button>
               <ProductPdfButton product={product} />
             </div>
 
-            <div className="mt-8 rounded-card border border-line bg-white p-5">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">What to confirm</h2>
-              <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
-                <li>Clinical application and intended workflow.</li>
-                <li>Required configuration, accessories, and site readiness.</li>
-                <li>Warranty, training, and service/support terms.</li>
-              </ul>
-            </div>
           </div>
         </div>
 
@@ -236,12 +291,20 @@ export default async function ProductPage({ params }) {
             <div className="mt-6 border-t border-line pt-5">
               <p className="text-sm font-medium text-ink">Share or save</p>
               <div className="mt-3">
-                <ProductQrCode url={productUrl} />
+                <ProductQrCode url={productUrl} name={product.name} />
               </div>
             </div>
           </aside>
         </div>
 
+            <div className="mt-8 rounded-card border border-line bg-white p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">What to confirm</h2>
+              <ul className="mt-3 space-y-2 text-sm leading-6 text-muted">
+                <li>Clinical application and intended workflow.</li>
+                <li>Required configuration, accessories, and site readiness.</li>
+                <li>Warranty, training, and service/support terms.</li>
+              </ul>
+            </div>
         {specs.length > 0 ? (
           <section className="mt-6 card p-6">
             <h2 className="text-2xl font-semibold text-ink">Technical specifications</h2>
@@ -250,10 +313,16 @@ export default async function ProductPage({ params }) {
             </p>
             <div className="mt-5 overflow-x-auto">
               <table className="min-w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-t border-line text-left">
+                    <th scope="col" className="w-1/3 py-3 pr-4 font-semibold text-ink">Specification</th>
+                    <th scope="col" className="py-3 font-semibold text-ink">Details</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {specs.map(([key, value]) => (
                     <tr key={key} className="border-t border-line align-top">
-                      <th className="w-1/3 py-3 pr-4 text-left font-medium capitalize text-ink">{String(key).replace(/_/g, " ")}</th>
+                      <th scope="row" className="w-1/3 py-3 pr-4 text-left font-medium text-ink">{formatSpecLabel(key)}</th>
                       <td className="py-3 text-muted">{String(value)}</td>
                     </tr>
                   ))}
@@ -268,7 +337,7 @@ export default async function ProductPage({ params }) {
           <div className="mt-5 space-y-4">
             {faqs.map((faq) => (
               <details key={faq.question} className="rounded-md border border-line bg-canvas/50 p-4">
-                <summary className="cursor-pointer list-none font-medium text-ink">{faq.question}</summary>
+                <summary className="cursor-pointer list-none font-medium text-ink"><h3 className="inline text-base font-semibold text-ink">{faq.question}</h3></summary>
                 <p className="mt-3 text-sm leading-6 text-muted">{faq.answer}</p>
               </details>
             ))}
@@ -279,8 +348,8 @@ export default async function ProductPage({ params }) {
           <section className="mt-10">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="eyebrow">Related products</p>
-                <h2 className="mt-2 text-2xl font-semibold text-ink">More in {product.category}</h2>
+                <p className="eyebrow">More in {product.category}</p>
+                <h2 className="mt-2 text-2xl font-semibold text-ink">Related products</h2>
               </div>
               <Link href={getCategoryPath(product.category)} className="text-sm font-semibold text-brand-teal hover:text-brand-tealHover">
                 View category
@@ -305,7 +374,7 @@ export default async function ProductPage({ params }) {
               Share your clinical application, site requirements, and preferred configuration. Biozaz can help confirm product fit before procurement.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <Button as={Link} href={`/quote?product=${encodeURIComponent(product.id)}`} variant="primary">Request a quote</Button>
+              <Button as={Link} href={`/quote?product=${encodeURIComponent(canonicalSlug)}`} variant="primary">Request a quote</Button>
               <Button as={Link} href="/contact" variant="secondary">Contact Biozaz</Button>
             </div>
           </div>
