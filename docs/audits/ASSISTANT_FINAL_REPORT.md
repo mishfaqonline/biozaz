@@ -12,7 +12,7 @@ Public Biozaz assistant with **retrieval-first, no-API-key default** mode.
 - Server API: `POST /api/assistant/chat` (same-origin, JSON, size-capped, schema-validated).
 - Retrieval/NLP: normalization (Urdu/Arabic variants, diacritics, digits), lexicon/synonyms (`src/lib/assistant/lexicon.js`), rule intent detection, BM25-style scoring, confidence threshold, follow-up last-product context.
 - Answers: bilingual templates from data only (name/category/features/specs/url). No invented price/availability/cert/certification/authorization claims. Pricing/availability => handoff. Medical advice => refusal.
-- Safety: fail-closed rate limits (shared DB store by default), daily cap shared store, Clarity mask, plain-text rendering, allowlisted links only, no provider/stack leakage.
+- Safety: retrieval provider uses lightweight in-memory per-IP/session limiting (fails open on limiter error; no DB call). Anthropic/ollama providers use shared DB limiter + daily cap (fail-closed when unavailable). Clarity mask, plain-text rendering, allowlisted links only, no provider/stack leakage.
 - UI: lazy-loaded widget, public pages only, EN/UR/Auto, RTL, suggestions chips, handoff buttons on low confidence/429/503.
 
 ## Files
@@ -56,5 +56,5 @@ Public Biozaz assistant with **retrieval-first, no-API-key default** mode.
 - Confirm/expand Urdu/Roman-Urdu lexicon for local customer phrasing.
 - Review privacy draft before publishing.
 - Decide whether to enable optional self-hosted LLM after Urdu quality testing.
-- Ensure `2026-12-11-auth-rate-limits.sql` is applied before production use (assistant uses shared store).
+- If using `anthropic`/`ollama`, ensure `2026-12-11-auth-rate-limits.sql` is applied before production use (shared DB limiter + daily cap). Retrieval default does not require DB rate-limit SQL.
 - Do not enable conversation logging (SQL design only).

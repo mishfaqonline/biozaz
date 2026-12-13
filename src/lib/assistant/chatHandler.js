@@ -60,6 +60,30 @@ const upsertLimit = async ({ scope, keyHash, windowMs, max }) => {
   return { ok: true, failClosed: false, retryAfter: 0, count };
 };
 
+const memoryLimit = ({ scope, key, windowMs, max }) => {
+  try {
+    const entry = memGet(`${scope}:${key}`, windowMs);
+    entry.count += 1;
+    memory.set(`${scope}:${key}`, entry);
+    if (entry.count > max) return { ok: false, failClosed: false, retryAfter: Math.ceil(windowMs / 1000) };
+    return { ok: true, failClosed: false, retryAfter: 0, count: entry.count };
+  } catch {
+    // Retrieval limiter fails open on any store error.
+    return { ok: true, failClosed: false, retryAfter: 0, degraded: true };
+  }
+};
+
+export const checkRetrievalRateLimits = async ({ ip, sessionId }) => {
+  // No DB calls. Lightweight in-memory per-IP/session only.
+  const ipKey = String(ip || "unknown").slice(0, 120);
+  const sessionKey = String(sessionId || "no-session").slice(0, 80);
+  const ipLimit = memoryLimit({ scope: "assistant:retrieval:ip", key: ipKey, windowMs: ASSISTANT_CONFIG.ipWindowMs, max: ASSISTANT_CONFIG.ipMaxRequests });
+  const sessionLimit = memoryLimit({ scope: "assistant:retrieval:session", key: sessionKey, windowMs: ASSISTANT_CONFIG.sessionWindowMs, max: ASSISTANT_CONFIG.sessionMaxRequests });
+  const blocked = [ipLimit, sessionLimit].find((r) => !r.ok);
+  if (blocked) return { ok: false, status: 429, retryAfter: blocked.retryAfter || 60, reason: "rate_limited" };
+  return { ok: true, mode: "memory" };
+};
+
 export const checkRateLimits = async ({ ip, sessionId }) => {
   const ipHash = hashIdentifier(ip || "unknown") || "noip";
   const sessionHash = hashIdentifier(sessionId || "no-session") || "nosession";
@@ -77,7 +101,7 @@ export const checkRateLimits = async ({ ip, sessionId }) => {
   const blocked = [ipLimit, sessionLimit, daily].find((r) => !r.ok);
   if (blocked) return { ok: false, status: 429, retryAfter: blocked.retryAfter || 60, reason: "rate_limited" };
 
-  return { ok: true };
+  return { ok: true, mode: "db" };
 };
 
 const medicalRefusal = (language) => {
@@ -92,7 +116,13 @@ export const handleAssistantChat = async ({ body, ip, sessionIdHeader, products 
   if (!validation.ok) return { status: 400, json: { error: "Invalid request.", details: validation.errors } };
 
   const sessionId = sanitizeText(body?.sessionId || sessionIdHeader || "", 80);
-  const rate = await checkRateLimits({ ip, sessionId });
+  // Provider-specific rate limiting:
+  // - retrieval (default): in-memory per-IP/session only; fails open on store error; never calls DB.
+  // - anthropic/ollama: shared DB limiter + daily cap; fail-closed when store unavailable.
+  const usesDbLimiter = ["anthropic", "ollama"].includes(ASSISTANT_CONFIG.provider);
+  const rate = usesDbLimiter
+    ? await checkRateLimits({ ip, sessionId })
+    : await checkRetrievalRateLimits({ ip, sessionId });
   if (!rate.ok) {
     return {
       status: rate.status,

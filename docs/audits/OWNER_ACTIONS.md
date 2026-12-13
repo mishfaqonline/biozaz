@@ -46,8 +46,9 @@
 - Backlinks/outreach: only real partnerships/directories; no spam.
 
 ## 8) AI assistant (before enabling in production)
-- Ensure `docs/migrations/2026-12-11-auth-rate-limits.sql` is applied in target environment (assistant rate limit + daily cap use shared `public.auth_rate_limits` / `check_and_record_login_attempt`; default is fail-closed when missing).
-- Verify with read-only SQL: `docs/audits/sql/2026-12-13_assistant_rate_limit_verify_not_executed.sql` (NOT EXECUTED).
-- Set server env vars in Vercel Preview first (names only): `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL` (optional caps: `ASSISTANT_MAX_OUTPUT_TOKENS`, `ASSISTANT_TIMEOUT_MS`, `ASSISTANT_DAILY_REQUEST_CAP`). Keep `ASSISTANT_RATE_LIMIT_STORE` unset/default (`db_fail_closed`).
+- Default provider is `retrieval` (no API key, no external LLM). Retrieval uses lightweight in-memory per-IP/session limiting and **does not require** the DB rate-limit SQL.
+- If enabling `anthropic` or `ollama` providers: apply `docs/migrations/2026-12-11-auth-rate-limits.sql` in target environment first (shared DB limiter + daily cap; fail-closed when missing). Verify with read-only SQL: `docs/audits/sql/2026-12-13_assistant_rate_limit_verify_not_executed.sql` (NOT EXECUTED).
+- For LLM providers, set server env vars in Vercel Preview first (names only): `ASSISTANT_PROVIDER`, `ASSISTANT_MODEL`, and provider-specific key/URL (`ANTHROPIC_API_KEY` or `ASSISTANT_LLM_BASE_URL`). Keep `ASSISTANT_RATE_LIMIT_STORE` unset/default (`db_fail_closed`).
 - Review `docs/content-drafts/privacy-assistant.md` with legal/owner before publishing.
 - Do not enable conversation logging; SQL design only: `docs/audits/sql/2026-12-13_assistant_logs_not_executed.sql` (NOT EXECUTED).
+- Collect real questions using `docs/audits/ASSISTANT_QUESTION_BANK_TEMPLATE.md` and run `scripts/assistant-misses.mjs` locally to extend `src/lib/assistant/lexicon.js`.
