@@ -24,25 +24,29 @@ const services = [
     title: "Ultrasound Systems",
     desc: "Portable and console ultrasound options for general imaging, cardiology, obstetrics, and point-of-care workflows.",
     href: "/ultrasound",
-    icon: Waves
+    icon: Waves,
+    cta: "Explore ultrasound systems"
   },
   {
     title: "Healthcare IT",
     desc: "PACS, DICOM viewing, and imaging workflow software for hospitals, clinics, and diagnostic centres.",
     href: "/healthcare-it",
-    icon: Monitor
+    icon: Monitor,
+    cta: "Explore healthcare IT solutions"
   },
   {
     title: "PACS & DICOM",
     desc: "Planning guidance for archive, viewing, access, and imaging workflow integration.",
     href: "/solutions/pacs",
-    icon: Settings2
+    icon: Settings2,
+    cta: "Discover PACS solutions"
   },
   {
     title: "Diagnostic Equipment",
     desc: "Imaging and visualization technology selected around clinical scope, site readiness, and support needs.",
     href: "/diagnostic-equipment",
-    icon: Activity
+    icon: Activity,
+    cta: "Browse diagnostic equipment"
   }
 ];
 
@@ -103,8 +107,7 @@ const HomePage = () => (
             Imaging equipment and healthcare technology for clinical teams.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-muted">
-            Biozaz helps hospitals, clinics, and diagnostic centres evaluate ultrasound systems, PACS and DICOM
-            workflows, and diagnostic imaging technology.
+            Biozaz is a Pakistan-based medical equipment and healthcare IT supplier that helps hospitals, clinics, and diagnostic centres evaluate ultrasound systems, PACS and DICOM workflows, and diagnostic imaging technology.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button as={Link} href="/quote" variant="primary">
@@ -154,7 +157,7 @@ const HomePage = () => (
               <h2 className="mt-4 text-lg font-semibold text-ink">{service.title}</h2>
               <p className="mt-2 text-sm leading-6 text-muted">{service.desc}</p>
               <span className="mt-4 inline-flex items-center text-sm font-semibold text-brand-teal">
-                Learn more <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                {service.cta} <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
               </span>
             </Link>
           );
@@ -251,8 +254,8 @@ const HomePage = () => (
           <div className="space-y-4">
             {faqs.map((faq) => (
               <Card key={faq.question} as="details" className="group p-5">
-                <summary className="cursor-pointer list-none pr-6 text-base font-semibold text-ink">
-                  {faq.question}
+                <summary className="cursor-pointer list-none pr-6">
+                  <h3 className="inline text-base font-semibold text-ink">{faq.question}</h3>
                 </summary>
                 <p className="mt-3 text-sm leading-6 text-muted">{faq.answer}</p>
               </Card>

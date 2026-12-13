@@ -47,6 +47,7 @@ export const buildMetadata = ({
   description,
   path = "/",
   image = defaultOpenGraphImage,
+  imageAlt,
   type = "website",
   index = true
 }) => {
@@ -80,7 +81,7 @@ export const buildMetadata = ({
       description,
       url,
       siteName: brand.displayName,
-      images: [{ url: image, alt: ogTitle }],
+      images: [{ url: image, alt: imageAlt || ogTitle }],
       type
     },
     twitter: {
@@ -95,24 +96,40 @@ export const buildMetadata = ({
 export const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${canonicalBase}/#organization`,
   name: organization.name,
   legalName: organization.legalName,
   url: organization.url,
   logo: organization.logo,
+  description:
+    "Biozaz supplies medical equipment and healthcare technology solutions, including ultrasound systems, healthcare IT, PACS, DICOM viewing, and diagnostic imaging technologies.",
   email: organization.email,
   telephone: organization.telephone,
   address: {
     "@type": "PostalAddress",
     ...organization.address
   },
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      telephone: organization.telephone,
+      email: organization.email,
+      contactType: "sales",
+      availableLanguage: ["en"]
+    }
+  ],
   sameAs: organization.sameAs
 };
 
 export const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
+  "@id": `${canonicalBase}/#website`,
   name: brand.displayName,
   url: canonicalBase,
+  publisher: {
+    "@id": `${canonicalBase}/#organization`
+  },
   potentialAction: {
     "@type": "SearchAction",
     target: `${canonicalBase}/products?search={search_term_string}`,

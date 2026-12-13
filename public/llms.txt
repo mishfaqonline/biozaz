@@ -1,0 +1,40 @@
+# BIOZAZ (Biozaz)
+
+> Biozaz is a Pakistan-based medical equipment and healthcare technology company. BIOZAZ (Pvt) Ltd is headquartered in Karachi, Pakistan, and supplies medical equipment and healthcare IT solutions for hospitals, clinics, and diagnostic centers.
+
+## What BIOZAZ does
+- Supplies medical equipment and healthcare technology solutions.
+- Product and solution areas published on the website include ultrasound systems, healthcare IT, PACS and DICOM viewing workflows, and diagnostic imaging equipment.
+- Supports product selection, configuration discussion, and quotation/demo requests through the website contact channels.
+
+## What BIOZAZ is not
+- BIOZAZ is not described on the website as a medical laboratory or diagnostic clinic.
+- Website content is informational; final product configuration, availability, pricing, and suitability should be confirmed with the BIOZAZ team.
+
+## Public contact details (published)
+- Website: https://www.biozaz.com/
+- Email: info@biozaz.com
+- Phone: +92 336 4446339
+- Address: G2, 13A, Sindhi Muslim Cooperative Housing Society Cooperative Housing Society Block A Sindhi Muslim CHS (SMCHS), Karachi, 75400, Pakistan
+
+## Important public pages
+- Home: https://www.biozaz.com/
+- About: https://www.biozaz.com/about
+- Products: https://www.biozaz.com/products
+- Ultrasound systems: https://www.biozaz.com/ultrasound
+- Healthcare IT: https://www.biozaz.com/healthcare-it
+- Diagnostic equipment: https://www.biozaz.com/diagnostic-equipment
+- Solutions: https://www.biozaz.com/solutions
+- PACS solution guide: https://www.biozaz.com/solutions/pacs
+- DICOM viewer solution guide: https://www.biozaz.com/solutions/dicom-viewer
+- Blog: https://www.biozaz.com/blog
+- Glossary: https://www.biozaz.com/resources/glossary
+- Contact: https://www.biozaz.com/contact
+- Request a quote: https://www.biozaz.com/quote
+- Book a demo: https://www.biozaz.com/demo
+- Privacy policy: https://www.biozaz.com/privacy
+- Terms: https://www.biozaz.com/terms
+
+## Machine-readable resources
+- Sitemap: https://www.biozaz.com/sitemap.xml
+- Robots: https://www.biozaz.com/robots.txt
