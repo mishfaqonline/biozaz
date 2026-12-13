@@ -3,7 +3,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import Analytics from "../components/Analytics";
-import { Inter } from "next/font/google";
+import AssistantMount from "../components/assistant/AssistantMount";
+import { Inter, Noto_Nastaliq_Urdu } from "next/font/google";
 import { headers } from "next/headers";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
 import JsonLd from "../components/JsonLd";
@@ -15,6 +16,13 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-inter"
+});
+
+const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
+  subsets: ["arabic"],
+  weight: ["400", "600"],
+  display: "swap",
+  variable: "--font-urdu"
 });
 
 export const viewport = {
@@ -79,7 +87,7 @@ export default async function RootLayout({ children }) {
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
       </head>
-      <body className={`${inter.variable} font-sans`}>
+      <body className={`${inter.variable} ${notoNastaliqUrdu.variable} font-sans`}>
         <AuthProvider>
           {allowAnalytics ? <Analytics nonce={nonce} /> : null}
           {!isProduction && missingPublicEnv.length > 0 ? (
@@ -89,6 +97,7 @@ export default async function RootLayout({ children }) {
           ) : null}
           {isAdminArea ? null : <Navbar />}
           {isAdminArea ? null : <WhatsAppButton />}
+          {allowAnalytics ? <AssistantMount /> : null}
           {children}
           {isAdminArea ? null : <Footer />}
         </AuthProvider>

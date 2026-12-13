@@ -11,6 +11,8 @@
     "test:feedback-privacy": "node --experimental-default-type=module --test tests/feedbackPrivacy.test.mjs",
     "test:support-warranty": "node --experimental-default-type=module --test tests/supportWarranty.test.mjs",
     "test:seo": "node scripts/seo-check.mjs",
+    "test:assistant": "node --experimental-default-type=module --test tests/assistant/assistantChat.test.mjs",
+    "test:assistant:eval": "node scripts/assistant-eval.mjs",
     "test:smoke": "node scripts/security-smoke.mjs"
   },
   "dependencies": {
