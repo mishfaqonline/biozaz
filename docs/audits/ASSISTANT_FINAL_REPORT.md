@@ -1,83 +1,60 @@
 # Assistant Final Report (Local MVP)
 
 Date: 2026-12-13  
-Branch: `audit/seo-security`  
-Commit: `f7eb7dd`
+Branch: `audit/seo-security`
 
 ## What was built
 
-Safe public AI assistant MVP (chat + basic browser voice) for Biozaz public pages.
+Public Biozaz assistant with **retrieval-first, no-API-key default** mode.
 
+- Default provider: `retrieval` (no external API, no LLM, no key). Works from public data only.
+- Optional providers (off by default): `ollama` (OpenAI-compatible local endpoint, rewording only, grounded validation + fallback), `anthropic` (existing adapter, not required).
 - Server API: `POST /api/assistant/chat` (same-origin, JSON, size-capped, schema-validated).
-- Provider adapter: `src/lib/assistant/provider.js` (Anthropic Messages API default; mock provider for offline tests).
-- Retrieval: `src/lib/assistant/retrieval.js` over PUBLIC data only (static public product fields via `withPublicProductFields` + curated public company/contact/category facts). No private DB data.
-- Guardrails: prompt-injection resistance in system prompt, medical-advice refusal, handoff actions, non-allowlisted link sanitization, no prompt reveal.
-- Rate limiting: per-IP + per-session + daily cap; **fail-closed** when shared store unavailable by default (`ASSISTANT_RATE_LIMIT_STORE=db_fail_closed`). Memory mode exists only for explicit local/test use (`ASSISTANT_RATE_LIMIT_STORE=memory`).
-- UI: floating assistant widget (`src/components/assistant/*`), lazy-loaded (`next/dynamic`, `ssr:false`), mounted only on public pages (same gating as analytics; not admin/client/login/reset).
-- Bilingual UI: English/Urdu toggle + Auto; Urdu RTL + `next/font` Urdu font variable (CSP-safe, self-hosted by Next).
-- Voice (basic): browser SpeechRecognition (feature-detected, manual click, 10s stop timeout, transcript editable before send) and SpeechSynthesis (off by default, no wrong-language Urdu voice fallback).
-- Privacy/safety: no message/audio persistence, no localStorage message content, metadata-only logging intent (no full message logs implemented), disclaimer + privacy link.
+- Retrieval/NLP: normalization (Urdu/Arabic variants, diacritics, digits), lexicon/synonyms (`src/lib/assistant/lexicon.js`), rule intent detection, BM25-style scoring, confidence threshold, follow-up last-product context.
+- Answers: bilingual templates from data only (name/category/features/specs/url). No invented price/availability/cert/certification/authorization claims. Pricing/availability => handoff. Medical advice => refusal.
+- Safety: fail-closed rate limits (shared DB store by default), daily cap shared store, Clarity mask, plain-text rendering, allowlisted links only, no provider/stack leakage.
+- UI: lazy-loaded widget, public pages only, EN/UR/Auto, RTL, suggestions chips, handoff buttons on low confidence/429/503.
 
 ## Files
 
-- `docs/audits/AI_ASSISTANT_PLAN.md`
+- `src/lib/assistant/{config,nlp,lexicon,retrieval,retrievalAnswer,provider,chatHandler,guardrails,prompt}.js`
 - `src/app/api/assistant/chat/route.js`
-- `src/lib/assistant/config.js`
-- `src/lib/assistant/prompt.js`
-- `src/lib/assistant/guardrails.js`
-- `src/lib/assistant/retrieval.js`
-- `src/lib/assistant/provider.js`
-- `src/lib/assistant/chatHandler.js`
-- `src/components/assistant/AssistantMount.jsx`
-- `src/components/assistant/AssistantWidget.jsx`
+- `src/components/assistant/{AssistantMount,AssistantWidget}.jsx`
 - `tests/assistant/assistantChat.test.mjs`
-- `tests/assistant/eval.json`
-- `scripts/assistant-eval.mjs`
+- `tests/assistant/retrievalProvider.test.mjs`
+- `tests/assistant/eval.json` (61 cases)
+- `scripts/assistant-eval.mjs` (`--live` supported; no key/full user data printed)
+- `docs/audits/AI_ASSISTANT_PLAN.md`
+- `docs/audits/ASSISTANT_SELF_HOSTED.md`
+- `docs/audits/PERF_ASSISTANT.md`
 - `docs/content-drafts/privacy-assistant.md`
 - `docs/audits/sql/2026-12-13_assistant_logs_not_executed.sql` (NOT EXECUTED)
+- `docs/audits/sql/2026-12-13_assistant_rate_limit_verify_not_executed.sql` (NOT EXECUTED)
 
-## Env vars needed (names only)
+## Env vars (none required for default)
 
-- `ANTHROPIC_API_KEY` (server-only)
-- `ASSISTANT_MODEL` (server-only)
-- `ASSISTANT_PROVIDER` (optional; default `anthropic`, `mock` for offline tests)
-- `ASSISTANT_MAX_OUTPUT_TOKENS` (optional)
-- `ASSISTANT_TIMEOUT_MS` (optional)
-- `ASSISTANT_DAILY_REQUEST_CAP` (optional)
-- `ASSISTANT_RATE_LIMIT_STORE` (optional; keep default `db_fail_closed` outside local tests)
-- `ASSISTANT_SERVER_SPEECH` (optional, future; default disabled/not implemented)
+- Default: none (retrieval mode).
+- Optional LLM: `ASSISTANT_PROVIDER=ollama|anthropic`, `ASSISTANT_MODEL`, `ASSISTANT_LLM_BASE_URL` (ollama), `ANTHROPIC_API_KEY` (anthropic only).
+- Optional limits: `ASSISTANT_MAX_OUTPUT_TOKENS`, `ASSISTANT_TIMEOUT_MS`, `ASSISTANT_DAILY_REQUEST_CAP`.
+- Keep `ASSISTANT_RATE_LIMIT_STORE` unset/default (`db_fail_closed`) outside local tests.
 
-## How to test locally
+## How owner extends
 
-```powershell
-npm run lint
-npm run test:assistant
-npm run test:assistant:eval
-npm run build
-npm run start -- -p 3195
-```
+- Add synonyms/intents: `src/lib/assistant/lexicon.js`.
+- Add/edit public product facts: `src/assets/products.js` (public fields only).
+- Add/edit public company/contact/category facts: `src/lib/assistant/retrievalAnswer.js` `PUBLIC_FACTS`.
 
-Manual:
-- Open a public page, click `AI` button.
-- Test English/Urdu/Auto, starter prompts, quote/demo handoff links.
-- Test medical-advice question (should refuse) and injection attempt (should not leak private data).
-- Confirm widget does not appear on `/admin`, `/client/*`, `/login`.
+## Known limitations
 
-## Limitations
+- No free-form generative conversation in default mode (rule/template retrieval).
+- Retrieval quality depends on lexicon/data coverage; unknown questions fall back to handoff.
+- Browser Urdu voice varies by device.
+- Ollama/Anthropic modes are optional and need human quality/cost review.
 
-- No SSE streaming (JSON responses only).
-- No server-side STT/TTS routes implemented (browser Web Speech API only; optional adapter not wired).
-- Urdu voice availability varies by device/browser; TTS falls back to text-only when no Urdu voice is available.
-- Retrieval is local keyword scoring (no embeddings/vector DB).
-- Real-provider answers depend on model quality and prompt adherence; eval script uses local deterministic responder in mock mode.
-- Daily/global caps are best-effort counters via shared rate-limit store; production monitoring still needed.
+## Owner decisions
 
-## Rollout checklist
-
-- Set env vars in Vercel **Preview** first (names above only).
-- Test with native Urdu speakers (script + Roman Urdu).
-- Verify `/admin`, `/client`, `/login` have no widget.
-- Verify CSP/connect-src remains same-origin only.
-- Check provider cost dashboard and rate-limit behavior.
-- Review/publish privacy text draft with legal/owner approval.
-- Then promote to production.
+- Confirm/expand Urdu/Roman-Urdu lexicon for local customer phrasing.
+- Review privacy draft before publishing.
+- Decide whether to enable optional self-hosted LLM after Urdu quality testing.
+- Ensure `2026-12-11-auth-rate-limits.sql` is applied before production use (assistant uses shared store).
+- Do not enable conversation logging (SQL design only).

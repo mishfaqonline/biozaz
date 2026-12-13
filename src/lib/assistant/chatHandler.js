@@ -11,6 +11,7 @@ import {
 } from "./guardrails.js";
 import { retrievePublicContext, formatContextForPrompt } from "./retrieval.js";
 import { getAssistantProvider } from "./provider.js";
+import { answerFromPublicData } from "./retrievalAnswer.js";
 
 const memory = globalThis.__biozazAssistantRateLimits || (globalThis.__biozazAssistantRateLimits = new Map());
 const memGet = (key, windowMs) => {
@@ -112,13 +113,19 @@ export const handleAssistantChat = async ({ body, ip, sessionIdHeader, products 
     ? buildHandoffActions(context.find((s) => s.type === "product")?.slug || "")
     : [];
 
-  if (!isAssistantConfigured()) {
-    const fallback = language === "ur"
-      ? "اس وقت AI اسسٹنٹ دستیاب نہیں ہے۔ آپ نیچے دیے گئے اختیارات سے Biozaz ٹیم سے رابطہ کر سکتے ہیں۔"
-      : "The AI assistant is not configured right now. You can contact the Biozaz team using the options below.";
+  // Default: retrieval provider (no API key, no external LLM).
+  if (ASSISTANT_CONFIG.provider === "retrieval" || !isAssistantConfigured()) {
+    const result = await answerFromPublicData({ messages, language, products });
     return {
       status: 200,
-      json: { reply: fallback, actions: buildHandoffActions(context.find((s) => s.type === "product")?.slug || ""), language, sources: context.map((s) => ({ title: s.title, url: s.url })), meta: { configured: false } }
+      json: {
+        reply: sanitizeAssistantLinks(result.reply || ""),
+        actions: Array.isArray(result.actions) ? result.actions : actions,
+        sources: Array.isArray(result.sources) ? result.sources : context.map((s) => ({ title: s.title, url: s.url })),
+        suggestions: Array.isArray(result.suggestions) ? result.suggestions : [],
+        language,
+        meta: { provider: "retrieval", intent: result.intent || null }
+      }
     };
   }
 
@@ -129,12 +136,21 @@ export const handleAssistantChat = async ({ body, ip, sessionIdHeader, products 
     const reply = sanitizeAssistantLinks(result.text || "");
     return {
       status: 200,
-      json: { reply, actions, language, sources: context.map((s) => ({ title: s.title, url: s.url })), meta: { model: result.model || null } }
+      json: { reply, actions, language, sources: context.map((s) => ({ title: s.title, url: s.url })), suggestions: [], meta: { model: result.model || null } }
     };
   } catch {
+    // Fail safe to retrieval answer (no provider details leaked)
+    const fallback = await answerFromPublicData({ messages, language, products });
     return {
-      status: 502,
-      json: { error: "The assistant is temporarily unavailable. Please try again or contact Biozaz.", actions: buildHandoffActions(context.find((s) => s.type === "product")?.slug || "") }
+      status: 200,
+      json: {
+        reply: sanitizeAssistantLinks(fallback.reply || ""),
+        actions: Array.isArray(fallback.actions) && fallback.actions.length ? fallback.actions : buildHandoffActions(context.find((s) => s.type === "product")?.slug || ""),
+        sources: Array.isArray(fallback.sources) ? fallback.sources : [],
+        suggestions: Array.isArray(fallback.suggestions) ? fallback.suggestions : [],
+        language,
+        meta: { provider: "retrieval_fallback" }
+      }
     };
   }
 };

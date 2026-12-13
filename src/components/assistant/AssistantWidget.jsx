@@ -271,6 +271,15 @@ export default function AssistantWidget() {
                       ))}
                     </div>
                   ) : null}
+                  {Array.isArray(m.suggestions) && m.suggestions.length > 0 ? (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {m.suggestions.map((sg, si) => (
+                        <button key={si} type="button" onClick={() => send(sg)} className="rounded-full border border-line bg-white px-2 py-1 text-xs text-ink hover:border-brand-teal/40">
+                          {sg}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
               </div>
             ))}
