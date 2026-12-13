@@ -1,6 +1,6 @@
 # BIOZAZ Owner Actions (Exact)
 
-**Status:** NOT READY — BLOCKED (local fixes/tests/build done; external/privileged items remain)
+**Status:** NOT READY - BLOCKED (local fixes/tests/build done; external/privileged items remain)
 
 ## 1) P1A DB execution (privileged path required)
 - **Why blocked:** CLI DB role is not a member of `supabase_admin`; cannot ALTER DEFAULT PRIVILEGES for `supabase_admin`.
@@ -35,3 +35,12 @@
 - Founding year/team/leadership facts.
 - Publishable client names/counts (with permission).
 - Certifications/accreditations (only if verifiable).
+
+## 7) SEO/GEO/security follow-up (from this run)
+- Review `docs/audits/OWNER_INPUTS.md` and decide AI training-crawler policy (`TRAINING_CRAWLER_POLICY` in `src/app/robots.js`).
+- Review draft buyer-guide content in `docs/content-drafts/` before any publication.
+- Confirm canonical root URL preference (`https://www.biozaz.com` vs trailing slash).
+- Enforce CSP in production after validation (`CSP_ENFORCE=1`).
+- Submit sitemap in Google Search Console and Bing Webmaster Tools after production deploy.
+- Review/claim Google Business Profile (factual NAP only).
+- Backlinks/outreach: only real partnerships/directories; no spam.

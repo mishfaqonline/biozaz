@@ -10,6 +10,7 @@
     "test:admin-users": "node --experimental-default-type=module --test tests/adminUsers.test.mjs",
     "test:feedback-privacy": "node --experimental-default-type=module --test tests/feedbackPrivacy.test.mjs",
     "test:support-warranty": "node --experimental-default-type=module --test tests/supportWarranty.test.mjs",
+    "test:seo": "node scripts/seo-check.mjs",
     "test:smoke": "node scripts/security-smoke.mjs"
   },
   "dependencies": {
