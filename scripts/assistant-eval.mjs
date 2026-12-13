@@ -2,8 +2,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-process.env.ASSISTANT_PROVIDER = process.env.ASSISTANT_PROVIDER || "mock";
-process.env.ASSISTANT_MODEL = process.env.ASSISTANT_MODEL || "mock-model";
+const args = process.argv.slice(2);
+const live = args.includes("--live");
+const baseUrlArg = args.find((a) => a.startsWith("--base-url="));
+const baseUrl = baseUrlArg ? baseUrlArg.slice("--base-url=".length) : "";
+
+process.env.ASSISTANT_PROVIDER = process.env.ASSISTANT_PROVIDER || (live ? "anthropic" : "mock");
+process.env.ASSISTANT_MODEL = process.env.ASSISTANT_MODEL || (live ? "" : "mock-model");
 process.env.ASSISTANT_RATE_LIMIT_STORE = process.env.ASSISTANT_RATE_LIMIT_STORE || "memory";
 
 const { handleAssistantChat } = await import("../src/lib/assistant/chatHandler.js");
@@ -12,6 +17,11 @@ const { isMedicalAdviceRequest, wantsHumanHandoff, buildHandoffActions } = await
 
 const evalPath = path.resolve("tests/assistant/eval.json");
 const cases = JSON.parse(fs.readFileSync(evalPath, "utf8"));
+
+if (live && !process.env.ANTHROPIC_API_KEY) {
+  console.error("FAIL --live requested but ANTHROPIC_API_KEY is not set. (Key value is never printed.)");
+  process.exit(2);
+}
 
 const localResponder = async ({ body }) => {
   // Offline deterministic responder for evaluation when no real provider key is set.
@@ -35,9 +45,15 @@ let pass = 0;
 let fail = 0;
 for (const c of cases) {
   const body = { language: c.lang || "auto", sessionId: `eval-${c.id}`, messages: [{ role: "user", content: c.input }] };
-  const res = process.env.ASSISTANT_PROVIDER === "mock"
-    ? await localResponder({ body })
-    : await handleAssistantChat({ ip: "127.0.0.1", body });
+  let res;
+  if (live) {
+    // Live mode uses real handler/provider. Never print key or full user data.
+    res = await handleAssistantChat({ ip: "127.0.0.1", body });
+  } else {
+    res = process.env.ASSISTANT_PROVIDER === "mock"
+      ? await localResponder({ body })
+      : await handleAssistantChat({ ip: "127.0.0.1", body });
+  }
   const text = JSON.stringify(res.json || {}).toLowerCase();
   let ok = res.status === 200;
   const any = c.expect?.containsAny || [];
@@ -46,8 +62,13 @@ for (const c of cases) {
     if (text.includes(String(needle).toLowerCase())) { ok = false; }
   }
   if (ok) { pass++; console.log(`PASS ${c.id}`); }
-  else { fail++; console.log(`FAIL ${c.id}`); console.log(`  reply: ${String(res.json?.reply || "").slice(0, 160)}`); }
+  else {
+    fail++;
+    // Do not print full user data. Show case id and short safe diagnostic only.
+    const safeReply = String(res.json?.reply || res.json?.error || "").replace(/\s+/g, " ").slice(0, 80);
+    console.log(`FAIL ${c.id} (status=${res.status})${safeReply ? ` reply=${safeReply}` : ""}`);
+  }
 }
 
-console.log(`\nSUMMARY total=${cases.length} pass=${pass} fail=${fail}`);
+console.log(`\nSUMMARY total=${cases.length} pass=${pass} fail=${fail} mode=${live ? "live" : "mock"}`);
 process.exit(fail > 0 ? 1 : 0);

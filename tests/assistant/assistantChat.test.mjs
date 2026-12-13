@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 
 process.env.ASSISTANT_PROVIDER = "mock";
 process.env.ASSISTANT_MODEL = "mock-model";
@@ -94,4 +95,10 @@ test("chat handler does not expose private product fields on injection attempt",
 test("chat handler rejects invalid body", async () => {
   const res = await handleAssistantChat({ ip: "1.2.3.7", body: { language: "en", messages: [] }, products: mockProducts });
   assert.equal(res.status, 400);
+});
+
+
+test("assistant widget is marked for Clarity masking", async () => {
+  const source = fs.readFileSync(new URL("../../src/components/assistant/AssistantWidget.jsx", import.meta.url), "utf8");
+  assert.match(source, /data-clarity-mask="true"/);
 });

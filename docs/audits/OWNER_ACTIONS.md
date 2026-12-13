@@ -44,3 +44,10 @@
 - Submit sitemap in Google Search Console and Bing Webmaster Tools after production deploy.
 - Review/claim Google Business Profile (factual NAP only).
 - Backlinks/outreach: only real partnerships/directories; no spam.
+
+## 8) AI assistant (before enabling in production)
+- Ensure `docs/migrations/2026-12-11-auth-rate-limits.sql` is applied in target environment (assistant rate limit + daily cap use shared `public.auth_rate_limits` / `check_and_record_login_attempt`; default is fail-closed when missing).
+- Verify with read-only SQL: `docs/audits/sql/2026-12-13_assistant_rate_limit_verify_not_executed.sql` (NOT EXECUTED).
+- Set server env vars in Vercel Preview first (names only): `ANTHROPIC_API_KEY`, `ASSISTANT_MODEL` (optional caps: `ASSISTANT_MAX_OUTPUT_TOKENS`, `ASSISTANT_TIMEOUT_MS`, `ASSISTANT_DAILY_REQUEST_CAP`). Keep `ASSISTANT_RATE_LIMIT_STORE` unset/default (`db_fail_closed`).
+- Review `docs/content-drafts/privacy-assistant.md` with legal/owner before publishing.
+- Do not enable conversation logging; SQL design only: `docs/audits/sql/2026-12-13_assistant_logs_not_executed.sql` (NOT EXECUTED).

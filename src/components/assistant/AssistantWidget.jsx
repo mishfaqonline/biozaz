@@ -36,7 +36,9 @@ const UI = {
     notice: "AI assistant. May make mistakes. Not medical advice. Do not share patient or sensitive personal data.",
     privacy: "Privacy policy",
     thinking: "Thinking...",
-    error: "Something went wrong. Please try again or contact Biozaz."
+    error: "Something went wrong. Please try again or contact Biozaz.",
+    rateLimited: "Too many requests right now. Please wait a moment and try again, or contact Biozaz directly.",
+    unavailable: "The assistant is temporarily unavailable. Please try again later or contact Biozaz directly."
   },
   ur: {
     title: "Biozaz اسسٹنٹ",
@@ -57,7 +59,9 @@ const UI = {
     notice: "یہ AI اسسٹنٹ ہے، غلطی ہو سکتی ہے۔ یہ طبی مشورہ نہیں ہے۔ مریض یا حساس ذاتی معلومات شیئر نہ کریں۔",
     privacy: "پرائیویسی پالیسی",
     thinking: "سوچ رہا ہے...",
-    error: "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں یا Biozaz سے رابطہ کریں۔"
+    error: "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں یا Biozaz سے رابطہ کریں۔",
+    rateLimited: "اس وقت بہت زیادہ درخواستیں موصول ہو رہی ہیں۔ براہِ کرم تھوڑی دیر بعد دوبارہ کوشش کریں یا براہِ راست Biozaz سے رابطہ کریں۔",
+    unavailable: "اسسٹنٹ اس وقت عارضی طور پر دستیاب نہیں ہے۔ بعد میں دوبارہ کوشش کریں یا براہِ راست Biozaz سے رابطہ کریں۔"
   }
 };
 
@@ -179,20 +183,29 @@ export default function AssistantWidget() {
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.error || "Request failed");
+      if (!res.ok) {
+        const msg = res.status === 429 ? t.rateLimited : (res.status === 503 ? t.unavailable : t.error);
+        const fallbackActions = [
+          { type: "link", label: "Request a quote", href: "/quote" },
+          { type: "link", label: "WhatsApp", href: "https://wa.me/923364446339" },
+          { type: "link", label: "Email", href: "mailto:info@biozaz.com" }
+        ];
+        setMessages((prev) => [...prev, { role: "assistant", content: msg, actions: Array.isArray(data?.actions) && data.actions.length ? data.actions : fallbackActions, sources: [] }]);
+        return;
+      }
       const reply = typeof data?.reply === "string" ? data.reply : t.error;
       const assistantMsg = { role: "assistant", content: reply, actions: Array.isArray(data?.actions) ? data.actions : [], sources: Array.isArray(data?.sources) ? data.sources : [] };
       setMessages((prev) => [...prev, assistantMsg]);
       speak(reply);
-    } catch (e) {
-      setError(t.error);
+    } catch {
+      setMessages((prev) => [...prev, { role: "assistant", content: t.error, actions: [{ type: "link", label: "WhatsApp", href: "https://wa.me/923364446339" }, { type: "link", label: "Request a quote", href: "/quote" }], sources: [] }]);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <>
+    <div data-clarity-mask="true">
       <button
         type="button"
         aria-label={t.open}
@@ -295,6 +308,6 @@ export default function AssistantWidget() {
           </div>
         </div>
       ) : null}
-    </>
+    </div>
   );
 }

@@ -25,8 +25,13 @@ const memGet = (key, windowMs) => {
 };
 
 const upsertLimit = async ({ scope, keyHash, windowMs, max }) => {
+  // Default is fail-closed when shared store is unavailable.
+  // Memory mode is for local automated tests only; never use in production.
   const storeMode = process.env.ASSISTANT_RATE_LIMIT_STORE || "db_fail_closed";
   if (storeMode === "memory") {
+    if (process.env.NODE_ENV === "production") {
+      return { ok: false, failClosed: true, retryAfter: 60 };
+    }
     const key = `${scope}:${keyHash}`;
     const entry = memGet(key, windowMs);
     entry.count += 1;
@@ -35,6 +40,8 @@ const upsertLimit = async ({ scope, keyHash, windowMs, max }) => {
     return { ok: true, failClosed: false, retryAfter: 0, count: entry.count };
   }
 
+  // Shared DB store (Supabase/Postgres) via existing auth_rate_limits table + RPC.
+  // Used for per-IP, per-session, and daily global caps.
   const supabase = createSupabaseServiceClient();
   if (!supabase) return { ok: false, failClosed: true, retryAfter: 60 };
   const { data, error } = await supabase.rpc("check_and_record_login_attempt", {
