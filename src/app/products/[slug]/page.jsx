@@ -12,6 +12,8 @@ import JsonLd from "../../../components/JsonLd";
 import { createSupabaseServerClient } from "../../../lib/supabase/server";
 import { fromDbProduct } from "../../../utils/productMap";
 import { allProducts } from "../../../assets/products";
+import { blogPosts } from "../../../content/blog";
+import { glossaryTerms } from "../../../content/glossary";
 import {
   buildMetadata,
   breadcrumbJsonLd as buildBreadcrumbJsonLd,
@@ -141,14 +143,20 @@ const getProductFaqs = (product) => {
       answer: `${name} is a ${category} product listed by Biozaz for healthcare teams evaluating this workflow. Review the listed features and specifications to confirm fit for your clinical use case. Final suitability depends on your site requirements and configuration.`
     },
     {
-      question: `Can I request a quote for ${name}?`,
-      answer:
-        `Yes. Biozaz can provide a quotation for ${name} after confirming required configuration, quantity, site requirements, and any deployment or integration needs. Request a quote to receive details specific to your requirement.`
+      question: `Who is ${name} best suited for?`,
+      answer: `${name} is intended for healthcare teams that need a ${category.toLowerCase()} solution aligned with their clinical workflow. Hospitals, clinics, and diagnostic centers should confirm user roles, patient volume, and site readiness before selection.`
+    },
+    {
+      question: `Does Biozaz provide installation, training, and after-sales support?`,
+      answer: `Biozaz can discuss installation planning, user training, warranty, and after-sales support options for ${name}. Confirm the exact scope, response process, and maintenance responsibilities in writing before purchase.`
+    },
+    {
+      question: `Can I request a quote or demo for ${name}?`,
+      answer: `Yes. You can request a quote or book a demo for ${name}. Share your required configuration, quantity, site requirements, and deployment needs so Biozaz can respond with relevant details.`
     },
     {
       question: `What should I confirm before buying ${name}?`,
-      answer:
-        `Before procurement, confirm the intended application, required specifications, compatibility with existing systems, training, warranty, and support expectations for ${name}. Final configuration and availability should be confirmed with Biozaz.`
+      answer: `Before procurement, confirm intended application, required specifications, compatibility with existing systems, training, warranty, and support expectations for ${name}. Final configuration and availability should be confirmed with Biozaz.`
     }
   ];
 };
@@ -367,6 +375,25 @@ export default async function ProductPage({ params }) {
           </section>
         ) : null}
 
+        <section className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="card p-6">
+            <h2 className="text-2xl font-semibold text-ink">Related guides</h2>
+            <ul className="mt-4 space-y-2">
+              {blogPosts.filter((p) => p.relatedProductsCategory === product.category || (product.category === "Healthcare IT" && p.category === "Healthcare IT")).slice(0, 3).map((post) => (
+                <li key={post.slug}><Link href={`/blog/${post.slug}`} className="text-brand-teal font-semibold hover:underline">{post.title}</Link></li>
+              ))}
+            </ul>
+          </div>
+          <div className="card p-6">
+            <h2 className="text-2xl font-semibold text-ink">Related glossary terms</h2>
+            <ul className="mt-4 space-y-2">
+              {glossaryTerms.filter((t) => t.relatedCategory === (product.category === "Healthcare IT" ? "/healthcare-it" : "/ultrasound") || t.relatedCategory === "/diagnostic-equipment").slice(0, 4).map((t) => (
+                <li key={t.slug}><Link href={`/resources/glossary#${t.slug}`} className="text-brand-teal font-semibold hover:underline">{t.term}</Link><span className="text-sm text-muted"> — {t.whyItMatters}</span></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="mt-10 rounded-card border border-line bg-brand-mist/50 p-6 sm:p-8">
           <div className="max-w-3xl">
             <h2 className="text-2xl font-semibold text-ink">Need help confirming the right configuration?</h2>
@@ -375,6 +402,7 @@ export default async function ProductPage({ params }) {
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Button as={Link} href={`/quote?product=${encodeURIComponent(canonicalSlug)}`} variant="primary">Request a quote</Button>
+              <Button as={Link} href={`/demo?product=${encodeURIComponent(canonicalSlug)}`} variant="secondary">Book a demo</Button>
               <Button as={Link} href="/contact" variant="secondary">Contact Biozaz</Button>
             </div>
           </div>

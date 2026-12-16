@@ -6,23 +6,8 @@ export const metadata = {
   description: "The requested Biozaz page could not be found.",
   robots: {
     index: false,
-    follow: true,
-    googleBot: { index: false, follow: true }
-  },
-  alternates: { canonical: "/404" },
-  openGraph: {
-    title: "Page Not Found | Biozaz",
-    description: "The requested Biozaz page could not be found.",
-    url: "https://www.biozaz.com/404",
-    siteName: "Biozaz",
-    images: [{ url: "https://www.biozaz.com/opengraph-image", alt: "Biozaz medical equipment and healthcare technology" }],
-    type: "website"
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Page Not Found | Biozaz",
-    description: "The requested Biozaz page could not be found.",
-    images: ["https://www.biozaz.com/opengraph-image"]
+    follow: false,
+    googleBot: { index: false, follow: false }
   }
 };
 

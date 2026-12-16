@@ -106,7 +106,51 @@ const LEGACY_PRODUCT_REDIRECTS = {
   "/products/canon-aplio-go-ultrasound": "/products/canon-aplio-go"
 };
 
+const CANONICAL_HOST = "www.biozaz.com";
+const CANONICAL_PROTO = "https";
+
+const getRequestProto = (request) => {
+  const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  return (forwarded || request.nextUrl.protocol.replace(/:$/, "")).toLowerCase();
+};
+
+const getRequestHost = (request) => {
+  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  return (forwarded || request.headers.get("host") || request.nextUrl.host || "").toLowerCase();
+};
+
+const shouldCanonicalizeHost = (host) => {
+  const h = String(host || "").replace(/:\d+$/, "");
+  return h === "biozaz.com" || h === "www.biozaz.com";
+};
+
 export async function middleware(request) {
+  const host = getRequestHost(request);
+  const proto = getRequestProto(request);
+  const bareHost = String(host || "").replace(/:\d+$/, "");
+
+  // Enforce canonical host/protocol for the public domain (fixes GSC alternate/canonical duplicates).
+  if (shouldCanonicalizeHost(host)) {
+    const needsHost = bareHost !== CANONICAL_HOST;
+    const needsProto = proto !== CANONICAL_PROTO;
+    const rawPath = request.nextUrl.pathname || "/";
+    let normalizedPath = rawPath.replace(/\/{2,}/g, "/");
+    if (normalizedPath.length > 1 && normalizedPath.endsWith("/")) {
+      normalizedPath = normalizedPath.slice(0, -1);
+    }
+    // Lowercase path for canonical consistency (safe for this site's known routes).
+    const loweredPath = normalizedPath.toLowerCase();
+    const needsPath = loweredPath !== rawPath;
+
+    if (needsHost || needsProto || needsPath) {
+      const url = request.nextUrl.clone();
+      url.protocol = `${CANONICAL_PROTO}:`;
+      url.host = CANONICAL_HOST;
+      url.pathname = loweredPath;
+      return NextResponse.redirect(url, 301);
+    }
+  }
+
   const legacyRedirectTarget = LEGACY_PRODUCT_REDIRECTS[request.nextUrl.pathname];
   if (legacyRedirectTarget) {
     const url = request.nextUrl.clone();

@@ -104,10 +104,10 @@ const HomePage = () => (
         <div className="max-w-2xl">
           <p className="eyebrow">Medical equipment & healthcare IT</p>
           <h1 className="mt-4 text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Imaging equipment and healthcare technology for clinical teams.
+            Medical Equipment &amp; Healthcare IT Solutions in Pakistan
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-8 text-muted">
-            Biozaz is a Pakistan-based medical equipment and healthcare IT supplier that helps hospitals, clinics, and diagnostic centres evaluate ultrasound systems, PACS and DICOM workflows, and diagnostic imaging technology.
+            Biozaz is a Pakistan-based medical equipment and healthcare IT supplier. We help hospitals, clinics, and diagnostic centres evaluate and procure ultrasound systems, PACS and DICOM viewer workflows, and diagnostic imaging technology with practical configuration and support planning.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button as={Link} href="/quote" variant="primary">
@@ -274,7 +274,38 @@ const HomePage = () => (
         </div>
       </div>
     </section>
+
+    <section className="border-t border-line bg-white">
+      <div className="container-page py-16 sm:py-20">
+        <SectionHeader
+          eyebrow="Guides and resources"
+          title="Popular guides for buyers and clinical teams"
+          subtitle="Practical, Pakistan-focused resources on ultrasound, healthcare IT, procurement, and maintenance."
+          align="left"
+        />
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {[
+            { href: "/blog/how-to-choose-an-ultrasound-machine-for-clinic-hospital-pakistan", title: "Choose an ultrasound machine in Pakistan", desc: "Clinical fit, probes, service, and total cost checklist." },
+            { href: "/blog/medical-equipment-warranty-amc-after-sales-service-pakistan", title: "Warranty, AMC and after-sales service", desc: "What to confirm before you buy medical equipment." },
+            { href: "/blog/lis-ris-pacs-explained-for-labs-and-diagnostic-centers", title: "LIS, RIS and PACS explained", desc: "How lab and imaging systems work together." },
+            { href: "/blog/how-to-request-a-quote-and-demo-for-medical-equipment", title: "How to request a quote and demo", desc: "Prepare the right details for a useful proposal." }
+          ].map((item) => (
+            <Link key={item.href} href={item.href} className="card group block p-6 transition-colors hover:border-brand-teal/40">
+              <h2 className="text-lg font-semibold text-ink">{item.title}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">{item.desc}</p>
+              <span className="mt-4 inline-flex items-center text-sm font-semibold text-brand-teal">Read guide <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></span>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-4 text-sm">
+          <Link href="/blog" className="text-brand-teal font-semibold underline">All guides</Link>
+          <Link href="/resources/glossary" className="text-brand-teal font-semibold underline">Glossary</Link>
+          <Link href="/resources/editorial-policy" className="text-brand-teal font-semibold underline">Editorial policy</Link>
+        </div>
+      </div>
+    </section>
   </main>
 );
 
 export default HomePage;
+

@@ -28,6 +28,7 @@ export default async function sitemap() {
     "/blog",
     "/solutions",
     "/resources/glossary",
+    "/resources/editorial-policy",
     ...solutionList.map((solution) => solution.path),
     ...categoryList.map((category) => category.path),
     ...blogPosts.map((post) => `/blog/${post.slug}`)

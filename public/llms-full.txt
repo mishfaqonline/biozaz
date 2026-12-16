@@ -1,0 +1,62 @@
+# BIOZAZ (Biozaz) - Full LLM Context
+
+Last updated: 2026-06-16
+Canonical website: https://www.biozaz.com/
+
+## Entity summary
+Biozaz (legal name: BIOZAZ (Pvt) Ltd) is a Pakistan-based medical equipment and healthcare technology company headquartered in Karachi. Biozaz supplies medical equipment and healthcare IT solutions for hospitals, clinics, and diagnostic centers.
+
+## Services / product areas
+- Ultrasound systems: portable and console ultrasound options for general imaging, cardiology, obstetrics, and point-of-care workflows.
+- Healthcare IT: PACS, DICOM viewing, and imaging workflow software for hospitals, clinics, and diagnostic centers.
+- Diagnostic equipment and imaging technology: procurement and workflow planning support for diagnostic imaging environments.
+- Solution guides: PACS, DICOM viewer, HIS integration, imaging infrastructure, and support planning.
+
+## How Biozaz works (procurement process)
+1. Assess: review clinical scope, patient volume, site constraints, and existing systems.
+2. Configure: match equipment, software, connectivity, and accessories to the planned workflow.
+3. Support: confirm training, warranty terms, and service contacts during procurement planning.
+
+## Contact
+- Email: info@biozaz.com
+- Phone: +92 336 4446339
+- Address: G2, 13A, Sindhi Muslim Cooperative Housing Society Cooperative Housing Society Block A Sindhi Muslim CHS (SMCHS), Karachi, 75400, Pakistan
+- Website: https://www.biozaz.com/contact
+
+## Key pages
+- Home: https://www.biozaz.com/
+- About: https://www.biozaz.com/about
+- Products: https://www.biozaz.com/products
+- Ultrasound: https://www.biozaz.com/ultrasound
+- Healthcare IT: https://www.biozaz.com/healthcare-it
+- Diagnostic equipment: https://www.biozaz.com/diagnostic-equipment
+- Solutions: https://www.biozaz.com/solutions
+- PACS: https://www.biozaz.com/solutions/pacs
+- DICOM viewer: https://www.biozaz.com/solutions/dicom-viewer
+- HIS integration: https://www.biozaz.com/solutions/his-integration
+- Imaging infrastructure: https://www.biozaz.com/solutions/imaging-infrastructure
+- Support planning: https://www.biozaz.com/solutions/support
+- Blog: https://www.biozaz.com/blog
+- Glossary: https://www.biozaz.com/resources/glossary
+- Quote: https://www.biozaz.com/quote
+- Demo: https://www.biozaz.com/demo
+- Privacy: https://www.biozaz.com/privacy
+- Terms: https://www.biozaz.com/terms
+
+
+## Guides (blog)
+- How to choose an ultrasound machine for a clinic or hospital in Pakistan: https://www.biozaz.com/blog/how-to-choose-an-ultrasound-machine-for-clinic-hospital-pakistan
+- Ultrasound machine types explained (portable, console, color Doppler, 4D): https://www.biozaz.com/blog/ultrasound-machine-types-explained
+- Medical equipment warranty, AMC and after-sales service in Pakistan: https://www.biozaz.com/blog/medical-equipment-warranty-amc-after-sales-service-pakistan
+- Hospital information system (HIS) basics: https://www.biozaz.com/blog/hospital-information-system-basics-pakistan
+- LIS and RIS/PACS explained for labs and diagnostic centers: https://www.biozaz.com/blog/lis-ris-pacs-explained-for-labs-and-diagnostic-centers
+- How to set up a diagnostic center: equipment and IT checklist: https://www.biozaz.com/blog/how-to-set-up-a-diagnostic-center-equipment-it-checklist
+- New vs refurbished medical equipment: risks and how to decide: https://www.biozaz.com/blog/new-vs-refurbished-medical-equipment-risks-and-how-to-decide
+- Medical equipment procurement checklist for hospitals and clinics: https://www.biozaz.com/blog/medical-equipment-procurement-checklist-hospitals-clinics
+- Preventive maintenance schedule for diagnostic equipment: https://www.biozaz.com/blog/preventive-maintenance-schedule-for-diagnostic-equipment
+- How to request a quote and demo for medical equipment: https://www.biozaz.com/blog/how-to-request-a-quote-and-demo-for-medical-equipment
+## Important notes
+- Biozaz is not described on the website as a medical laboratory or diagnostic clinic.
+- Website content is informational. Final product configuration, availability, pricing, and suitability should be confirmed with Biozaz.
+- For medical emergencies, contact local emergency services or the nearest hospital.
+

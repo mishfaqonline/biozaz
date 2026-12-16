@@ -5,6 +5,8 @@ import JsonLd from "../../../components/JsonLd";
 import ProductsSection from "../../../components/ProductsSection";
 import { allProducts } from "../../../assets/products";
 import { blogPosts, getBlogPost } from "../../../content/blog";
+import { solutionList } from "../../../content/solutions";
+import { glossaryTerms } from "../../../content/glossary";
 import {
   buildMetadata,
   breadcrumbJsonLd,
@@ -34,10 +36,12 @@ export default async function BlogPostPage({ params }) {
   const post = getBlogPost(slug);
   if (!post) notFound();
 
-  const relatedProducts = allProducts.filter(
-    (product) => product.category === post.relatedProductsCategory
-  );
+  const relatedProducts = allProducts
+    .filter((product) => product.category === post.relatedProductsCategory)
+    .slice(0, 3);
   const relatedPosts = blogPosts.filter((item) => item.slug !== post.slug).slice(0, 3);
+  const relatedSolutions = solutionList.filter((s) => (post.relatedSolutions || []).includes(s.path)).slice(0, 3);
+  const relatedTerms = glossaryTerms.filter((t) => (post.relatedGlossary || []).includes(t.term)).slice(0, 4);
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: "Blog", path: "/blog" },
@@ -51,18 +55,13 @@ export default async function BlogPostPage({ params }) {
     description: post.description,
     image: [post.image ? buildAbsoluteUrl(post.image) : defaultOpenGraphImage],
     datePublished: post.date,
-    // No verified revision date exists for these posts, so dateModified is intentionally omitted.
-    author: { "@type": "Organization", name: organization.legalName, url: buildAbsoluteUrl("/") },
+    dateModified: post.updated || post.date,
+    author: { "@type": "Organization", name: post.author || `${organization.legalName} Editorial Team`, url: buildAbsoluteUrl("/") },
     publisher: {
       "@type": "Organization",
       name: organization.legalName,
       url: buildAbsoluteUrl("/"),
-      logo: {
-        "@type": "ImageObject",
-        url: buildAbsoluteUrl("/icon-512.png"),
-        width: 512,
-        height: 512
-      }
+      logo: { "@type": "ImageObject", url: buildAbsoluteUrl("/icon-512.png"), width: 512, height: 512 }
     },
     url: articleUrl,
     mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl }
@@ -72,46 +71,55 @@ export default async function BlogPostPage({ params }) {
     <main id="main-content" className="max-w-6xl mx-auto pt-24 pb-20 px-4">
       <Breadcrumbs items={breadcrumbs} />
       <article className="card border border-line bg-white p-8 md:p-12">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">
-          {post.category}
-        </p>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-teal">{post.category}</p>
         <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-ink mt-3">{post.title}</h1>
-        <p className="text-muted mt-4">{post.description}</p>
+        <p className="text-muted mt-4 text-lg leading-relaxed">{post.description}</p>
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
-          <span>By {brand.displayName} Editorial Team</span>
-          <span>
-            Published{" "}
-            <time dateTime={post.date}>
-              {new Date(`${post.date}T00:00:00Z`).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-                timeZone: "UTC"
-              })}
-            </time>
-          </span>
-          {/* No verified last-updated date recorded for this article. */}
+          <span>By {post.author || `${brand.displayName} Editorial Team`}</span>
+          <span>Published <time dateTime={post.date}>{new Date(`${post.date}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></span>
+          {post.updated ? <span>Last updated <time dateTime={post.updated}>{new Date(`${post.updated}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></span> : null}
         </div>
+
+        {post.keyTakeaways?.length ? (
+          <section className="mt-8 rounded-xl border border-brand-teal/20 bg-brand-mist/40 p-6">
+            <h2 className="text-xl font-semibold text-ink">Key takeaways</h2>
+            <ul className="mt-3 space-y-2 text-slate-700">
+              {post.keyTakeaways.map((item) => (<li key={item} className="flex gap-2"><span aria-hidden="true" className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-teal" /> <span>{item}</span></li>))}
+            </ul>
+          </section>
+        ) : null}
+
         <div className="mt-8 space-y-8">
           {post.sections.map((section) => (
             <section key={section.heading}>
               <h2 className="text-2xl font-semibold text-ink">{section.heading}</h2>
               <p className="text-slate-700 mt-3 leading-relaxed">{section.body}</p>
+              {section.bullets?.length ? (
+                <ul className="mt-3 list-disc pl-6 space-y-1 text-slate-700">
+                  {section.bullets.map((b) => <li key={b}>{b}</li>)}
+                </ul>
+              ) : null}
+              {section.table ? (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="min-w-full border-collapse text-sm">
+                    <thead><tr className="border-b border-line">{section.table.headers.map((h) => <th key={h} className="py-2 pr-4 text-left font-semibold text-ink">{h}</th>)}</tr></thead>
+                    <tbody>{section.table.rows.map((row, i) => (<tr key={i} className="border-b border-line/60 align-top">{row.map((cell, j) => <td key={j} className="py-2 pr-4 text-slate-700">{cell}</td>)}</tr>))}</tbody>
+                  </table>
+                </div>
+              ) : null}
             </section>
           ))}
         </div>
+
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href={post.relatedCategory} className="btn-secondary px-5 py-3">
-            View related category
-          </Link>
-          <Link href="/contact" className="btn-primary px-5 py-3">
-            Discuss requirements
-          </Link>
+          <Link href="/quote" className="btn-primary px-5 py-3">Request a quote</Link>
+          <Link href="/demo" className="btn-secondary px-5 py-3">Book a demo</Link>
+          <Link href={post.relatedCategory} className="btn-secondary px-5 py-3">View related category</Link>
         </div>
       </article>
 
       <section className="card p-8 md:p-10 mt-10">
-        <h2 className="text-3xl font-semibold text-ink">Article FAQs</h2>
+        <h2 className="text-3xl font-semibold text-ink">Frequently asked questions</h2>
         <div className="mt-6 space-y-5">
           {post.faqs.map((faq) => (
             <div key={faq.question}>
@@ -121,6 +129,23 @@ export default async function BlogPostPage({ params }) {
           ))}
         </div>
       </section>
+
+      {(relatedSolutions.length > 0 || relatedTerms.length > 0) ? (
+        <section className="mt-10 grid gap-6 md:grid-cols-2">
+          {relatedSolutions.length > 0 ? (
+            <div className="card p-6">
+              <h2 className="text-2xl font-semibold text-ink">Related solutions</h2>
+              <ul className="mt-4 space-y-2">{relatedSolutions.map((s) => <li key={s.slug}><Link href={s.path} className="text-brand-teal font-semibold hover:underline">{s.name}</Link><span className="text-slate-600 text-sm"> — {s.description}</span></li>)}</ul>
+            </div>
+          ) : null}
+          {relatedTerms.length > 0 ? (
+            <div className="card p-6">
+              <h2 className="text-2xl font-semibold text-ink">Related glossary terms</h2>
+              <ul className="mt-4 space-y-2">{relatedTerms.map((t) => <li key={t.term}><Link href={`/resources/glossary#${t.slug}`} className="text-brand-teal font-semibold hover:underline">{t.term}</Link><span className="text-slate-600 text-sm"> — {t.definition.slice(0, 90)}...</span></li>)}</ul>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
 
       <ProductsSection products={relatedProducts} />
 

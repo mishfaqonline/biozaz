@@ -1,0 +1,18 @@
+# Netlify fallback (primary host is expected to be Vercel). Adjust if deploying on Netlify.
+[[redirects]]
+  from = "http://biozaz.com/*"
+  to = "https://www.biozaz.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://biozaz.com/*"
+  to = "https://www.biozaz.com/:splat"
+  status = 301
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

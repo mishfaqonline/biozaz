@@ -64,7 +64,13 @@ export const buildMetadata = ({
   return {
     title: metadataTitle,
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      languages: {
+        "en-PK": url,
+        "x-default": url
+      }
+    },
     robots: {
       index,
       follow: index,
@@ -81,7 +87,8 @@ export const buildMetadata = ({
       description,
       url,
       siteName: brand.displayName,
-      images: [{ url: image, alt: imageAlt || ogTitle }],
+      locale: "en_PK",
+      images: [{ url: image, alt: imageAlt || ogTitle, width: 1200, height: 630 }],
       type
     },
     twitter: {

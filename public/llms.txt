@@ -2,10 +2,12 @@
 
 > Biozaz is a Pakistan-based medical equipment and healthcare technology company. BIOZAZ (Pvt) Ltd is headquartered in Karachi, Pakistan, and supplies medical equipment and healthcare IT solutions for hospitals, clinics, and diagnostic centers.
 
+Last updated: 2026-06-16
+
 ## What BIOZAZ does
-- Supplies medical equipment and healthcare technology solutions.
+- Supplies medical equipment and healthcare technology solutions in Pakistan.
 - Product and solution areas published on the website include ultrasound systems, healthcare IT, PACS and DICOM viewing workflows, and diagnostic imaging equipment.
-- Supports product selection, configuration discussion, and quotation/demo requests through the website contact channels.
+- Supports product selection, configuration discussion, and quotation/demo requests through website contact channels.
 
 ## What BIOZAZ is not
 - BIOZAZ is not described on the website as a medical laboratory or diagnostic clinic.
@@ -16,6 +18,7 @@
 - Email: info@biozaz.com
 - Phone: +92 336 4446339
 - Address: G2, 13A, Sindhi Muslim Cooperative Housing Society Cooperative Housing Society Block A Sindhi Muslim CHS (SMCHS), Karachi, 75400, Pakistan
+- Instagram: https://www.instagram.com/biozazofficial/
 
 ## Important public pages
 - Home: https://www.biozaz.com/
@@ -27,6 +30,9 @@
 - Solutions: https://www.biozaz.com/solutions
 - PACS solution guide: https://www.biozaz.com/solutions/pacs
 - DICOM viewer solution guide: https://www.biozaz.com/solutions/dicom-viewer
+- HIS integration solution guide: https://www.biozaz.com/solutions/his-integration
+- Imaging infrastructure solution guide: https://www.biozaz.com/solutions/imaging-infrastructure
+- Support planning solution guide: https://www.biozaz.com/solutions/support
 - Blog: https://www.biozaz.com/blog
 - Glossary: https://www.biozaz.com/resources/glossary
 - Contact: https://www.biozaz.com/contact
@@ -35,6 +41,9 @@
 - Privacy policy: https://www.biozaz.com/privacy
 - Terms: https://www.biozaz.com/terms
 
+- Editorial policy: https://www.biozaz.com/resources/editorial-policy
+
 ## Machine-readable resources
 - Sitemap: https://www.biozaz.com/sitemap.xml
 - Robots: https://www.biozaz.com/robots.txt
+- LLMs full: https://www.biozaz.com/llms-full.txt

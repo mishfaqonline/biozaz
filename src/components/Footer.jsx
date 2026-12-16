@@ -29,7 +29,8 @@ const Footer = () => {
             <li><Link href="/about" className="text-slate-300 hover:text-white">About</Link></li>
             <li><Link href="/products" className="text-slate-300 hover:text-white">Products</Link></li>
             <li><Link href="/solutions" className="text-slate-300 hover:text-white">Solutions</Link></li>
-            <li><Link href="/blog" className="text-slate-300 hover:text-white">Resources</Link></li>
+            <li><Link href="/blog" className="text-slate-300 hover:text-white">Blog</Link></li>
+            <li><Link href="/resources/glossary" className="text-slate-300 hover:text-white">Glossary</Link></li>
             <li><Link href="/contact" className="text-slate-300 hover:text-white">Contact</Link></li>
           </ul>
         </div>
@@ -57,6 +58,7 @@ const Footer = () => {
             {organization.sameAs?.[0] ? (
               <a href={organization.sameAs[0]} target="_blank" rel="noreferrer" className="text-slate-300 hover:text-white">Instagram</a>
             ) : null}
+            <Link href="/resources/editorial-policy" className="text-slate-300 hover:text-white">Editorial policy</Link>
             <Link href="/privacy" className="text-slate-300 hover:text-white">Privacy policy</Link>
             <Link href="/terms" className="text-slate-300 hover:text-white">Terms of use</Link>
           </div>

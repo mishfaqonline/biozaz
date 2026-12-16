@@ -43,6 +43,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  trailingSlash: false,
   ...(allowedDevOrigins ? { allowedDevOrigins } : {}),
   devIndicators: {
     buildActivity: false
@@ -58,6 +59,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "biozaz.com" }],
+        destination: "https://www.biozaz.com/:path*",
+        permanent: true
+      },
       {
         source: "/products/canon-aplio-go-ultrasound",
         destination: "/products/canon-aplio-go",

@@ -10,10 +10,21 @@ const ANSWER_AND_SEARCH_CRAWLERS = [
   "OAI-SearchBot",
   "ChatGPT-User",
   "PerplexityBot",
-  "ClaudeBot"
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "Applebot-Extended"
 ];
 
-const PUBLIC_DISALLOW = ["/admin", "/admin/", "/client", "/client/", "/login", "/api/"];
+const PUBLIC_DISALLOW = [
+  "/admin",
+  "/admin/",
+  "/client",
+  "/client/",
+  "/login",
+  "/api/",
+  "/*?*utm_",
+  "/*?*session="
+];
 
 export default function robots() {
   const rules = [
@@ -36,7 +47,7 @@ export default function robots() {
 
   return {
     rules,
-    sitemap: buildAbsoluteUrl("/sitemap.xml")
+    sitemap: buildAbsoluteUrl("/sitemap.xml"),
+    host: buildAbsoluteUrl("/")
   };
 }
-

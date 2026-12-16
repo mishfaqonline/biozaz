@@ -3,7 +3,6 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
 import Analytics from "../components/Analytics";
-import AssistantMount from "../components/assistant/AssistantMount";
 import { Inter, Noto_Nastaliq_Urdu } from "next/font/google";
 import { headers } from "next/headers";
 import { getMissingPublicEnv, isProduction } from "../lib/env";
@@ -79,7 +78,7 @@ export default async function RootLayout({ children }) {
   const isLoginArea = pathname === "/login";
   const allowAnalytics = !isAdminArea && !isClientArea && !isLoginArea;
   return (
-    <html lang="en">
+    <html lang="en-PK">
       <head>
         {searchConsoleVerification ? (
           <meta name="google-site-verification" content={searchConsoleVerification} />
@@ -97,7 +96,6 @@ export default async function RootLayout({ children }) {
           ) : null}
           {isAdminArea ? null : <Navbar />}
           {isAdminArea ? null : <WhatsAppButton />}
-          {allowAnalytics ? <AssistantMount /> : null}
           {children}
           {isAdminArea ? null : <Footer />}
         </AuthProvider>
