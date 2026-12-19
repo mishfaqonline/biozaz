@@ -18,6 +18,7 @@ import { allimages } from "../assets/img";
 import SectionHeader from "./ui/SectionHeader";
 import Button from "./ui/Button";
 import Card from "./ui/Card";
+import { organization } from "../lib/site";
 
 const services = [
   {
@@ -223,6 +224,11 @@ const HomePage = () => (
             <li className="flex gap-3"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />Healthcare IT workflow and integration planning</li>
             <li className="flex gap-3"><span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand-teal" aria-hidden="true" />Quotation and demo requests</li>
           </ul>
+          <div className="mt-6 space-y-2 text-sm text-slate-700">
+            <p><span className="font-semibold text-ink">Phone:</span> <a className="text-sky-700 underline" href={`tel:${organization.telephone.replace(/[^+\d]/g, "")}`}>{organization.telephone}</a></p>
+            <p><span className="font-semibold text-ink">WhatsApp:</span> <a className="text-sky-700 underline" href={`https://wa.me/${organization.whatsapp}?text=${encodeURIComponent("Hello Biozaz")}`} target="_blank" rel="noreferrer">+{organization.whatsapp}</a></p>
+            <p><span className="font-semibold text-ink">Email:</span> <a className="text-sky-700 underline" href={`mailto:${organization.email}`}>{organization.email}</a></p>
+          </div>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Button as={Link} href="/quote" variant="primary">Request a quote</Button>
             <Button as={Link} href="/contact" variant="secondary">Contact Biozaz</Button>

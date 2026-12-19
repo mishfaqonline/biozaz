@@ -4,11 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Phone } from "lucide-react";
 import logo from "../assets/images/biozaz-logo.png";
 import { signOut, useAuthUser } from "../lib/useAuth";
 import NotificationBell from "./NotificationBell";
 import Button from "./ui/Button";
+import { organization } from "../lib/site";
 
 const NAV_ITEMS = [
   { name: "Products", href: "/products" },
@@ -95,6 +96,21 @@ const Navbar = () => {
           scrolled ? "border-line bg-white/95 shadow-sm backdrop-blur" : "border-line/70 bg-white/95 backdrop-blur"
         }`}
       >
+        <div className="hidden border-b border-line/70 bg-canvas/80 sm:block">
+          <div className="container-page flex h-10 items-center justify-between gap-4 text-xs text-muted">
+            <div className="flex items-center gap-4">
+              <a href={`tel:${organization.telephone.replace(/[^+\d]/g, "")}`} className="inline-flex items-center gap-1.5 hover:text-ink">
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{organization.telephone}</span>
+              </a>
+              <a href={`https://wa.me/${organization.whatsapp}?text=${encodeURIComponent("Hello Biozaz")}`} className="inline-flex items-center gap-1.5 hover:text-ink" target="_blank" rel="noreferrer">
+                <span aria-hidden="true">WhatsApp</span>
+                <span>+{organization.whatsapp}</span>
+              </a>
+            </div>
+            <a href={`mailto:${organization.email}`} className="hover:text-ink">{organization.email}</a>
+          </div>
+        </div>
         <div className="container-page">
           <div className="flex h-20 items-center justify-between gap-4">
             <Link href="/" aria-label="Biozaz home" className="flex items-center gap-3" onClick={closeMenu}>
@@ -210,7 +226,7 @@ const Navbar = () => {
           </div>
         ) : null}
       </header>
-      <div aria-hidden="true" className="h-20" />
+      <div aria-hidden="true" className="h-20 sm:h-[120px]" />
     </>
   );
 };

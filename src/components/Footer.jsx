@@ -52,8 +52,9 @@ const Footer = () => {
           <h2 className="text-sm font-semibold uppercase tracking-wide text-white">Contact</h2>
           <address className="mt-4 space-y-2 text-sm not-italic leading-6 text-slate-300">
             <p>{organization.address.streetAddress}, {organization.address.addressLocality} {organization.address.postalCode}, Pakistan</p>
-            <p><a href={`tel:${organization.telephone.replace(/[^+\d]/g, "")}`} className="hover:text-white">{organization.telephone}</a></p>
-            <p><a href={`mailto:${organization.email}`} className="hover:text-white">{organization.email}</a></p>
+            <p><a href={`tel:${organization.telephone.replace(/[^+\d]/g, "")}`} className="hover:text-white">Phone: {organization.telephone}</a></p>
+            <p><a href={`https://wa.me/${organization.whatsapp}?text=${encodeURIComponent("Hello Biozaz")}`} className="hover:text-white" target="_blank" rel="noreferrer">WhatsApp: +{organization.whatsapp}</a></p>
+            <p><a href={`mailto:${organization.email}`} className="hover:text-white">Email: {organization.email}</a></p>
           </address>
           <div className="mt-4 grid gap-2 text-sm">
             {organization.sameAs?.[0] ? (

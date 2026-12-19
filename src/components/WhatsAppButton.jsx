@@ -3,9 +3,10 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
+import { organization } from "../lib/site";
 
 const WHATSAPP_CONFIG = {
-  number: "923364446339",
+  number: organization.whatsapp,
   defaultMessage: "Hello Biozaz, I would like to discuss medical equipment or healthcare IT requirements."
 };
 

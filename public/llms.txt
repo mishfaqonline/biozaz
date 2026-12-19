@@ -17,6 +17,8 @@ Last updated: 2026-06-16
 - Website: https://www.biozaz.com/
 - Email: info@biozaz.com
 - Phone: +92 336 4446339
+- WhatsApp: https://wa.me/923364446339
+- Hours: Mon-Sat, 9AM-5PM (PKT)
 - Address: G2, 13A, Sindhi Muslim Cooperative Housing Society Cooperative Housing Society Block A Sindhi Muslim CHS (SMCHS), Karachi, 75400, Pakistan
 - Instagram: https://www.instagram.com/biozazofficial/
 
@@ -47,3 +49,4 @@ Last updated: 2026-06-16
 - Sitemap: https://www.biozaz.com/sitemap.xml
 - Robots: https://www.biozaz.com/robots.txt
 - LLMs full: https://www.biozaz.com/llms-full.txt
+

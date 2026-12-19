@@ -1,9 +1,15 @@
 import React from "react";
 import ContactFormClient from "./ContactFormClient";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react";
 import HomeSupportAndRatings from "./HomeSupportAndRatings";
+import { organization } from "../lib/site";
 
 const ContactPage = () => {
+  const telHref = `tel:${organization.telephone.replace(/[^+\d]/g, "")}`;
+  const waHref = `https://wa.me/${organization.whatsapp}?text=${encodeURIComponent("Hello Biozaz")}`;
+  const mailHref = `mailto:${organization.email}`;
+  const fullAddress = `${organization.address.streetAddress}, ${organization.address.addressLocality} ${organization.address.postalCode}, Pakistan`;
+
   return (
     <main id="main-content" className="py-20 px-4 max-w-6xl mx-auto">
       <div className="text-center mb-12">
@@ -31,13 +37,13 @@ const ContactPage = () => {
 
         <div className="order-2 md:order-2 space-y-6">
           <div className="card text-slate-700 p-8">
-            <h3 className="text-2xl font-bold mb-6 text-slate-900">Contact Details</h3>
+            <h2 className="text-2xl font-bold mb-6 text-slate-900">Contact Details</h2>
 
             <div className="flex items-start mb-4">
               <MapPin className="w-6 h-6 mr-4 mt-1 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold mb-1">Address</h3>
-                <p>G2 13A-A, SMCHS Karachi, Pakistan 75400</p>
+                <p>{fullAddress}</p>
               </div>
             </div>
 
@@ -45,7 +51,15 @@ const ContactPage = () => {
               <Phone className="w-6 h-6 mr-4 mt-1 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold mb-1">Phone</h3>
-                <p>+92 336 4446339</p>
+                <p><a href={telHref} className="text-sky-700 underline">{organization.telephone}</a></p>
+              </div>
+            </div>
+
+            <div className="flex items-start mb-4">
+              <MessageCircle className="w-6 h-6 mr-4 mt-1 flex-shrink-0" />
+              <div>
+                <h3 className="font-semibold mb-1">WhatsApp</h3>
+                <p><a href={waHref} className="text-sky-700 underline" target="_blank" rel="noreferrer">+{organization.whatsapp}</a></p>
               </div>
             </div>
 
@@ -53,7 +67,7 @@ const ContactPage = () => {
               <Mail className="w-6 h-6 mr-4 mt-1 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold mb-1">Email</h3>
-                <p>info@biozaz.com</p>
+                <p><a href={mailHref} className="text-sky-700 underline">{organization.email}</a></p>
               </div>
             </div>
 
@@ -61,7 +75,7 @@ const ContactPage = () => {
               <Clock className="w-6 h-6 mr-4 mt-1 flex-shrink-0" />
               <div>
                 <h3 className="font-semibold mb-1">Working Hours</h3>
-                <p>Head Office: Mon-Sat, 9AM-5PM</p>
+                <p>Head Office: {organization.hours}</p>
                 <p>On-call support available by phone</p>
               </div>
             </div>
@@ -70,16 +84,18 @@ const ContactPage = () => {
           <ContactFormClient />
 
           <div className="card p-6">
-            <h3 className="text-xl font-bold mb-3 text-slate-900">Emergency?</h3>
+            <h3 className="text-xl font-bold mb-3 text-slate-900">Need urgent support?</h3>
             <p className="text-slate-700 mb-4">
               Contact our team for service requests, spare parts and technical support.
             </p>
-            <a
-              href="tel:+923364446339"
-              className="inline-block bg-gradient-to-r from-teal-600 to-sky-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-teal-700 hover:to-sky-700 transition"
-            >
-              Call Support: +92 336 4446339
-            </a>
+            <div className="flex flex-wrap gap-3">
+              <a href={telHref} className="inline-block bg-gradient-to-r from-teal-600 to-sky-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-teal-700 hover:to-sky-700 transition">
+                Call: {organization.telephone}
+              </a>
+              <a href={waHref} target="_blank" rel="noreferrer" className="inline-block border border-line bg-white text-slate-900 px-6 py-3 rounded-lg font-semibold hover:bg-brand-mist transition">
+                WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       </div>

@@ -18,9 +18,11 @@ export const organization = {
   displayName: brand.displayName,
   legalName: brand.legalName,
   url: siteUrl,
-  logo: `${canonicalBase}/images/biozaz-logo.png`,
+  logo: `${canonicalBase}/logo.png`,
   email: "info@biozaz.com",
   telephone: "+92 336 4446339",
+  whatsapp: "923364446339",
+  hours: "Mon-Sat, 9AM-5PM (PKT)",
   address: {
     streetAddress:
       "G2, 13A, Sindhi Muslim Cooperative Housing Society Cooperative Housing Society Block A Sindhi Muslim CHS (SMCHS)",
@@ -36,7 +38,7 @@ export const buildAbsoluteUrl = (path = "/") => {
   return `${canonicalBase}${path.startsWith("/") ? path : `/${path}`}`;
 };
 
-export const defaultOpenGraphImage = buildAbsoluteUrl("/opengraph-image");
+export const defaultOpenGraphImage = buildAbsoluteUrl("/og-logo.png");
 
 const BRAND_PATTERN = /\bBiozaz\b/i;
 
@@ -88,7 +90,7 @@ export const buildMetadata = ({
       url,
       siteName: brand.displayName,
       locale: "en_PK",
-      images: [{ url: image, alt: imageAlt || ogTitle, width: 1200, height: 630 }],
+      images: [{ url: image, alt: imageAlt || "Biozaz", width: 1200, height: 630 }],
       type
     },
     twitter: {
@@ -116,13 +118,23 @@ export const organizationJsonLd = {
     "@type": "PostalAddress",
     ...organization.address
   },
+  areaServed: "PK",
   contactPoint: [
     {
       "@type": "ContactPoint",
       telephone: organization.telephone,
       email: organization.email,
       contactType: "sales",
-      availableLanguage: ["en"]
+      areaServed: "PK",
+      availableLanguage: ["en", "ur"]
+    },
+    {
+      "@type": "ContactPoint",
+      telephone: `+${organization.whatsapp}`,
+      contactType: "customer support",
+      contactOption: "HearingImpairedSupported",
+      areaServed: "PK",
+      availableLanguage: ["en", "ur"]
     }
   ],
   sameAs: organization.sameAs
