@@ -13,9 +13,9 @@ import JsonLd from "../../components/JsonLd";
 import Breadcrumbs from "../../components/Breadcrumbs";
 
 export const metadata = buildMetadata({
-  title: "Medical Equipment Products, Ultrasound and Healthcare IT",
+  title: "Medical Equipment Products in Pakistan | Biozaz",
   description:
-    "Explore Biozaz medical equipment products including ultrasound systems, healthcare IT, PACS, DICOM viewers, and diagnostic technologies.",
+    "Browse ultrasound systems, PACS, DICOM viewers, and diagnostic equipment for Pakistani hospitals and clinics. Compare options and request a quote.",
   path: "/products"
 });
 

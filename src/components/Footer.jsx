@@ -31,6 +31,7 @@ const Footer = () => {
             <li><Link href="/solutions" className="text-slate-300 hover:text-white">Solutions</Link></li>
             <li><Link href="/blog" className="text-slate-300 hover:text-white">Blog</Link></li>
             <li><Link href="/resources/glossary" className="text-slate-300 hover:text-white">Glossary</Link></li>
+            <li><Link href="/sitemap" className="text-slate-300 hover:text-white">Sitemap</Link></li>
             <li><Link href="/contact" className="text-slate-300 hover:text-white">Contact</Link></li>
           </ul>
         </div>

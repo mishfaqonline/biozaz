@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const fs = require("node:fs");
+const path = require("node:path");
 const os = require("node:os");
 
 // Development-only: phones and tablets on the same network open the dev server
@@ -39,6 +41,16 @@ const supabaseHost = (() => {
   }
 })();
 
+const legacyRedirects = (() => {
+  try {
+    const file = path.join(__dirname, "scripts", "legacy-urls.json");
+    const items = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Array.isArray(items) ? items : [];
+  } catch {
+    return [];
+  }
+})();
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -65,12 +77,11 @@ const nextConfig = {
         destination: "https://www.biozaz.com/:path*",
         permanent: true
       },
-      {
-        source: "/products/canon-aplio-go-ultrasound",
-        destination: "/products/canon-aplio-go",
-        permanent: true,
-        statusCode: 301
-      }
+      ...legacyRedirects.map((r) => ({
+        source: r.source,
+        destination: r.destination,
+        permanent: r.permanent !== false
+      }))
     ];
   },
   async headers() {
@@ -83,6 +94,7 @@ const nextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-site" },
           // HSTS preload is kept (owner-approved). Risk: preload is hard to roll back and
           // requires HTTPS on all subdomains. Rollback: remove preload/includeSubDomains,
           // lower max-age, then request preload removal only if previously submitted.

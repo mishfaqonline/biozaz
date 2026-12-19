@@ -1,0 +1,5 @@
+[
+  { "source": "/products/canon-aplio-go-ultrasound", "destination": "/products/canon-aplio-go", "permanent": true },
+  { "source": "/home", "destination": "/", "permanent": true },
+  { "source": "/index", "destination": "/", "permanent": true }
+]

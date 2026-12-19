@@ -2,10 +2,10 @@ export const categories = {
   ultrasound: {
     name: "Ultrasound",
     path: "/ultrasound",
-    title: "Ultrasound Systems for Hospitals and Clinics",
+    title: "Ultrasound Machines in Pakistan | Biozaz",
     description:
-      "Explore portable and advanced ultrasound systems for radiology, cardiology, general imaging, obstetrics, and mobile diagnostic services.",
-    h1: "Ultrasound Systems for Clinical Diagnostics",
+      "Explore ultrasound machines in Pakistan for hospitals and clinics. Compare portable and console systems and request a quote or demo from Biozaz.",
+    h1: "Ultrasound Machines in Pakistan",
     productCategory: "Ultrasound",
     intro: [
       "Ultrasound remains one of the most practical diagnostic technologies for modern healthcare facilities because it combines real-time imaging, portability, repeatable workflows, and broad clinical utility. Biozaz helps hospitals, clinics, diagnostic centers, and mobile imaging teams evaluate ultrasound systems based on image quality, probe compatibility, workflow speed, Doppler capability, service support, and long-term ownership needs.",
@@ -43,10 +43,10 @@ export const categories = {
   "healthcare-it": {
     name: "Healthcare IT",
     path: "/healthcare-it",
-    title: "Healthcare IT, PACS and DICOM Viewer Solutions",
+    title: "Healthcare IT & PACS Solutions in Pakistan | Biozaz",
     description:
-      "Biozaz healthcare IT solutions include PACS, DICOM viewers, imaging workflow tools, and visualization software for hospitals and diagnostic centers.",
-    h1: "Healthcare IT Solutions for Imaging Workflows",
+      "Biozaz provides healthcare IT, PACS, and DICOM viewer solutions for hospitals and diagnostic centers in Pakistan. Plan your workflow and request a demo.",
+    h1: "Healthcare IT & PACS Solutions in Pakistan",
     productCategory: "Healthcare IT",
     intro: [
       "Healthcare IT is now central to safe, fast, and coordinated care. Imaging departments need secure access to studies, reliable archiving, role-based workflows, and tools that help clinicians review diagnostic information without unnecessary software friction. Biozaz provides healthcare IT solutions for medical imaging environments, including PACS, DICOM viewers, visualization platforms, and integration-ready workflow support.",
@@ -85,10 +85,10 @@ export const categories = {
   "diagnostic-equipment": {
     name: "Diagnostic Equipment",
     path: "/diagnostic-equipment",
-    title: "Diagnostic Equipment and Imaging Technology",
+    title: "Diagnostic Equipment in Pakistan | Biozaz",
     description:
-      "Learn how Biozaz supports diagnostic equipment selection, imaging workflow planning, and medical technology deployment for healthcare facilities.",
-    h1: "Diagnostic Equipment and Imaging Technology",
+      "Biozaz helps hospitals and clinics in Pakistan select diagnostic equipment and imaging technology. Get practical guidance and request a quote.",
+    h1: "Diagnostic Equipment in Pakistan",
     productCategory: "Ultrasound",
     intro: [
       "Diagnostic equipment gives clinicians the information they need to evaluate patients, plan treatment, and monitor outcomes. Biozaz focuses on diagnostic technologies that are practical for hospitals, clinics, imaging centers, and specialized healthcare providers, including ultrasound systems, imaging software, PACS workflows, and visualization tools.",

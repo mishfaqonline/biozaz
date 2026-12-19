@@ -454,8 +454,124 @@ export const blogPosts = [
       { question: "How do I compare two quotes fairly?", answer: "Use the same checklist and compare configuration, warranty, training, service, and total cost of ownership—not just the base price." }
     ]
   }
+,
+  {
+    slug: "ultrasound-machine-price-in-pakistan-what-affects-cost",
+    title: "Ultrasound Machine Price in Pakistan: What Affects the Cost?",
+    description: "What affects ultrasound machine price in Pakistan, including probes, features, brand, service, and total ownership cost—without guesswork.",
+    category: "Ultrasound",
+    date: "2026-06-19",
+    updated: "2026-06-19",
+    author: "Biozaz Editorial Team",
+    relatedCategory: "/ultrasound",
+    relatedProductsCategory: "Ultrasound",
+    relatedSolutions: ["/solutions/support"],
+    relatedGlossary: ["Transducer", "Doppler", "Total cost of ownership", "AMC", "Refurbished equipment"],
+    keyTakeaways: [
+      "Ultrasound price in Pakistan depends on configuration, probes, and support—not just the base unit.",
+      "Compare total cost of ownership, including training, maintenance, and downtime risk.",
+      "Ask for an itemized quote and confirm warranty/service terms in writing."
+    ],
+    sections: [
+      { heading: "Why is there no single ultrasound price in Pakistan?", body: "Ultrasound machine price in Pakistan varies because systems are configured for different clinical jobs. A portable unit for basic point-of-care use will be priced differently from a console system configured for cardiology, obstetrics, or high-volume radiology. Instead of relying on a single number, buyers should compare what is included in the quote and how the system will be used." },
+      { heading: "What factors affect the cost most?", body: "The biggest cost drivers are usually clinical capability and configuration. Probes, imaging modes, software packages, and accessories can change the final quote significantly. Service and support also matter because they affect uptime and lifecycle cost.", bullets: ["System type: portable, compact, or console", "Number and type of probes/transducers", "Imaging modes (B-mode, Doppler, 3D/4D) and presets", "New vs refurbished condition and warranty", "Installation, training, AMC, and spare-parts availability"] },
+      { heading: "How should you compare quotes?", body: "Ask every vendor for an itemized quotation with the same assumptions. Compare the exact model, probe list, software options, warranty, delivery, and support terms. A low headline price can be misleading if probes, training, or service are excluded.", table: { headers: ["Quote item", "What to check"], rows: [["Base system", "Exact model/configuration"], ["Probes", "Type, quantity, warranty"], ["Software", "Licensed options and presets"], ["Service", "Warranty, AMC, response process"], ["Ownership", "Training, maintenance, consumables"]] } },
+      { heading: "How can Biozaz help?", body: "Biozaz can help you define the right configuration before you request pricing. Share your clinical applications, expected volume, and site needs so the quote reflects the system you actually need. Use the quote or demo form to get a practical recommendation." }
+    ],
+    faqs: [
+      { question: "Why do ultrasound quotes vary so much?", answer: "Quotes vary because probe mix, software, condition, warranty, and service scope differ. Always compare itemized configurations." },
+      { question: "Is refurbished ultrasound cheaper?", answer: "It can have lower upfront cost, but verify condition, warranty, parts, and service support before deciding." },
+      { question: "Should I buy the cheapest option?", answer: "Not automatically. Compare clinical fit, service support, and total cost of ownership, including downtime risk." }
+    ]
+  },
+  {
+    slug: "portable-vs-trolley-ultrasound-for-clinics",
+    title: "Portable vs Trolley Ultrasound for Clinics: Which Is Better?",
+    description: "Compare portable and trolley (console) ultrasound systems for clinics based on workflow, image needs, mobility, and support.",
+    category: "Ultrasound",
+    date: "2026-06-19",
+    updated: "2026-06-19",
+    author: "Biozaz Editorial Team",
+    relatedCategory: "/ultrasound",
+    relatedProductsCategory: "Ultrasound",
+    relatedSolutions: ["/solutions/support"],
+    relatedGlossary: ["Point-of-care ultrasound", "Convex probe", "Linear probe", "Phased-array probe"],
+    keyTakeaways: [
+      "Portable ultrasound is best when mobility and space are priorities.",
+      "Trolley/console systems suit higher-volume rooms and broader exam needs.",
+      "Choose based on exam mix, ergonomics, and service support."
+    ],
+    sections: [
+      { heading: "What is the main difference?", body: "Portable ultrasound systems are designed for mobility and quick setup, while trolley (console/cart-based) systems are designed for stable, high-volume scanning in a dedicated room. The better choice depends on where you scan, how many patients you see, and which exams you perform." },
+      { heading: "When is portable ultrasound the right fit?", body: "Portable units work well for bedside exams, small clinics, outreach, and multi-room use. They are easier to move and need less space. Before choosing, confirm battery/runtime (if needed), probe options, image quality for your cases, and durability for transport." },
+      { heading: "When is a trolley ultrasound better?", body: "Trolley systems are often better for dedicated ultrasound rooms with steady patient flow. They usually offer larger displays, better ergonomics, more ports, and easier expansion. For busy clinics, operator comfort and workflow speed can matter as much as portability.", table: { headers: ["Factor", "Portable", "Trolley/Console"], rows: [["Mobility", "High", "Low to medium"], ["Space", "Small footprint", "Needs room"], ["Ergonomics", "Basic", "Usually better for long sessions"], ["Expandability", "Limited", "Often broader"], ["Best use", "POCUS/shared rooms", "Dedicated high-volume scanning"]] } },
+      { heading: "How to decide", body: "List your top exams, daily volume, and whether the machine must move between rooms. Then test both options with the same probe/exam scenarios. Ask about warranty, probe costs, and local service. A demo is the fastest way to confirm workflow fit." }
+    ],
+    faqs: [
+      { question: "Can a portable ultrasound replace a console?", answer: "Sometimes, for limited exam types and lower volume. For busy departments, a console may offer better ergonomics and expansion." },
+      { question: "Which is better for a small clinic?", answer: "Portable systems are often practical for small clinics, but the final choice depends on exam mix and image requirements." },
+      { question: "Do both support DICOM?", answer: "Many systems do, but support varies by model and configuration. Confirm DICOM/export workflow before purchase." }
+    ]
+  },
+  {
+    slug: "digital-xray-vs-cr-for-diagnostic-centers",
+    title: "Digital X-Ray vs CR for Diagnostic Centers: A Practical Comparison",
+    description: "Compare digital X-ray (DR) and computed radiography (CR) for diagnostic centers, including workflow, image access, and planning considerations.",
+    category: "Diagnostic Imaging",
+    date: "2026-06-19",
+    updated: "2026-06-19",
+    author: "Biozaz Editorial Team",
+    relatedCategory: "/diagnostic-equipment",
+    relatedProductsCategory: "Healthcare IT",
+    relatedSolutions: ["/solutions/pacs", "/solutions/imaging-infrastructure"],
+    relatedGlossary: ["Modality", "PACS", "DICOM", "Image archive"],
+    keyTakeaways: [
+      "DR usually offers faster workflow; CR can be a step up from film-based processes.",
+      "The right choice depends on volume, budget, space, and IT readiness.",
+      "Plan PACS, storage, and service support alongside the modality."
+    ],
+    sections: [
+      { heading: "What is the difference between DR and CR?", body: "Digital radiography (DR) captures X-ray images directly using a digital detector, while computed radiography (CR) uses imaging plates that are scanned to produce a digital image. Both can support digital workflows, but they differ in speed, equipment design, and operating workflow." },
+      { heading: "How do workflow and throughput differ?", body: "DR is typically faster because images are available shortly after exposure. CR usually involves an extra plate handling/scanning step, which can add time. For high-volume centers, workflow speed can affect patient throughput and staff workload.", table: { headers: ["Area", "DR", "CR"], rows: [["Image capture", "Direct digital detector", "Plate + scanner"], ["Workflow speed", "Usually faster", "Usually slower"], ["Retrofit potential", "Depends on setup", "Often used in transitions"], ["IT planning", "PACS/DICOM/network needed", "PACS/DICOM/network needed"]] } },
+      { heading: "What should diagnostic centers evaluate?", body: "Evaluate patient volume, room layout, power/network readiness, radiographer workflow, and service support. Also plan where images will be stored and how clinicians will access them. A modality without archive and viewing planning can create bottlenecks." },
+      { heading: "How to make a safe decision", body: "Compare total lifecycle cost, uptime support, detector/plate handling, and compatibility with your PACS or viewer workflow. Request a demo or workflow walkthrough and confirm final configuration in writing. Biozaz can help assess imaging workflow and IT readiness." }
+    ],
+    faqs: [
+      { question: "Is DR always better than CR?", answer: "Not always. DR is often faster, but CR may fit specific transition or budget scenarios. The right choice depends on workflow and support." },
+      { question: "Do DR and CR need PACS?", answer: "They do not always require PACS, but PACS/DICOM workflows improve storage, access, and reporting when planned properly." },
+      { question: "What should I ask vendors?", answer: "Ask about workflow speed, detector/plate lifecycle, service, warranty, DICOM compatibility, and integration with your archive/viewer." }
+    ]
+  },
+  {
+    slug: "cloud-vs-on-premise-his-for-hospitals-pakistan",
+    title: "Cloud vs On-Premise HIS for Hospitals in Pakistan: How to Choose",
+    description: "Compare cloud and on-premise Hospital Information Systems for Pakistani hospitals, including connectivity, control, cost, and security planning.",
+    category: "Healthcare IT",
+    date: "2026-06-19",
+    updated: "2026-06-19",
+    author: "Biozaz Editorial Team",
+    relatedCategory: "/healthcare-it",
+    relatedProductsCategory: "Healthcare IT",
+    relatedSolutions: ["/solutions/his-integration", "/solutions/imaging-infrastructure"],
+    relatedGlossary: ["HIS", "EMR", "Interoperability", "Role-based access control", "Uptime"],
+    keyTakeaways: [
+      "Cloud HIS can reduce local infrastructure burden but depends on reliable connectivity.",
+      "On-premise HIS offers local control but requires internal IT capacity.",
+      "Choose based on uptime needs, security, support, and total cost."
+    ],
+    sections: [
+      { heading: "Which HIS deployment model fits your hospital?", body: "Cloud vs on-premise HIS is a practical decision about control, connectivity, and support. In Pakistan, hospitals should evaluate internet reliability, internal IT capacity, data access needs, and vendor support before choosing. The best model is the one your team can operate safely and consistently." },
+      { heading: "Cloud HIS: benefits and trade-offs", body: "Cloud HIS can reduce the need for local servers and simplify remote access. It may speed up deployment for some facilities. The trade-offs include dependence on internet quality, subscription costs, and the need for clear data security and backup responsibilities in the contract." },
+      { heading: "On-premise HIS: benefits and trade-offs", body: "On-premise HIS keeps systems inside the facility's infrastructure, which some teams prefer for control. It requires local servers, backups, security patching, and IT staff or support partners. Outages can occur if local infrastructure is not maintained.", table: { headers: ["Factor", "Cloud HIS", "On-premise HIS"], rows: [["Infrastructure", "Less local server burden", "Local servers required"], ["Connectivity", "Internet-dependent", "Local network-dependent"], ["Control", "Vendor-managed platform", "More local control"], ["IT capacity", "Lower internal infra burden", "Needs stronger local IT"], ["Cost model", "Often subscription-based", "Upfront + maintenance"]] } },
+      { heading: "Decision checklist", body: "Assess uptime requirements, data access policies, backup/restore, cybersecurity, vendor support, and integration with LIS/RIS/PACS. Ask for a clear SLA and exit plan (data export). Run a pilot before full rollout where possible." }
+    ],
+    faqs: [
+      { question: "Is cloud HIS safe for hospitals?", answer: "It can be, if the vendor provides strong security controls, access management, backups, and clear contractual responsibilities. Evaluate carefully." },
+      { question: "What if internet is unreliable?", answer: "Unreliable connectivity is a major risk for cloud HIS. Consider redundancy, local contingencies, or an on-premise/hybrid approach." },
+      { question: "Can HIS integrate with PACS and LIS?", answer: "Yes, when integrations are planned. Confirm standards, workflows, patient matching, and testing before go-live." }
+    ]
+  }
 ];
-
 
 export const getBlogPost = (slug) => blogPosts.find((post) => post.slug === slug);
 

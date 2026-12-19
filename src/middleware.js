@@ -49,6 +49,7 @@ export const buildContentSecurityPolicy = (nonce, { secure = false } = {}) => {
   // address http://192.168.x.x:3000) this directive would rewrite every
   // same-origin stylesheet, script and image to https:// and fail with
   // ERR_SSL_PROTOCOL_ERROR, leaving the page unstyled and unhydrated.
+  directives.push("report-uri /api/csp-report");
   if (secure) directives.push("upgrade-insecure-requests");
   return directives.join("; ");
 };
@@ -75,6 +76,12 @@ const isAllowedMutation = (request) => {
   // Authorization rather than browser cookies, so CSRF does not apply to them.
   if (request.headers.get("authorization")) return true;
   if (request.headers.get("x-cron-secret")) return true;
+
+  // CSP violation reports are browser-generated; accept same-site reports only.
+  if (request.nextUrl.pathname === "/api/csp-report") {
+    const fetchSite = request.headers.get("sec-fetch-site");
+    return !fetchSite || fetchSite === "same-origin" || fetchSite === "same-site";
+  }
 
   const origin = request.headers.get("origin");
   if (origin) {

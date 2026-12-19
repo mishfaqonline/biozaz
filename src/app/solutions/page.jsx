@@ -5,9 +5,9 @@ import { solutionList } from "../../content/solutions";
 import { buildMetadata, breadcrumbJsonLd } from "../../lib/site";
 
 export const metadata = buildMetadata({
-  title: "Healthcare IT and Imaging Solution Guides",
+  title: "PACS, DICOM & HIS Guides for Pakistan | Biozaz",
   description:
-    "Practical guides to PACS, DICOM viewers, hospital system integration, imaging infrastructure and support planning from Biozaz.",
+    "Practical guides to PACS, DICOM viewing, HIS integration, and imaging infrastructure for hospitals and diagnostic centers in Pakistan.",
   path: "/solutions"
 });
 

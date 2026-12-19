@@ -3,9 +3,9 @@ import JsonLd from "../components/JsonLd";
 import { buildMetadata, breadcrumbJsonLd, faqJsonLd } from "../lib/site";
 
 export const metadata = buildMetadata({
-  title: "Medical Equipment & Healthcare IT | BIOZAZ",
+  title: "Medical Equipment Supplier in Pakistan | Biozaz",
   description:
-    "Biozaz supplies medical equipment including ultrasound systems, healthcare IT solutions, and diagnostic technologies for hospitals and clinics.",
+    "Biozaz supplies ultrasound machines, healthcare IT, and diagnostic equipment for hospitals and clinics across Pakistan. Request a quote or demo today.",
   path: "/"
 });
 

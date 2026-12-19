@@ -119,3 +119,30 @@ Stack (discovered): **Next.js 16.1.6 App Router** (React 18, Tailwind, Supabase,
 - Submit new guide URLs in GSC URL Inspection (start with top 5) and in Bing Webmaster Tools.
 - Share guides on LinkedIn/Facebook/WhatsApp Business channels for initial discovery/backlinks.
 - Review GSC Coverage/Performance at 14 and 30 days.
+
+## Round 3 (2026-12-19) — GSC "not indexed" fixes
+
+> Note: Production was still serving the old deployment at audit time (preview URL was Vercel-protected; live `www.biozaz.com` returned old robots/sitemap and 404 for round-2 pages). Code fixes below are in repo; owner must deploy/merge.
+
+| GSC issue | Fix | Files | Test |
+|---|---|---|---|
+| Discovered – currently not indexed (11) | Added crawlable HTML sitemap `/sitemap` linked from footer; strengthened internal links (footer sitemap link, related blocks already in templates); kept sitemap URLs canonical/noindex-free. | `src/app/sitemap/page.jsx`, `src/components/Footer.jsx`, `src/app/sitemap.js` | build pass, robots-test |
+| Alternative page with proper canonical (3) | Enforced host/protocol/trailing-slash/lowercase redirect in middleware; permanent apex redirect in next.config; vercel.json fallback; canonical/hreflang self-referencing. | `src/middleware.js`, `next.config.js`, `vercel.json`, `src/lib/site.js` | redirect-test (static), code review |
+| Not found (404) (2) | Added `scripts/legacy-urls.json` (known legacy `/products/canon-aplio-go-ultrasound`, `/home`, `/index`) wired into next.config redirects; 404 page remains noindex with helpful links. | `scripts/legacy-urls.json`, `next.config.js`, `src/app/not-found.jsx` | redirect-test |
+| Blocked by robots.txt (1) | Confirmed disallow rules only private prefixes (`/admin`, `/client`, `/login`, `/api/`); added param rules (`utm_`, `session_`, `fbclid`, `gclid`); robots-test checks public paths not blocked. | `src/app/robots.js`, `scripts/robots-test.mjs` | robots-test PASS |
+| Crawled – currently not indexed (1) | Improved key page titles/descriptions/H1s for buyer intent; added 4 more buyer-intent guides with FAQs/schema/internal links. | `src/app/page.jsx`, `src/app/products/page.jsx`, `src/app/solutions/page.jsx`, `src/app/quote/page.jsx`, `src/app/demo/page.jsx`, `src/content/categories.js`, `src/content/blog.js` | build pass |
+| Sitemap not submitted | Sitemap exists and referenced in robots; added IndexNow key + script for Bing/Copilot. | `public/biozaz-indexnow-2026-key-7f3c9a2b4d1e.txt`, `scripts/indexnow.mjs` | manual after deploy |
+
+### Additional Round 3 changes
+- Security: `Cross-Origin-Resource-Policy: same-site`, CSP `report-uri /api/csp-report` + rate-limited report endpoint, `docs/CSP_ROLLOUT.md`, `docs/SUPABASE_RLS_CHECKLIST.md`.
+- Scripts: `scripts/legacy-urls.json`, `scripts/robots-test.mjs`, `scripts/redirect-test.mjs`, `scripts/gsc-fix-check.mjs`, `scripts/indexnow.mjs`.
+- 4 new guides: ultrasound price factors (Pakistan), portable vs trolley ultrasound, digital X-ray vs CR, cloud vs on-premise HIS.
+
+### TODO for owner (Round 3)
+- Deploy/merge this branch to production; verify `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/sitemap`, `/resources/editorial-policy` return new content on `www.biozaz.com`.
+- In Vercel Domains make `www.biozaz.com` primary and enforce single-hop 301/308 apex->www.
+- GSC: submit sitemap, request indexing for home/products/ultrasound/healthcare-it/top guides, validate fixes on all 5 issue rows.
+- Bing Webmaster Tools: submit sitemap and run `node scripts/indexnow.mjs`.
+- Add real verified prices/certifications/regulatory details only where evidence exists.
+- Get 3–5 real backlinks (LinkedIn/Facebook/company profiles, partners, directories).
+- Re-check GSC on 2 Jan and 16 Jan.

@@ -15,6 +15,7 @@ const ANSWER_AND_SEARCH_CRAWLERS = [
   "Applebot-Extended"
 ];
 
+// Private routes only. No public route starts with these prefixes.
 const PUBLIC_DISALLOW = [
   "/admin",
   "/admin/",
@@ -23,7 +24,9 @@ const PUBLIC_DISALLOW = [
   "/login",
   "/api/",
   "/*?*utm_",
-  "/*?*session="
+  "/*?*session=",
+  "/*?*fbclid=",
+  "/*?*gclid="
 ];
 
 export default function robots() {
